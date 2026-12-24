@@ -342,6 +342,7 @@
         "dependencies": {
           "Microsoft.Data.SqlClient": "[5.1.6, )",
           "System.Formats.Asn1": "[8.0.2, )",
+          "System.Private.Uri": "[4.3.2, )",
           "System.Text.Json": "[8.0.6, )"
         }
       }

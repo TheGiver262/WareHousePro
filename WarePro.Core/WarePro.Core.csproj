@@ -12,6 +12,7 @@
     <!-- Pin patched transitive dependencies for the .NET 8 target. -->
     <PackageReference Include="System.Formats.Asn1" Version="8.0.2" />
     <PackageReference Include="System.Text.Json" Version="8.0.6" />
+    <PackageReference Include="System.Private.Uri" Version="4.3.2" />
   </ItemGroup>
 
   <ItemGroup>
