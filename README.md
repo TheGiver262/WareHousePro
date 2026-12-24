@@ -1,219 +1,244 @@
 <div align="center">
 
-<img src="docs/branding/warepro-icon.png" width="88" height="88" alt="WarePro application icon" />
+<img src="docs/branding/warepro-icon.png" width="88" height="88" alt="Logo WarePro" />
 
 # WarePro
 
-**Inventory & warranty management for Windows**
+**Phần mềm quản lý kho hàng và bảo hành trên Windows**
 
-A practical open-source workspace for products, warehouse operations, sales invoices, serial traceability and after-sales service.
+Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hành kho, hóa đơn, truy xuất số serial và dịch vụ hậu mãi.
+
+[![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-4F46E5?style=flat-square)](README.md)
+[![English](https://img.shields.io/badge/English-64748B?style=flat-square)](README.en.md)
 
 [![MIT License](https://img.shields.io/badge/License-MIT-4F46E5?style=flat-square)](LICENSE)
-[![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#getting-started)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#technology)
-[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#architecture)
-[![Source v1.2.0](https://img.shields.io/badge/Source-v1.2.0-198754?style=flat-square)](#project-status)
+[![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#bắt-đầu-sử-dụng)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#công-nghệ)
+[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#kiến-trúc)
+[![Source v1.2.0](https://img.shields.io/badge/Source-v1.2.0-198754?style=flat-square)](#trạng-thái-dự-án)
 
-[Explore the app](#product-tour) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Roadmap](#project-status) &nbsp;·&nbsp; [Security](SECURITY.md)
+[Khám phá giao diện](#giao-diện-phần-mềm) &nbsp;·&nbsp; [Tính năng](#tính-năng) &nbsp;·&nbsp; [Cài đặt](#bắt-đầu-sử-dụng) &nbsp;·&nbsp; [Lộ trình](#trạng-thái-dự-án) &nbsp;·&nbsp; [Bảo mật](SECURITY.md)
 
-<img src="docs/screenshots/products.png" alt="WarePro desktop product catalog, with filters, prices and stock-tracking information" width="1040" />
+<img src="docs/screenshots/products.png" alt="Danh mục sản phẩm WarePro với bộ lọc, giá và thông tin theo dõi tồn kho" width="1040" />
 
-<sub>Real WPF application interface · 1440 × 900 · Synthetic demo data</sub>
+<sub>Giao diện WPF thực tế · 1440 × 900 · Dữ liệu demo giả lập</sub>
 
 </div>
 
 ---
 
-> **Source available now:** MIT-licensed Windows application with a Vietnamese UI. Build from source; an official signed Windows installer is not yet published.
+> **Mã nguồn đã công khai:** Ứng dụng Windows giao diện tiếng Việt, giấy phép MIT. Có thể tự build từ mã nguồn; chưa phát hành bộ cài Windows chính thức có chữ ký số.
 
-## Features
+## Tính năng
 
-WarePro is built for small and medium-sized businesses. Workstations share a central SQL Server database over a trusted local network, keeping purchasing, selling and after-sales activity together.
+WarePro được xây dựng cho doanh nghiệp vừa và nhỏ. Các máy trạm kết nối cơ sở dữ liệu SQL Server tập trung qua mạng nội bộ đáng tin cậy, giúp đồng bộ hoạt động mua hàng, bán hàng, kho và hậu mãi.
 
-### Inventory and warehouse
+### Kho hàng và sản phẩm
 
-- Product catalog, categories, brands, units of measure, customers and suppliers.
-- Stock receipts/issues, two-stage transfers, stock counts, adjustments and reversals.
-- Serial-number traceability, warehouse location and inventory history.
+- Quản lý danh mục sản phẩm, loại hàng, thương hiệu, đơn vị tính, khách hàng và nhà cung cấp.
+- Nhập/xuất kho, chuyển kho hai giai đoạn, kiểm kê, điều chỉnh và đảo giao dịch.
+- Truy xuất số serial, vị trí kho và lịch sử biến động tồn kho.
 
-### Sales and after-sales
+### Kinh doanh và bảo hành
 
-- Purchase and sales invoices, payment tracking and linked stock documents.
-- Warranty coverage, claim intake, manufacturer handling and replacement or closure.
-- Business dashboard, inventory reports, printable documents and Excel/CSV imports/exports.
+- Hóa đơn mua/bán, theo dõi thanh toán và chứng từ kho liên quan.
+- Quyền bảo hành, tiếp nhận yêu cầu, chuyển hãng xử lý, đổi sản phẩm hoặc kết thúc bảo hành.
+- Dashboard kinh doanh, báo cáo tồn kho, in chứng từ và nhập/xuất Excel/CSV.
 
-### Administration and maintenance
+### Quản trị và bảo trì
 
-- Role-based application permissions, warehouse assignments and audit history.
-- Transactional database writes, schema migrations, backup and upgrade/rollback logic.
-- Temporary-password change enforcement and signed-update verification.
+- Phân quyền theo vai trò, phân công kho và nhật ký thay đổi.
+- Ghi dữ liệu theo giao dịch, nâng cấp cấu trúc cơ sở dữ liệu, sao lưu và hoàn tác nâng cấp.
+- Bắt buộc đổi mật khẩu tạm thời và xác minh chữ ký bản cập nhật.
 
-## Product tour
+## Giao diện phần mềm
 
-The following are actual WPF screens rendered with the sanitized demo workbook on a disposable SQL Server instance. They show illustrative records rather than real customer or business information.
+Các ảnh dưới đây được kết xuất từ giao diện WPF thực tế với dữ liệu demo đã được làm sạch trên SQL Server thử nghiệm độc lập. Không chứa thông tin khách hàng hay doanh nghiệp thật.
 
-### 01 · Business dashboard
+### 01 · Dashboard kinh doanh
 
-Review revenue, purchasing and payment summaries, alongside charts and top-selling products.
+Theo dõi doanh thu, công nợ, chi phí và sản phẩm bán chạy.
 
-<img src="docs/screenshots/dashboard.png" alt="Business dashboard with demo revenue charts and payment summaries" width="1040" />
+<img src="docs/screenshots/dashboard.png" alt="Dashboard kinh doanh với biểu đồ doanh thu và tổng hợp công nợ" width="1040" />
 
-### 02 · Inventory report
+**Vận hành và kho hàng:** xem xu hướng nhập/xuất, tổng yêu cầu bảo hành và hoạt động gần đây.
 
-Search by product, category or stock status; review balances and export the report.
+<img src="docs/screenshots/dashboard-operations.png" alt="Dashboard vận hành và kho hàng" width="1040" />
 
-<img src="docs/screenshots/inventory.png" alt="Inventory report listing synthetic products and initial stock balances" width="1040" />
+### 02 · Báo cáo tồn kho
 
-### 03 · Sales invoices
+Tìm kiếm theo sản phẩm, danh mục hoặc trạng thái tồn kho; theo dõi số lượng và xuất báo cáo.
 
-Manage sales documents, amounts, invoice status, payment history and printable records.
+<img src="docs/screenshots/inventory.png" alt="Báo cáo tồn kho với dữ liệu sản phẩm và số dư ban đầu giả lập" width="1040" />
 
-<img src="docs/screenshots/sales.png" alt="Sales invoices showing synthetic transactions and payment status" width="1040" />
+### 03 · Quản lý Serial / IMEI
 
-### 04 · Warranty claims
+Theo dõi từng số serial theo sản phẩm, thương hiệu và trạng thái; tra cứu chi tiết hoặc xuất Excel.
 
-Find claims by serial number, customer and status; follow warranty processing from intake to resolution.
+<img src="docs/screenshots/serial-tracking.png" alt="Quản lý serial và IMEI với trạng thái từng sản phẩm demo" width="1040" />
 
-<img src="docs/screenshots/warranty.png" alt="Warranty claim management with demo claim records" width="1040" />
+### 04 · Hóa đơn mua hàng
 
-<sub>Demo limitation: the current import does not post opening balances or reconstruct the stock ledger, so initial balances are zero. Some historical warranty status labels need normalization.</sub>
+Quản lý hóa đơn nhà cung cấp, trạng thái thanh toán, tiền thuế và tổng tiền; có thể tạo từ phiếu nhập.
+
+<img src="docs/screenshots/purchases.png" alt="Hóa đơn nhập hàng với bộ lọc và tình trạng thanh toán" width="1040" />
+
+### 05 · Hóa đơn bán hàng
+
+Quản lý chứng từ bán hàng, giá trị, trạng thái hóa đơn, lịch sử thanh toán và in chứng từ.
+
+<img src="docs/screenshots/sales.png" alt="Danh sách hóa đơn bán hàng và trạng thái thanh toán" width="1040" />
+
+### 06 · Quyền bảo hành
+
+Tra cứu quyền bảo hành theo Serial/IMEI, sản phẩm hoặc khách hàng; theo dõi ngày bắt đầu, hết hạn và hiệu lực.
+
+<img src="docs/screenshots/warranty-coverage.png" alt="Danh sách quyền bảo hành với thời hạn và trạng thái hiệu lực" width="1040" />
+
+### 07 · Yêu cầu bảo hành
+
+Tìm phiếu theo số serial, khách hàng và trạng thái; theo dõi từ tiếp nhận đến khi xử lý xong.
+
+<img src="docs/screenshots/warranty.png" alt="Quản lý yêu cầu bảo hành với dữ liệu demo" width="1040" />
+
+<sub>Giới hạn dữ liệu demo: trình nhập hiện chưa ghi số dư đầu kỳ hoặc tái tạo sổ kho nên số tồn ban đầu là 0. Một số trạng thái bảo hành lịch sử còn cần chuẩn hóa.</sub>
 
 ---
 
-## Project status
+## Trạng thái dự án
 
-This repository contains the reviewed v1.2.0 source baseline and subsequent documentation, structure and database-compatibility improvements. The table describes implementation status, **not** production certification or a release promise. The current source update explicitly persists zero paid amounts and payment status for invoices, and safely repairs missing warranty workflow columns when schema 12 is replayed. Fresh SQL Server provisioning and a complete synthetic workbook import have been exercised successfully.
+Kho mã nguồn chứa phiên bản cơ sở v1.2.0 đã được rà soát, cùng các cải tiến tài liệu, cấu trúc dự án và tương thích cơ sở dữ liệu. Bảng sau mô tả trạng thái triển khai tính năng, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Bản cập nhật hiện tại ghi rõ số tiền đã trả bằng 0 và trạng thái thanh toán trên hóa đơn, đồng thời bổ sung an toàn các cột bảo hành còn thiếu khi chạy lại nâng cấp schema 12. Đã kiểm thử thành công việc khởi tạo SQL Server mới và nhập đầy đủ dữ liệu demo.
 
-| Status | Scope |
+| Trạng thái | Phạm vi |
 | --- | --- |
-| Implemented | Core product, stock, invoice, warranty, import, reporting, account and audit workflows |
-| Implemented | Multi-client SQL Server architecture, transaction/concurrency protection, schema upgrade logic, temporary-password change enforcement |
-| Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification |
-| Verification still needed | End-to-end installer runs on clean Windows configurations, signed installer distribution, upgrade/rollback rehearsal and official update feed |
-| Verification still needed | Long-running LAN deployments, larger concurrent workloads, hardware/peripheral compatibility and independent security review |
-| Known demo-data limitations | Opening balances and stock ledger are not reconstructed by the workbook seeder; legacy warranty states need normalization for accurate active-status summaries |
-| Not provided | Web/mobile clients, English-language application UI, cloud-hosted multi-tenant service and offline synchronization |
+| Đã triển khai | Sản phẩm, kho hàng, hóa đơn, bảo hành, nhập dữ liệu, báo cáo, tài khoản và nhật ký |
+| Đã triển khai | Kiến trúc SQL Server nhiều máy trạm, bảo vệ giao dịch và đồng thời, nâng cấp dữ liệu, bắt buộc đổi mật khẩu tạm |
+| Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật |
+| Cần kiểm thử thêm | Cài đặt từ đầu trên Windows sạch, phân phối bộ cài có chữ ký, diễn tập nâng cấp/hoàn tác và kênh cập nhật chính thức |
+| Cần kiểm thử thêm | Vận hành LAN dài hạn, tải đồng thời lớn, tương thích thiết bị ngoại vi và rà soát bảo mật độc lập |
+| Giới hạn dữ liệu demo | Chưa tái tạo số dư đầu kỳ và sổ kho; cần chuẩn hóa trạng thái bảo hành lịch sử để thống kê chính xác yêu cầu đang xử lý |
+| Chưa có | Web/mobile, giao diện ứng dụng tiếng Anh, dịch vụ cloud đa doanh nghiệp và đồng bộ offline |
 
-### Suggested next milestones
+### Lộ trình đề xuất
 
-- [ ] Validate the installer and uninstaller in disposable clean Windows environments.
-- [ ] Test the three installation modes and upgrades from supported prior versions.
-- [ ] Publish a signed, checksum-verified installer and configure its official update feed.
-- [ ] Expand interactive UI and multi-workstation acceptance tests; document supported scenarios.
-- [ ] Improve demo-data consistency using supported opening-balance/ledger posting and normalize historical warranty states.
-- [ ] Evaluate a separately designed English localization, without changing the current Vietnamese workflow.
+- [ ] Kiểm thử bộ cài và gỡ cài đặt trên môi trường Windows sạch.
+- [ ] Kiểm thử ba chế độ cài đặt và nâng cấp từ các phiên bản trước được hỗ trợ.
+- [ ] Phát hành bộ cài có chữ ký số, xác minh checksum và cấu hình kênh cập nhật chính thức.
+- [ ] Mở rộng kiểm thử giao diện tương tác và nhiều máy trạm; ghi lại các tình huống hỗ trợ.
+- [ ] Cải thiện dữ liệu demo qua quy trình ghi số dư đầu kỳ/sổ kho hợp lệ và chuẩn hóa trạng thái bảo hành cũ.
+- [ ] Đánh giá phương án bản địa hóa tiếng Anh riêng, không làm thay đổi luồng tiếng Việt hiện tại.
 
-These are proposed next steps rather than release dates. The source is available now; binary distribution is not yet ready.
+Đây là các mốc đề xuất, không phải ngày phát hành. Mã nguồn đã có; bản phân phối dạng bộ cài chưa sẵn sàng.
 
-## Architecture
+## Kiến trúc
 
-WarePro is a desktop client, not a public web service. Each Windows workstation runs the WPF application and accesses the same SQL Server database on a trusted LAN.
+WarePro là ứng dụng desktop, không phải dịch vụ web công khai. Mỗi máy trạm Windows chạy WPF và kết nối cùng một cơ sở dữ liệu SQL Server qua LAN đáng tin cậy.
 
-| Layer | Responsibility |
+| Tầng | Trách nhiệm |
 | --- | --- |
-| WPF / XAML | Screens, bindings and user interaction |
-| MVVM view models | UI state, commands and navigation |
-| Domain and services | Inventory posting, warranty, invoices, authorization, business rules |
-| EF Core / SQL Server | Transactions, foreign keys, unique constraints, row-version concurrency and persistence |
-| Setup and shared core | Configuration, credentials, database migrations and deployment support |
+| WPF / XAML | Giao diện, binding dữ liệu và tương tác |
+| ViewModel (MVVM) | Trạng thái giao diện, lệnh và điều hướng |
+| Domain và service | Ghi sổ kho, bảo hành, hóa đơn, phân quyền và quy tắc nghiệp vụ |
+| EF Core / SQL Server | Giao dịch, khóa ngoại, ràng buộc duy nhất, kiểm soát đồng thời row-version và lưu dữ liệu |
+| Setup và core dùng chung | Cấu hình, thông tin xác thực, migration và hỗ trợ triển khai |
 
-The application protects inventory consistency with transactional ledger writes, locking and optimistic concurrency. Conflicting writes must be reloaded and retried rather than silently overwritten. See [Database concurrency](docs/DATABASE_CONCURRENCY.md).
+Ứng dụng bảo vệ tính nhất quán tồn kho qua giao dịch ghi sổ, khóa và kiểm soát đồng thời lạc quan. Giao dịch xung đột phải tải lại và thử lại thay vì ghi đè âm thầm. Xem [Kiểm soát đồng thời cơ sở dữ liệu](docs/DATABASE_CONCURRENCY.md).
 
-## Technology
+## Công nghệ
 
 - C# / .NET 8, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
-- Entity Framework Core 8, Microsoft.Data.SqlClient and SQL Server
-- Material Design UI, LiveChartsCore, ClosedXML, CsvHelper and BCrypt.Net
-- xUnit, Moq, SQLite in-memory tests and SQL Server integration tests
-- Inno Setup for Windows packaging
+- Entity Framework Core 8, Microsoft.Data.SqlClient và SQL Server
+- Material Design UI, LiveChartsCore, ClosedXML, CsvHelper và BCrypt.Net
+- xUnit, Moq, kiểm thử SQLite in-memory và tích hợp SQL Server
+- Inno Setup để đóng gói Windows
 
-## Getting started
+## Bắt đầu sử dụng
 
-### Prerequisites
+### Yêu cầu
 
-- Windows 10 or 11 x64 and a compatible .NET 8 SDK with WPF targeting support.
-- A supported SQL Server installation, such as SQL Server Express 2022.
-- Inno Setup 6 and an administrative Windows test environment if building and exercising the installer.
+- Windows 10 hoặc 11 x64, .NET 8 SDK tương thích hỗ trợ WPF.
+- Một bản SQL Server được hỗ trợ, ví dụ SQL Server Express 2022.
+- Inno Setup 6 và môi trường Windows thử nghiệm có quyền quản trị nếu cần build và kiểm tra bộ cài.
 
-Clone the repository and build the solution:
+Clone kho mã nguồn và build solution:
 
-```powershell
+~~~powershell
 git clone https://github.com/TheGiver262/WareHousePro.git
 cd WareHousePro
 dotnet restore WarePro.sln
 dotnet build WarePro.sln -c Release --no-restore
-```
+~~~
 
-Open **WarePro.sln** in Visual Studio if you prefer using the IDE.
+Có thể mở **WarePro.sln** trong Visual Studio nếu muốn sử dụng IDE.
 
-### Set up a development database
+### Thiết lập cơ sở dữ liệu phát triển
 
-Use a **new, disposable database**, never a live business database. Build and run the supported installer in a test environment so it can provision schema version 12 and an operator-selected administrator password. Choose Demo only when synthetic sample data is wanted. Workstations should connect to the shared server rather than each creating an independent database.
+Sử dụng **cơ sở dữ liệu thử nghiệm mới và độc lập**, tuyệt đối không dùng dữ liệu doanh nghiệp đang vận hành. Build và chạy bộ cài được hỗ trợ trong môi trường thử nghiệm để khởi tạo schema 12 và mật khẩu quản trị viên do người cài chọn. Chỉ chọn Demo khi cần dữ liệu mẫu giả lập. Các máy trạm kết nối máy chủ dùng chung, không tự tạo cơ sở dữ liệu riêng.
 
-Do not execute the historical [database_schema.sql](Database/database_schema.sql) as a fresh-install script. It is retained as a historical reference; supported setup uses the shared migrations. For databases provisioned by an earlier source snapshot, use the supported setup maintenance/upgrade flow before launching the updated client: the schema-12 replay also repairs missing nullable warranty workflow columns. Back up any database first.
+Không chạy tập lệnh lịch sử [database_schema.sql](Database/database_schema.sql) để cài mới. Tệp này chỉ là tài liệu tham chiếu; quy trình setup sử dụng migration dùng chung. Với dữ liệu được khởi tạo từ bản mã nguồn cũ, chạy quy trình bảo trì/nâng cấp được hỗ trợ trước khi mở bản ứng dụng mới: chạy lại schema 12 cũng sửa các cột bảo hành nullable còn thiếu. Luôn sao lưu trước.
 
-After provisioning, launch the desktop project with the configured connection:
+Sau khi khởi tạo, chạy dự án desktop với kết nối đã cấu hình:
 
-```powershell
+~~~powershell
 dotnet run --project WarePro.Desktop/WarePro.Desktop.csproj
-```
+~~~
 
-For an isolated local SQL Server database already provisioned for development, an environment override is also supported:
+Với SQL Server phát triển độc lập đã được khởi tạo, có thể dùng biến môi trường để ghi đè cấu hình kết nối:
 
-```powershell
+~~~powershell
 $env:WAREPRO_CONNECTION_STRING = 'Server=.\SQLEXPRESS;Database=WareProDev;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True'
 dotnet run --project WarePro.Desktop/WarePro.Desktop.csproj
-```
+~~~
 
-Use a valid trusted SQL Server certificate and `TrustServerCertificate=False` for network deployments. Never commit credentials to source or logs.
+Khi triển khai qua mạng, sử dụng chứng chỉ SQL Server hợp lệ đáng tin cậy và `TrustServerCertificate=False`. Không đưa thông tin đăng nhập vào mã nguồn hoặc log.
 
-### Build a local installer
+### Build bộ cài nội bộ
 
-These commands build a development installer; they do **not** create a trusted signed release.
+Các lệnh sau tạo bộ cài phát triển, **không** tạo bản phát hành chính thức có chữ ký đáng tin cậy.
 
-```powershell
+~~~powershell
 dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
 dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-x64 --self-contained true -o artifacts/setup-helper
 ISCC.exe installer/WarePro.iss
-```
+~~~
 
-Read the [Windows installation guide (Vietnamese)](docs/user-guides/windows-installation.vi.md) for the supported setup roles. Do not bypass the signature checks in the update client.
+Xem [Hướng dẫn cài đặt Windows](docs/user-guides/windows-installation.vi.md) để biết các vai trò cài đặt được hỗ trợ. Không bỏ qua kiểm tra chữ ký trong trình cập nhật.
 
-## Repository layout
+## Cấu trúc mã nguồn
 
-```text
+~~~text
 WareHousePro/
-├── WarePro.sln                 # Visual Studio solution
-├── WarePro.Desktop/             # WPF client: views, view models and domain services
-├── WarePro.Desktop.Tests/       # Unit, UI-source contract and regression tests
-├── WarePro.Core/                # Configuration and shared migration infrastructure
-├── WarePro.SetupHelper/         # Installer helper, provisioning and maintenance
-├── WarePro.SqlServer.Tests/     # SQL Server schema and integration tests
-├── Database/                   # Schema scripts and sanitized demo workbook
-├── installer/                  # Inno Setup definitions and installer smoke script
-└── docs/                       # Public technical documentation
-```
+├── WarePro.sln                 # Solution Visual Studio
+├── WarePro.Desktop/             # WPF: giao diện, ViewModel, service nghiệp vụ
+├── WarePro.Desktop.Tests/       # Unit test, hợp đồng mã UI, hồi quy
+├── WarePro.Core/                # Cấu hình và migration dùng chung
+├── WarePro.SetupHelper/         # Cài đặt, khởi tạo, bảo trì
+├── WarePro.SqlServer.Tests/     # Kiểm thử schema và tích hợp SQL Server
+├── Database/                   # Schema lịch sử và dữ liệu Excel demo
+├── installer/                  # Inno Setup và kiểm thử sơ bộ bộ cài
+└── docs/                       # Tài liệu kỹ thuật công khai
+~~~
 
-Internal C# namespaces remain compatible with the existing application; the folder and project names are English.
+Namespace C# bên trong được giữ tương thích với ứng dụng hiện tại; tên thư mục và dự án sử dụng tiếng Anh.
 
-## Tests and verification
+## Kiểm thử và xác minh
 
-```powershell
+~~~powershell
 dotnet test WarePro.sln -c Release --no-build --no-restore
-```
+~~~
 
-Latest local verification (24 December 2026): **1,124 unique tests passed, 0 failed, 3 deliberately skipped**. This combines 1,095 desktop tests in the ordinary local run, four additional desktop integration tests on a disposable SQL Server 2022 instance (including complete fresh demo import), and 25 SQL Server schema tests. Three external-database mutation tests were deliberately not run. The Release build succeeded; no GitHub Actions run was required. SQL Server integration tests require an explicitly configured, isolated test connection using `WAREPRO_SQLSERVER_TEST_CONNECTION_STRING`. Do not point it at a business database. Without that variable, SQL-dependent cases skip.
+Kết quả kiểm thử local ngày 24/12/2026: **1.124 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.095 test desktop trong lần chạy thông thường, 4 test tích hợp desktop bổ sung trên SQL Server 2022 thử nghiệm độc lập (gồm cả nhập demo từ đầu) và 25 test schema SQL Server. Ba bài kiểm thử thay đổi dữ liệu cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Release build thành công; không cần chạy GitHub Actions. Kiểm thử tích hợp SQL Server yêu cầu cấu hình rõ kết nối thử nghiệm độc lập qua `WAREPRO_SQLSERVER_TEST_CONNECTION_STRING`. Không dùng cơ sở dữ liệu doanh nghiệp. Nếu không đặt biến này, các test phụ thuộc SQL sẽ bỏ qua.
 
-## Security and data
+## Bảo mật và dữ liệu
 
-WarePro uses BCrypt password hashing, temporary passwords that must be changed before entering the workspace, service-level authorization, audit records, and signed-update verification. The application assumes a trusted local or LAN deployment. Application permissions are not a security boundary against someone who has direct database credentials or controls a modified client.
+WarePro dùng BCrypt để băm mật khẩu, bắt buộc đổi mật khẩu tạm trước khi vào ứng dụng, phân quyền tại tầng service, nhật ký kiểm toán và xác minh chữ ký bản cập nhật. Ứng dụng giả định môi trường cục bộ hoặc LAN đáng tin cậy. Phân quyền ứng dụng không bảo vệ trước người có thông tin đăng nhập trực tiếp cơ sở dữ liệu hoặc kiểm soát client đã sửa đổi.
 
-Restrict SQL access to trusted workstations, use least-privilege accounts, maintain backups, and do not expose SQL Server to the public internet. See [SECURITY.md](SECURITY.md). The included Excel workbook contains synthetic demo records, not production customer or account data.
+Giới hạn SQL cho máy trạm đáng tin cậy, cấp quyền tối thiểu, duy trì sao lưu và không công khai SQL Server ra internet. Xem [SECURITY.md](SECURITY.md). Tệp Excel kèm theo chỉ chứa dữ liệu demo giả lập, không phải tài khoản và thông tin khách hàng thật.
 
-## Contributing
+## Đóng góp
 
-Bug reports and focused improvements are welcome. Describe reproduction steps and the expected outcome, use synthetic data, and include a regression test where possible. Never attach database backups, customer information or credentials to issues. Security reports should follow [SECURITY.md](SECURITY.md).
+Hoan nghênh báo lỗi hay đóng góp tập trung. Mô tả các bước tái hiện, kết quả mong muốn, sử dụng dữ liệu demo và bổ sung test hồi quy nếu có thể. Không đính kèm bản sao lưu cơ sở dữ liệu, thông tin khách hàng hoặc mật khẩu vào issue. Báo cáo bảo mật theo [SECURITY.md](SECURITY.md).
 
-## License
+## Giấy phép
 
-Original WarePro source is licensed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency licenses. Microsoft SQL Server and installation tooling have their own terms.
+Mã nguồn gốc WarePro được phát hành theo [giấy phép MIT](LICENSE). Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) để biết giấy phép thư viện phụ thuộc. Microsoft SQL Server và công cụ cài đặt có điều khoản riêng.
