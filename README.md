@@ -21,7 +21,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 
 <img src="docs/screenshots/products.png" alt="Danh mục sản phẩm WarePro với bộ lọc, giá và thông tin theo dõi tồn kho" width="1040" />
 
-<sub>Giao diện WPF thực tế · 1440 × 900 · Dữ liệu demo giả lập</sub>
+<sub>Giao diện WPF thực tế · 1440 × 900 · Dữ liệu demo giả lập (ảnh từ bản v1.2.0 trước vòng QA mới)</sub>
 
 </div>
 
@@ -107,7 +107,7 @@ Tìm phiếu theo số serial, khách hàng và trạng thái; theo dõi từ ti
 
 ## Trạng thái dự án
 
-Kho mã nguồn chứa phiên bản cơ sở v1.2.0 đã được rà soát, cùng các cải tiến tài liệu, cấu trúc dự án và tương thích cơ sở dữ liệu. Bảng sau mô tả trạng thái triển khai tính năng, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Bản cập nhật hiện tại ghi rõ số tiền đã trả bằng 0 và trạng thái thanh toán trên hóa đơn, đồng thời bổ sung an toàn các cột bảo hành còn thiếu khi chạy lại nâng cấp schema 12. Đã kiểm thử thành công việc khởi tạo SQL Server mới và nhập đầy đủ dữ liệu demo.
+Kho mã nguồn v1.2.0 đã qua vòng kiểm thử QA nghiệp vụ và giao diện ngày 24/12/2026. Bản cập nhật cải thiện tính nhất quán của kho và hóa đơn, kiểm kê, đảo chứng từ, nhập/xuất Excel, luồng bảo hành, phân quyền, schema SQL Server và khôi phục nâng cấp. Bảng sau mô tả trạng thái triển khai, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Không sử dụng dữ liệu thật trước khi hoàn tất nghiệm thu môi trường thực tế.
 
 | Trạng thái | Phạm vi |
 | --- | --- |
@@ -116,7 +116,8 @@ Kho mã nguồn chứa phiên bản cơ sở v1.2.0 đã được rà soát, cù
 | Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật |
 | Cần kiểm thử thêm | Cài đặt từ đầu trên Windows sạch, phân phối bộ cài có chữ ký, diễn tập nâng cấp/hoàn tác và kênh cập nhật chính thức |
 | Cần kiểm thử thêm | Vận hành LAN dài hạn, tải đồng thời lớn, tương thích thiết bị ngoại vi và rà soát bảo mật độc lập |
-| Giới hạn dữ liệu demo | Chưa tái tạo số dư đầu kỳ và sổ kho; cần chuẩn hóa trạng thái bảo hành lịch sử để thống kê chính xác yêu cầu đang xử lý |
+| Giới hạn dữ liệu demo | Chưa nhập đầy đủ số dư và sổ kho từ workbook; cần đối soát trạng thái bảo hành và một số tổng hóa đơn mẫu |
+| Cần hoàn thiện | In nhiều trang (hiện từ chối in thiếu nội dung), phạm vi phân quyền theo kho, và diễn tập gián đoạn cài đặt/nâng cấp |
 | Chưa có | Web/mobile, giao diện ứng dụng tiếng Anh, dịch vụ cloud đa doanh nghiệp và đồng bộ offline |
 
 ### Lộ trình đề xuất
@@ -175,7 +176,7 @@ Có thể mở **WarePro.sln** trong Visual Studio nếu muốn sử dụng IDE.
 
 Sử dụng **cơ sở dữ liệu thử nghiệm mới và độc lập**, tuyệt đối không dùng dữ liệu doanh nghiệp đang vận hành. Build và chạy bộ cài được hỗ trợ trong môi trường thử nghiệm để khởi tạo schema 12 và mật khẩu quản trị viên do người cài chọn. Chỉ chọn Demo khi cần dữ liệu mẫu giả lập. Các máy trạm kết nối máy chủ dùng chung, không tự tạo cơ sở dữ liệu riêng.
 
-Không chạy tập lệnh lịch sử [database_schema.sql](Database/database_schema.sql) để cài mới. Tệp này chỉ là tài liệu tham chiếu; quy trình setup sử dụng migration dùng chung. Với dữ liệu được khởi tạo từ bản mã nguồn cũ, chạy quy trình bảo trì/nâng cấp được hỗ trợ trước khi mở bản ứng dụng mới: chạy lại schema 12 cũng sửa các cột bảo hành nullable còn thiếu. Luôn sao lưu trước.
+Không chạy tập lệnh lịch sử [database_schema.sql](Database/database_schema.sql) để cài mới. Tệp này chỉ là tài liệu tham chiếu; quy trình setup sử dụng migration dùng chung. Với dữ liệu được khởi tạo từ bản mã nguồn cũ, chạy quy trình bảo trì/nâng cấp được hỗ trợ trước khi mở bản ứng dụng mới: chạy lại schema 12 bổ sung cột kiểm kê serial và cập nhật ràng buộc mục đích chứng từ. Luôn sao lưu trước; không chỉ chép đè EXE.
 
 Sau khi khởi tạo, chạy dự án desktop với kết nối đã cấu hình:
 
@@ -214,6 +215,7 @@ WareHousePro/
 ├── WarePro.Core/                # Cấu hình và migration dùng chung
 ├── WarePro.SetupHelper/         # Cài đặt, khởi tạo, bảo trì
 ├── WarePro.SqlServer.Tests/     # Kiểm thử schema và tích hợp SQL Server
+├── WarePro.SetupHelper.SqlRegressionTests/ # Kiểm thử vòng đời nâng cấp
 ├── Database/                   # Schema lịch sử và dữ liệu Excel demo
 ├── installer/                  # Inno Setup và kiểm thử sơ bộ bộ cài
 └── docs/                       # Tài liệu kỹ thuật công khai
@@ -227,7 +229,7 @@ Namespace C# bên trong được giữ tương thích với ứng dụng hiện 
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ~~~
 
-Kết quả kiểm thử local ngày 24/12/2026: **1.124 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.095 test desktop trong lần chạy thông thường, 4 test tích hợp desktop bổ sung trên SQL Server 2022 thử nghiệm độc lập (gồm cả nhập demo từ đầu) và 25 test schema SQL Server. Ba bài kiểm thử thay đổi dữ liệu cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Release build thành công; không cần chạy GitHub Actions. Kiểm thử tích hợp SQL Server yêu cầu cấu hình rõ kết nối thử nghiệm độc lập qua `WAREPRO_SQLSERVER_TEST_CONNECTION_STRING`. Không dùng cơ sở dữ liệu doanh nghiệp. Nếu không đặt biến này, các test phụ thuộc SQL sẽ bỏ qua.
+Kết quả kiểm thử local ngày 24/12/2026: **1.202 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.168 test desktop (có kiểm thử tích hợp SQL Server), 25 test schema SQL Server và 9 test vòng đời SetupHelper trên cơ sở dữ liệu thử nghiệm độc lập. Build Release đạt 0 lỗi/cảnh báo. Đã kiểm tra 24 mục giao diện ở 4 cấu hình kích thước, gồm kích thước logic mô phỏng DPI 125%. Ba test có thể ghi vào cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Xem [bộ test SetupHelper SQL](WarePro.SetupHelper.SqlRegressionTests/README.md) để chạy riêng trên SQL Server localhost có thể hủy. Không hướng kết nối thử nghiệm vào database doanh nghiệp.
 
 ## Bảo mật và dữ liệu
 

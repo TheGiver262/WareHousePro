@@ -107,7 +107,7 @@ Find claims by serial number, customer and status; follow warranty processing fr
 
 ## Project status
 
-This repository contains the reviewed v1.2.0 source baseline and subsequent documentation, structure and database-compatibility improvements. The table describes implementation status, **not** production certification or a release promise. The current source update explicitly persists zero paid amounts and payment status for invoices, and safely repairs missing warranty workflow columns when schema 12 is replayed. Fresh SQL Server provisioning and a complete synthetic workbook import have been exercised successfully.
+The v1.2.0 source has undergone business-workflow and UI QA on 24 December 2026. The update improves inventory and invoice consistency, stock counting, reversals, Excel import/export, warranty workflows, authorization, SQL Server schema compatibility and upgrade recovery. The table describes implementation status, **not** production certification or a release promise. Do not use live business data until the remaining deployment validation has been completed.
 
 | Status | Scope |
 | --- | --- |
@@ -116,7 +116,8 @@ This repository contains the reviewed v1.2.0 source baseline and subsequent docu
 | Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification |
 | Verification still needed | End-to-end installer runs on clean Windows configurations, signed installer distribution, upgrade/rollback rehearsal and official update feed |
 | Verification still needed | Long-running LAN deployments, larger concurrent workloads, hardware/peripheral compatibility and independent security review |
-| Known demo-data limitations | Opening balances and stock ledger are not reconstructed by the workbook seeder; legacy warranty states need normalization for accurate active-status summaries |
+| Known demo-data limitations | The workbook seeder does not yet import complete balances and stock ledgers; some sample warranty states and invoice totals need reconciliation |
+| Further work needed | Multi-page printing (oversized documents are currently blocked), consistent warehouse scope, and installer interruption recovery rehearsal |
 | Not provided | Web/mobile clients, English-language application UI, cloud-hosted multi-tenant service and offline synchronization |
 
 ### Suggested next milestones
@@ -175,7 +176,7 @@ Open **WarePro.sln** in Visual Studio if you prefer using the IDE.
 
 Use a **new, disposable database**, never a live business database. Build and run the supported installer in a test environment so it can provision schema version 12 and an operator-selected administrator password. Choose Demo only when synthetic sample data is wanted. Workstations should connect to the shared server rather than each creating an independent database.
 
-Do not execute the historical [database_schema.sql](Database/database_schema.sql) as a fresh-install script. It is retained as a historical reference; supported setup uses the shared migrations. For databases provisioned by an earlier source snapshot, use the supported setup maintenance/upgrade flow before launching the updated client: the schema-12 replay also repairs missing nullable warranty workflow columns. Back up any database first.
+Do not execute the historical [database_schema.sql](Database/database_schema.sql) as a fresh-install script. It is retained as a historical reference; supported setup uses the shared migrations. For databases provisioned by an earlier source snapshot, use the supported setup maintenance/upgrade flow before launching the updated client: the schema-12 replay repairs missing serial-count and warranty columns and refreshes document-purpose constraints. Back up any database first; do not just replace the executable.
 
 After provisioning, launch the desktop project with the configured connection:
 
@@ -214,6 +215,7 @@ WareHousePro/
 ├── WarePro.Core/                # Configuration and shared migration infrastructure
 ├── WarePro.SetupHelper/         # Installer helper, provisioning and maintenance
 ├── WarePro.SqlServer.Tests/     # SQL Server schema and integration tests
+├── WarePro.SetupHelper.SqlRegressionTests/ # Installer lifecycle regression tests
 ├── Database/                   # Schema scripts and sanitized demo workbook
 ├── installer/                  # Inno Setup definitions and installer smoke script
 └── docs/                       # Public technical documentation
@@ -227,7 +229,7 @@ Internal C# namespaces remain compatible with the existing application; the fold
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ```
 
-Latest local verification (24 December 2026): **1,124 unique tests passed, 0 failed, 3 deliberately skipped**. This combines 1,095 desktop tests in the ordinary local run, four additional desktop integration tests on a disposable SQL Server 2022 instance (including complete fresh demo import), and 25 SQL Server schema tests. Three external-database mutation tests were deliberately not run. The Release build succeeded; no GitHub Actions run was required. SQL Server integration tests require an explicitly configured, isolated test connection using `WAREPRO_SQLSERVER_TEST_CONNECTION_STRING`. Do not point it at a business database. Without that variable, SQL-dependent cases skip.
+Latest local verification (24 December 2026): **1,202 unique tests passed, 0 failed, 3 deliberately skipped**. This includes 1,168 desktop tests (including SQL Server integration), 25 SQL Server schema tests, and nine SetupHelper lifecycle tests on disposable SQL Server databases. Release build had 0 errors/warnings. Twenty-four UI navigation targets were exercised at four logical sizes, including a simulated 125% DPI layout. Three tests that can mutate an external database were deliberately skipped. Run the [SetupHelper SQL suite](WarePro.SetupHelper.SqlRegressionTests/README.md) separately on a disposable localhost SQL Server instance. Never point test connections at a business database.
 
 ## Security and data
 
