@@ -821,15 +821,19 @@ public sealed class SqlSetupProbe : ISetupProbe
         return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken)) == 1;
     }
 
-    private static async Task<bool> CanCreateDatabaseAsync(
+    internal static async Task<bool> CanCreateDatabaseAsync(
         SqlConnection connection,
         CancellationToken cancellationToken)
     {
         await using var command = new SqlCommand(
-            "SELECT HAS_PERMS_BY_NAME(NULL, 'SERVER', 'CREATE ANY DATABASE');",
+            // Server-level permission: both securable arguments must be SQL NULL.
+            "SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE');",
             connection);
-        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken)) == 1;
+        return IsPermissionGranted(await command.ExecuteScalarAsync(cancellationToken));
     }
+
+    // SQL returns an int (1/0) or NULL for an indeterminate permission.
+    internal static bool IsPermissionGranted(object? scalar) => scalar is 1;
 
     private static bool IsPermissionFailure(SqlException exception) =>
         exception.Errors.Cast<SqlError>().Any(error => error.Number is 229 or 262 or 916);

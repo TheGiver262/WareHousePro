@@ -74,6 +74,14 @@ public sealed class MaintenanceLifecycleTests
             }
             else if (scenario is "fresh" or "valid-backup" or "upgrade-restore-twice" or "finalized-unlock-retry")
             {
+                if (scenario == "fresh")
+                {
+                    // Execute the actual installer permission probe on the disposable SQL instance.
+                    await using var connection = new SqlConnection(master.ConnectionString);
+                    await connection.OpenAsync();
+                    Assert.True(await SqlSetupProbe.CanCreateDatabaseAsync(connection, default));
+                    Assert.Equal(DBNull.Value, await Query(master.ConnectionString, $"SELECT DB_ID(N'{dbName}')"));
+                }
                 WriteProtectedFixture(Guid.NewGuid().ToString("N"));
                 await DatabaseUpgradeRunner.PrepareAsync(target.ConnectionString,version,12,secret,default);
                 await DatabaseUpgradeRunner.FinalizeAsync(target.ConnectionString,version,12,default);
