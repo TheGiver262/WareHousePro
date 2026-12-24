@@ -48,6 +48,27 @@ try{
     Save-CoverageTrx $bad
     $rejected=$false;try{Assert-WareProDesktopSqlCoverage $trx|Out-Null}catch{$rejected=$true}
     Assert-True $rejected 'nine unrelated passes must not replace required SQL coverage'
+    Assert-True ((Get-WareProInnoEngineVersion 'Compiler engine version: Inno Setup 6.5.0') -eq [version]'6.5.0') 'minimum actual engine accepted'
+    Assert-True ((Get-WareProInnoEngineVersion 'Compiler engine version: Inno Setup 6.7.3') -eq [version]'6.7.3') 'actual engine accepted'
+    foreach($badOutput in @(
+        'FileVersion: 0.0.0.0',
+        'Compiler engine version: Inno Setup 6.4.9',
+        'Compiler engine version: Inno Setup not-a-version',
+        ('Compiler engine version: Inno Setup 6.5.0'+[Environment]::NewLine+'Compiler engine version: Inno Setup 6.7.3')
+    )){
+        $rejected=$false
+        try { Get-WareProInnoEngineVersion $badOutput|Out-Null } catch { $rejected=$true }
+        Assert-True $rejected 'old, absent, malformed or ambiguous engine version rejected'
+    }
+    $fakeCompiler=Join-Path $dir 'fake-compiler'
+    [IO.Directory]::CreateDirectory($fakeCompiler)|Out-Null
+    'Not an executable' | Set-Content -LiteralPath (Join-Path $fakeCompiler 'ISCC.exe')
+    $rejected=$false
+    try { Test-WareProInnoCompiler -IsccPath (Join-Path $fakeCompiler 'ISCC.exe') -EvidenceDirectory $fakeCompiler|Out-Null }
+    catch { $rejected=$_.Exception.Message -match 'signature did not verify' }
+    Assert-True $rejected 'unsigned compiler rejected before execution'
+    Assert-True (!(Test-Path -LiteralPath (Join-Path $fakeCompiler 'inno-compiler-probe.iss'))) 'no probe executed for unsigned compiler'
+    Write-Output 'Actual engine parser and untrusted compiler rejection tests passed.'
     Write-Output 'TRX checks passed; no publish path invoked.'
 }finally{
     # Delete only the fresh known simulation directory.

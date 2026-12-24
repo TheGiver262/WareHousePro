@@ -13,7 +13,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 
 [![MIT License](https://img.shields.io/badge/License-MIT-4F46E5?style=flat-square)](LICENSE)
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#bắt-đầu-sử-dụng)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#công-nghệ)
+[![.NET 10 LTS](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet)](#công-nghệ)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#kiến-trúc)
 [![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#trạng-thái-dự-án)
 
@@ -155,7 +155,7 @@ WarePro là ứng dụng desktop, không phải dịch vụ web công khai. Mỗ
 
 ## Công nghệ
 
-- C# / .NET 8, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
+- C# / .NET 10 LTS, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
 - Entity Framework Core 8, Microsoft.Data.SqlClient và SQL Server
 - Material Design UI, LiveChartsCore, ClosedXML, CsvHelper và BCrypt.Net
 - xUnit, Moq, kiểm thử SQLite in-memory và tích hợp SQL Server
@@ -165,7 +165,7 @@ WarePro là ứng dụng desktop, không phải dịch vụ web công khai. Mỗ
 
 ### Yêu cầu
 
-- Windows 10 hoặc 11 x64, .NET 8 SDK tương thích hỗ trợ WPF.
+- Windows x64 còn được Microsoft và .NET 10 hỗ trợ, ưu tiên Windows 11. Windows 10 chỉ hỗ trợ các bản LTSC/Enterprise còn vòng đời theo [danh sách Microsoft](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md); Windows 10 Pro không phải môi trường triển khai khách hàng được hỗ trợ. Môi trường phát triển cần .NET SDK 10.0.405 theo `global.json` (runtime 10.0.16), hỗ trợ WPF. Windows Server 2022 Desktop Experience dùng cho kiểm thử bộ cài khi cần.
 - Một bản SQL Server được hỗ trợ, ví dụ SQL Server Express 2022.
 - Inno Setup 6 và môi trường Windows thử nghiệm có quyền quản trị nếu cần build và kiểm tra bộ cài.
 

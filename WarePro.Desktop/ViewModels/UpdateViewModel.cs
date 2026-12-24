@@ -85,7 +85,7 @@ public partial class UpdateViewModel : ObservableObject
         var publisherThumbprint = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .SingleOrDefault(attribute => string.Equals(attribute.Key, "WareProPublisherThumbprint", StringComparison.Ordinal))?.Value ?? string.Empty;
         var settings = new WareProSettingsStore().Load() ?? WareProSettings.CreateDefault();
-        var client = GitHubReleaseClient.CreateDefault(settings.Updates.Repository, currentVersion);
+        var client = GitHubReleaseClient.CreateDefault(settings.Updates.ResolveRepositoryForUpdate(), currentVersion);
         var state = new UpdateStateStore();
         var service = new UpdateService(client, state, new AuthenticodeVerifier(), new ProcessInstallerLauncher(),
             publisherThumbprint, () => DateTimeOffset.UtcNow, settings.Updates.CheckIntervalHours);

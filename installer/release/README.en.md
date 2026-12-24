@@ -6,7 +6,7 @@ The local pipeline does not use GitHub Actions; the repository workflow is only 
 
 ## Running the pipeline
 
-Prerequisites: PowerShell 7, Git, a .NET SDK supporting `net8.0-windows`, and Docker Desktop configured for Linux containers. Start from a clean checkout:
+Prerequisites: PowerShell 7, Git, the .NET SDK 10.0.405 pinned by `global.json` (`net10.0-windows`, runtime 10.0.16), and Docker Desktop configured for Linux containers. Start from a clean checkout:
 
 ~~~powershell
 pwsh -NoProfile -File installer/release/Test-WareProReleaseStages.ps1
@@ -72,12 +72,12 @@ G5 requires an explicitly approved running Hyper-V Windows guest named WarePro-Q
 
 For the first public signed release only, the prior baseline may be an **unsigned local QA installer**, built from an explicitly approved clean ancestor commit and exact source version. Use installer/release/Build-WareProBootstrapBaseline.ps1 with -Source, -ExpectedCommit, -IsccPath, -OutputRoot and the approved cache if needed. It records generated/verified dependency lock snapshots and hashes, SDK/compiler version and installer SHA-256. It cannot install or publish the baseline; it intentionally names the artifact BOOTSTRAP-QA. This is a reproducible source/dependency record, not a claim of byte-for-byte deterministic Inno packaging. For G5, use -FirstReleaseBootstrap, -PreviousBaselineCommit, -PreviousBaselineSha256, -PreviousBaselineReceiptPath and -PreviousInstaller alongside the VM parameters. Guest evidence must record bootstrap=true and the same baseline commit/hash; all upgrade and rollback tests still apply. Every public release after the first must use a previously signed installer from the approved publisher, not bootstrap.
 
-The approved feed configured today is TheGiver262/WarePro-Releases (separate from the source repository); the updater requires exactly WarePro-Setup.exe and warepro-update.json. Anonymous access was not available (404). Do not create or change the feed automatically: the owner must provide/approve public access and the official signing certificate pin first.
+The approved feed is the public source repository TheGiver262/WareHousePro. It currently has no published releases. The updater requires exactly WarePro-Setup.exe and warepro-update.json. Do not publish or change the feed automatically: the owner must approve publication and provide the official signing certificate pin first.
 
 Once the owner approves the exact version and all G0-G5 gates pass, a separate publication command requires the matching clean source commit, immutable artifacts/receipts, full VM and WPF proofs, independent signature verification and authorized GitHub CLI identity:
 
 ~~~powershell
-& ./installer/release/Publish-WareProRelease.ps1 -ReceiptPath '<completed ReleasePrep receipt.json>' -ExpectedPublisherThumbprint '<approved 40 hex pin>' -ExpectedGitHubLogin '<approved account>' -ConfirmRepository 'TheGiver262/WarePro-Releases' -SignToolPath '<signtool.exe>' -ApprovePublish -WhatIf
+& ./installer/release/Publish-WareProRelease.ps1 -ReceiptPath '<completed ReleasePrep receipt.json>' -ExpectedPublisherThumbprint '<approved 40 hex pin>' -ExpectedGitHubLogin '<approved account>' -ConfirmRepository 'TheGiver262/WareHousePro' -SignToolPath '<signtool.exe>' -ApprovePublish -WhatIf
 ~~~
 
 WhatIf performs local checks only and makes no GitHub writes/uploads; Windows may check certificate revocation. Remove WhatIf only after express approval and do not suppress the separate confirmation. The command refuses wrong repository, non-public/unavailable feed, wrong account, existing tag/version, rollback in version, invalid receipt, wrong hash or absent signing/VM proof. Bootstrap additionally refuses any existing public release, including a prerelease, checking all release pages. It creates a draft first, downloads the installer and manifest from the draft to verify their bytes, then makes the verified draft stable latest. It never overwrites or auto-deletes a release. If interrupted, reconcile publication-receipt.json and the draft manually before retrying. The publishing command is not called by preflight. It has not been executed against a real feed.

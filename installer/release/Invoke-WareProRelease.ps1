@@ -127,6 +127,12 @@ $actions.G0={
     if($Mode -eq 'ReleasePrep' -and ($OfflineQa -or $AllowDirtyQa)){throw 'ReleasePrep cannot use QA bypass options.'}
     [xml]$app=Get-Content WarePro.Desktop/WarePro.Desktop.csproj -Raw
     [xml]$helper=Get-Content WarePro.SetupHelper/WarePro.SetupHelper.csproj -Raw
+    $sdkPin=(Get-Content global.json -Raw|ConvertFrom-Json).sdk
+    $actualSdk=(& dotnet --version).Trim()
+    if($LASTEXITCODE -ne 0 -or $sdkPin.rollForward -cne 'disable' -or $sdkPin.allowPrerelease -ne $false -or $actualSdk -cne $sdkPin.version){throw 'Exact reviewed SDK from global.json required.'}
+    $receipt.sdkVersion=$actualSdk
+    $receipt.runtimeVersion=[string]$app.Project.PropertyGroup.RuntimeFrameworkVersion
+    if([string]$app.Project.PropertyGroup.TargetFramework -cne 'net10.0-windows' -or [string]$helper.Project.PropertyGroup.TargetFramework -cne 'net10.0-windows' -or $receipt.runtimeVersion -notmatch '^10\.0\.\d+$' -or [string]$helper.Project.PropertyGroup.RuntimeFrameworkVersion -cne $receipt.runtimeVersion){throw 'Expected consistent supported .NET 10 Windows payload runtime pin.'}
     $receipt.version=[string]$app.Project.PropertyGroup.VersionPrefix
     if($receipt.version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$' -or [string]$helper.Project.PropertyGroup.VersionPrefix -ne $receipt.version){throw 'VersionPrefix mismatch.'}
     $policy=Get-Content installer/release-policy.json -Raw|ConvertFrom-Json
@@ -162,10 +168,11 @@ $actions.G1={
         [ordered]@{log='release-nuget.config';sha256=(Get-FileHash -LiteralPath $auditConfig).Hash.ToLowerInvariant()}
     }
     if($OfflineQa){Write-Warning 'OFFLINE QA ONLY: no vulnerability audit was performed. Not release eligible.'}
-    $r=@('restore','WarePro.sln','--disable-parallel','-m:1')
+    $r=@('restore','WarePro.sln','--disable-parallel','-m:1','-nr:false')
     if($receipt.nugetLocked){$r+=@('--locked-mode','-p:RuntimeIdentifiers=win-x64')}
     if($OfflineQa){$r+='-p:NuGetAudit=false'} else {$r+=@('-warnaserror:NU1900,NU1903,NU1904,NU1905','-p:NuGetAudit=true','-p:NuGetAuditMode=all','-p:NuGetAuditLevel=low')}
-    if($Mode -eq 'ReleasePrep'){$r+=@('--configfile',$auditConfig,'--force-evaluate','--no-http-cache')}
+    if(!$OfflineQa){$r+=@('--force-evaluate','--no-http-cache')}
+    if($Mode -eq 'ReleasePrep'){$r+=@('--configfile',$auditConfig)}
     if($NuGetSource){$r+=@('--source',$NuGetSource)}
     LocalCommand dotnet $r 'g1-restore'
     $r[1]='WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj'
@@ -198,12 +205,16 @@ $actions.G3={
 $actions.G4={
     $thumb=$PublisherThumbprint.Replace(' ','').ToUpperInvariant()
     if($Mode -eq 'ReleasePrep'){$signtool=RequireTool signtool.exe $SignToolPath}
+    $iscc=RequireTool ISCC.exe $IsccPath
+    try { Test-WareProInnoCompiler -IsccPath $iscc -EvidenceDirectory $run }
+    catch { Stop-WareProBlocked $_.Exception.Message }
     $state.publishApp=Join-Path $run 'app'
     $state.publishHelper=Join-Path $run 'helper'
-    $r=@('publish','WarePro.Desktop/WarePro.Desktop.csproj','-c','Release','-r','win-x64','--self-contained','true','-p:PublishReadyToRun=false','-p:DebugType=None','-p:DebugSymbols=false','-o',$state.publishApp)
+    $r=@('publish','WarePro.Desktop/WarePro.Desktop.csproj','-c','Release','-r','win-x64','--self-contained','true','-m:1','-nr:false','-p:PublishReadyToRun=false','-p:DebugType=None','-p:DebugSymbols=false','-o',$state.publishApp)
     if($Mode -eq 'ReleasePrep'){$r+="-p:WareProPublisherThumbprint=$thumb"}; if($receipt.nugetLocked){$r+=@('-p:RestoreLockedMode=true','-p:RuntimeIdentifiers=win-x64')}
     if($OfflineQa){$r+='-p:NuGetAudit=false'} else {$r+=@('-warnaserror:NU1900,NU1903,NU1904,NU1905','-p:NuGetAudit=true','-p:NuGetAuditMode=all','-p:NuGetAuditLevel=low')}
-    if($Mode -eq 'ReleasePrep'){$r+=@("-p:RestoreConfigFile=$run\release-nuget.config",'-p:RestoreForceEvaluate=true','-p:RestoreNoHttpCache=true')}
+    if(!$OfflineQa){$r+=@('-p:RestoreForceEvaluate=true','-p:RestoreNoHttpCache=true')}
+    if($Mode -eq 'ReleasePrep'){$r+=@("-p:RestoreConfigFile=$run\release-nuget.config")}
     if($NuGetSource){$r+="-p:RestoreSources=$NuGetSource"}
     LocalCommand dotnet $r 'g4-publish-app'
     $r[1]='WarePro.SetupHelper/WarePro.SetupHelper.csproj';$r[$r.IndexOf('-o')+1]=$state.publishHelper
@@ -217,15 +228,19 @@ $actions.G4={
         if($Mode -eq 'ReleasePrep' -and $product -cne "$($receipt.version)+$($receipt.sourceCommit)"){throw 'Payload informational source commit mismatch.'}
         [ordered]@{payload=[IO.Path]::GetFileName($file); version=$v.ToString(3); sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()}
     }
+    foreach($payload in @(@{dir=$state.publishApp;assembly='WarePro';desktop=$true},@{dir=$state.publishHelper;assembly='WarePro.SetupHelper';desktop=$false})){
+        $runtimePath=Join-Path $payload.dir "$($payload.assembly).runtimeconfig.json"
+        $runtime=Get-Content -LiteralPath $runtimePath -Raw|ConvertFrom-Json
+        $frameworks=@($runtime.runtimeOptions.includedFrameworks)
+        $core=@($frameworks|Where-Object name -ceq 'Microsoft.NETCore.App')
+        $desktop=@($frameworks|Where-Object name -ceq 'Microsoft.WindowsDesktop.App')
+        if($core.Count -ne 1 -or $core[0].version -cne $receipt.runtimeVersion -or ($payload.desktop -and ($desktop.Count -ne 1 -or $desktop[0].version -cne $receipt.runtimeVersion))){throw 'Published self-contained runtime mismatch.'}
+        [ordered]@{payload="$($payload.assembly).runtimeconfig.json";runtime=$receipt.runtimeVersion;sha256=(Get-FileHash -LiteralPath $runtimePath).Hash.ToLowerInvariant()}
+    }
     $appPin=Get-WareProAssemblyPublisherPin (Join-Path $state.publishApp 'WarePro.dll')
     if($Mode -eq 'ReleasePrep' -and $appPin -cne $thumb){throw 'Published application does not contain approved exact publisher pin.'}
     if($Mode -eq 'Qa' -and ![string]::IsNullOrWhiteSpace($appPin)){throw 'QA payload unexpectedly contains a release publisher pin.'}
     [ordered]@{payload='WarePro.dll'; publisherPin=$appPin;sha256=(Get-FileHash -LiteralPath (Join-Path $state.publishApp 'WarePro.dll')).Hash.ToLowerInvariant()}
-    $iscc=RequireTool ISCC.exe $IsccPath
-    $compiler=(Get-Item -LiteralPath $iscc).VersionInfo
-    if($compiler.FileMajorPart -lt 6 -or ($compiler.FileMajorPart -eq 6 -and $compiler.FileMinorPart -lt 5)){
-        Stop-WareProBlocked 'Inno Setup compiler 6.5 or newer is required.'
-    }
     LocalCommand $iscc @("/O$run","/DMyAppVersion=$($receipt.version)","/DPublishDir=$($state.publishApp)","/DSetupHelperDir=$($state.publishHelper)",(Join-Path $source 'installer/WarePro.iss')) 'g4-compile'
     $state.installer=Join-Path $run 'WarePro-Setup.exe'
     if(!(Test-Path -LiteralPath $state.installer)){throw 'Installer output absent.'}

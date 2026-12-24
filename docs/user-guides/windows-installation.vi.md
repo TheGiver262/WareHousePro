@@ -19,7 +19,7 @@ Chọn vai trò **Một máy độc lập (WarePro + SQL Server)** nếu dùng r
 
 Yêu cầu chung:
 
-- Windows 10/11 x64; ưu tiên Windows 11 x64.
+- Windows x64 còn được Microsoft và .NET 10 hỗ trợ; ưu tiên Windows 11 x64. Windows 10 chỉ áp dụng cho các phiên bản LTSC/Enterprise còn được hỗ trợ theo [danh sách chính thức](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md); Windows 10 Pro không phải môi trường triển khai chính thức. Bộ cài có sẵn .NET Desktop Runtime 10.0.16.
 - RAM tối thiểu 4 GB, khuyến nghị 8 GB.
 - tài khoản có quyền Administrator trong lúc cài.
 - đủ dung lượng cho ứng dụng, SQL Server, database và backup.

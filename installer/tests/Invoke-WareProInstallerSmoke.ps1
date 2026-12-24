@@ -54,7 +54,15 @@ $setupHelperPath = Join-Path $applicationDirectory 'Setup\WarePro.SetupHelper.ex
 $setupHelperLog = Join-Path $resolvedLogDirectory "setup-helper-$runId.log"
 $sqlServiceName = 'MSSQL$SQLEXPRESS'
 $pendingInstallerRegistryPath = 'HKLM:\SOFTWARE\WarePro\Installer'
-$pendingBefore = 1 -eq (Get-ItemProperty -LiteralPath $pendingInstallerRegistryPath -Name Pending -ErrorAction SilentlyContinue).Pending
+function Get-WareProPendingFlag {
+    if (!(Test-Path -LiteralPath $pendingInstallerRegistryPath -ErrorAction Stop)) { return $false }
+    $properties = Get-ItemProperty -LiteralPath $pendingInstallerRegistryPath -ErrorAction Stop
+    $pending = $properties.PSObject.Properties['Pending']
+    if ($null -eq $pending) { return $false }
+    if ($pending.Value -notin @(0,1)) { throw 'Invalid installer Pending registry value.' }
+    return (1 -eq $pending.Value)
+}
+$pendingBefore = Get-WareProPendingFlag
 $machineSetupHelperLog = Join-Path $env:ProgramData 'WarePro\InstallerLogs\setup-helper.log'
 function Get-FileSha256 {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -107,8 +115,14 @@ function Assert-InstalledState {
         throw "Khong tim thay WarePro.exe tai $applicationPath."
     }
 
-    $actualVersion = (Get-Item -LiteralPath $applicationPath).VersionInfo.ProductVersion
-    if ([version]$actualVersion -ne [version]$ExpectedVersion) {
+    $versionInfo = (Get-Item -LiteralPath $applicationPath).VersionInfo
+    $actualVersion = [string]$versionInfo.ProductVersion
+    $expected = [version]$ExpectedVersion
+    $expectedStable = $expected.ToString(3)
+    # SDK informational versions may end in a Git commit; require exact stable version and PE file version.
+    if ($actualVersion -cnotmatch ('^' + [regex]::Escape($expectedStable) + '(?:\+[a-fA-F0-9]{40,64})?$') -or
+        ([version]$versionInfo.FileVersion).ToString(3) -cne $expectedStable -or
+        ([version]$versionInfo.FileVersion).Revision -gt 0) {
         throw "Sai phien ban WarePro. Can $ExpectedVersion, nhan $actualVersion."
     }
 
@@ -244,7 +258,7 @@ function New-ProtectedBootstrapSecretFile {
 function Assert-PendingFullInstallResume {
     param([Parameter(Mandatory = $true)][int]$InstallExitCode)
 
-    $pendingNow = 1 -eq (Get-ItemProperty -LiteralPath $pendingInstallerRegistryPath -Name Pending -ErrorAction SilentlyContinue).Pending
+    $pendingNow = Get-WareProPendingFlag
     if ($InstallExitCode -eq 3010) {
         if (-not $pendingNow) {
             throw 'SQL restart did not persist PendingFullInstall state.'

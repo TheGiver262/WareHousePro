@@ -13,7 +13,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 
 [![MIT License](https://img.shields.io/badge/License-MIT-4F46E5?style=flat-square)](LICENSE)
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#getting-started)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#technology)
+[![.NET 10 LTS](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet)](#technology)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#architecture)
 [![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#project-status)
 
@@ -155,7 +155,7 @@ The application protects inventory consistency with transactional ledger writes,
 
 ## Technology
 
-- C# / .NET 8, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
+- C# / .NET 10 LTS, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
 - Entity Framework Core 8, Microsoft.Data.SqlClient and SQL Server
 - Material Design UI, LiveChartsCore, ClosedXML, CsvHelper and BCrypt.Net
 - xUnit, Moq, SQLite in-memory tests and SQL Server integration tests
@@ -165,7 +165,7 @@ The application protects inventory consistency with transactional ledger writes,
 
 ### Prerequisites
 
-- Windows 10 or 11 x64 and a compatible .NET 8 SDK with WPF targeting support.
+- An x64 edition of Windows still supported by Microsoft and .NET 10, preferably Windows 11. Windows 10 is limited to currently supported LTSC/Enterprise editions listed by Microsoft; Windows 10 Pro is not a supported customer deployment. For development, use the .NET SDK 10.0.405 pinned in `global.json` (runtime 10.0.16), with WPF targeting support. See the [official .NET 10 OS support list](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md). Windows Server 2022 Desktop Experience is used for installer QA when needed.
 - A supported SQL Server installation, such as SQL Server Express 2022.
 - Inno Setup 6 and an administrative Windows test environment if building and exercising the installer.
 

@@ -1,5 +1,56 @@
 Set-StrictMode -Version Latest
 
+# Query the actual engine. Official Inno 6.7.3 ISCC can report PE FileVersion 0.0.0.0.
+# Reject untrusted executable components before executing ISCC.
+function Get-WareProInnoEngineVersion {
+    param([Parameter(Mandatory)][string]$Output)
+    $matches=[regex]::Matches($Output,'(?m)^Compiler engine version: Inno Setup (?<version>\d+\.\d+\.\d+(?:\.\d+)?)\s*$')
+    if($matches.Count -ne 1){throw 'Cannot determine the Inno Setup compiler engine version.'}
+    $value=[version]$matches[0].Groups['version'].Value
+    if($value -lt [version]'6.5.0'){throw 'Inno Setup compiler engine 6.5 or newer is required.'}
+    return $value
+}
+function Test-WareProInnoCompiler {
+    param([Parameter(Mandatory)][string]$IsccPath,[Parameter(Mandatory)][string]$EvidenceDirectory)
+    $iscc=(Resolve-Path -LiteralPath $IsccPath).Path
+    if([IO.Path]::GetFileName($iscc) -ine 'ISCC.exe'){throw 'Expected ISCC.exe.'}
+    $dir=[IO.Path]::GetDirectoryName($iscc)
+    $binaries=@()
+    $compilerPublisher=$null
+    foreach($name in 'ISCC.exe','ISCmplr.dll','ISPP.dll'){
+        $path=Join-Path $dir $name
+        if(!(Test-Path -LiteralPath $path -PathType Leaf)){throw "Inno Setup component absent: $name"}
+        $signature=Get-AuthenticodeSignature -LiteralPath $path
+        if($signature.Status -ne 'Valid' -or !$signature.SignerCertificate){throw "Inno Setup component signature did not verify: $name"}
+        $publisher=$signature.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false)
+        if($publisher -notin @('Pyrsys B.V.','Jordan Russell')){throw "Unexpected Inno Setup publisher: $publisher"}
+        if($null -eq $compilerPublisher){$compilerPublisher=$publisher}
+        elseif($publisher -cne $compilerPublisher){throw 'Inno Setup components do not have the same publisher.'}
+        $binaries+=@([ordered]@{file=$name;publisher=$publisher;sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()})
+    }
+    [IO.Directory]::CreateDirectory($EvidenceDirectory)|Out-Null
+    $probe=Join-Path $EvidenceDirectory 'inno-compiler-probe.iss'
+    $log=Join-Path $EvidenceDirectory 'inno-compiler-probe.log'
+    @('#if VER < EncodeVer(6,5,0,0)',
+      '  #error Inno Setup 6.5 or newer is required.',
+      '#endif',
+      '[Setup]',
+      'AppName=WarePro compiler probe',
+      'AppVersion=1',
+      'DefaultDirName={tmp}\WareProCompilerProbe',
+      'PrivilegesRequired=lowest',
+      'Output=no'
+    ) | Set-Content -LiteralPath $probe -Encoding utf8
+    $output=@(& $iscc /O- $probe 2>&1)
+    $exit=$LASTEXITCODE
+    $text=$output -join [Environment]::NewLine
+    $text|Set-Content -LiteralPath $log -Encoding utf8
+    if($exit -ne 0){throw "Inno Setup compiler probe failed (exit=$exit). See inno-compiler-probe.log."}
+    if($text -notmatch '(?m)Output was disabled\.'){throw 'The Inno Setup probe did not verify that output was disabled.'}
+    $version=Get-WareProInnoEngineVersion $text
+    return [ordered]@{compilerVersion=$version.ToString();publisher=$compilerPublisher;signature='Valid';binaries=$binaries;probeLog=[IO.Path]::GetFileName($log);probeLogSha256=(Get-FileHash -LiteralPath $log).Hash.ToLowerInvariant();nonCommercialLabel=($text -match '(?m)^Non-commercial use only\s*$')}
+}
+
 function Save-WareProReceipt {
     param([System.Collections.IDictionary]$Receipt,[string]$Path)
     $tmp="$Path.new"

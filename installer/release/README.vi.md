@@ -4,7 +4,7 @@ Pipeline local không dùng GitHub Actions; workflow GitHub chỉ còn nút ch�
 
 ## Cách chạy
 
-Cần PowerShell 7, Git, .NET SDK hỗ trợ net8.0-windows, Docker Desktop chạy Linux containers. Chạy từ checkout sạch:
+Cần PowerShell 7, Git, .NET SDK 10.0.405 theo `global.json` (`net10.0-windows`, runtime 10.0.16), Docker Desktop chạy Linux containers. Chạy từ checkout sạch:
 
 ~~~powershell
 pwsh -NoProfile -File installer/release/Test-WareProReleaseStages.ps1
@@ -72,7 +72,7 @@ Runner bắt buộc có mã nguồn được review và track tại installer/re
 
 ## Publish có phê duyệt riêng (chưa chạy)
 
-Feed mặc định đã khai báo trong WarePro là **TheGiver262/WarePro-Releases**, repo phát hành riêng, asset chính xác WarePro-Setup.exe và warepro-update.json. Kiểm tra public gần nhất trả 404. Cần chủ sở hữu xác nhận và cấp quyền repo chính thức/public, không tự tạo feed mới hoặc trỏ sang source repo. Cần ký chính thức, pin đúng, NuGet lockfiles (6 file đã tạo và kiểm tra restore locked bằng cache offline; chưa audit online), artifact và toàn bộ G0–G5 đạt trước khi publish.
+Feed chính thức là repo mã nguồn công khai **TheGiver262/WareHousePro**, hiện chưa có release đã phát hành; asset chính xác là WarePro-Setup.exe và warepro-update.json. Không tự xuất bản hoặc thay đổi feed: cần chủ sở hữu duyệt phát hành, ký chính thức và xác nhận pin chứng chỉ đúng. NuGet lockfiles, audit, artifact và toàn bộ G0–G5 phải đạt trước khi publish.
 
 Test logic gate không cần mạng:
 
@@ -83,7 +83,7 @@ pwsh -NoProfile -File installer/release/Test-WareProPublishGates.ps1
 Chỉ khi Minh duyệt **phát hành phiên bản cụ thể**, dùng GitHub CLI đã đăng nhập tài khoản có quyền ghi, cung cấp đúng repo, login, publisher pin và final release receipt. Chạy -WhatIf để kiểm tra local; không thực hiện GitHub writes hay upload. Windows có thể cần truy vấn xác minh chuỗi chứng thư. Khi chạy thật, script có xác nhận ShouldProcess riêng (ConfirmImpact High).
 
 ~~~powershell
-& ./installer/release/Publish-WareProRelease.ps1 -ReceiptPath '<release-prep receipt.json>' -ExpectedPublisherThumbprint '<official 40 hex pin>' -ExpectedGitHubLogin '<approved account>' -ConfirmRepository 'TheGiver262/WarePro-Releases' -SignToolPath '<signtool.exe>' -ApprovePublish -WhatIf
+& ./installer/release/Publish-WareProRelease.ps1 -ReceiptPath '<release-prep receipt.json>' -ExpectedPublisherThumbprint '<official 40 hex pin>' -ExpectedGitHubLogin '<approved account>' -ConfirmRepository 'TheGiver262/WareHousePro' -SignToolPath '<signtool.exe>' -ApprovePublish -WhatIf
 ~~~
 
 Bỏ -WhatIf chỉ sau phê duyệt, không thêm -Confirm:$false để lách xác nhận. Script xác minh lại signed artifact, đúng digest/size/version/pin/source commit, toàn bộ gates + hashes/TRX, VM proof, metadata pin của app; kiểm tra GitHub account, repo public đã duyệt, quyền ghi, version mới hơn stable đang có, tag không tồn tại. Sau đó tạo **draft**, tải lại cả 2 assets qua gh để đối chiếu hash, rồi mới chuyển draft thành stable latest. Gắn source commit và installer SHA256 trong release notes vì tag trên repo phát hành riêng không phải commit source. Không viết đè release/tag có sẵn. Nếu lỗi giữa chừng, giữ draft/biên nhận publication-receipt.json và yêu cầu đối soát thủ công; không tự xóa hay tự retry. PublishedVerified chỉ khi đọc lại release và latest đúng tag. Không gọi bước này từ preflight.

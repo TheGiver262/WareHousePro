@@ -1,4 +1,7 @@
 using System.IO;
+using System.Net;
+using System.Net.Http;
+using QuanLyHangHoa.Updates;
 using System.Text.Json;
 using QuanLyHangHoa.Configuration;
 
@@ -39,7 +42,8 @@ public class WareProSettingsTests
         Assert.Equal(DatabaseAuthentication.Windows, restored.Database.Authentication);
         Assert.True(restored.Database.TrustServerCertificate);
         Assert.False(restored.Database.Encrypt);
-        Assert.Equal("TheGiver262/WarePro-Releases", restored.Updates.Repository);
+        Assert.Equal("TheGiver262/WareHousePro", restored.Updates.Repository);
+        Assert.Equal("TheGiver262/WareHousePro", restored.Updates.ResolveRepositoryForUpdate());
         Assert.Equal("stable", restored.Updates.Channel);
         Assert.Equal(24, restored.Updates.CheckIntervalHours);
 
@@ -76,6 +80,39 @@ public class WareProSettingsTests
 
         Assert.Equal(DeploymentRole.Unspecified, settings.DeploymentRole);
         Assert.Equal(InitialDataProfile.None, settings.InitialDataProfile);
+        Assert.Equal("TheGiver262/WarePro-Releases", settings.Updates.Repository);
+        Assert.Equal("TheGiver262/WareHousePro", settings.Updates.ResolveRepositoryForUpdate());
+        Assert.Contains("TheGiver262/WarePro-Releases", WareProSettingsStore.Serialize(settings), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("TheGiver262/WarePro-Releases", "TheGiver262/WareHousePro")]
+    [InlineData("TheGiver262/WareHousePro", "TheGiver262/WareHousePro")]
+    [InlineData("AnotherOwner/InternalReleaseFeed", "AnotherOwner/InternalReleaseFeed")]
+    [InlineData("AnotherOwner/WarePro-Releases", "AnotherOwner/WarePro-Releases")]
+    public async Task Resolve_update_feed_only_maps_the_exact_legacy_builtin_repo(string configuredRepository,string expectedRepository)
+    {
+        var settings=WareProSettings.CreateDefault();
+        settings.Updates.Repository=configuredRepository;
+        var restored=WareProSettingsStore.Deserialize(WareProSettingsStore.Serialize(settings));
+        Assert.Equal(expectedRepository,restored.Updates.ResolveRepositoryForUpdate());
+        Assert.Equal(configuredRepository,restored.Updates.Repository);
+
+        using var handler = new CaptureReleaseRequest();
+        using var http = new HttpClient(handler);
+        var releaseClient = new GitHubReleaseClient(http,restored.Updates.ResolveRepositoryForUpdate());
+        await Assert.ThrowsAsync<HttpRequestException>(() => releaseClient.GetLatestAsync(default));
+        Assert.Equal($"https://api.github.com/repos/{expectedRepository}/releases/latest",handler.Endpoint?.AbsoluteUri);
+    }
+
+    private sealed class CaptureReleaseRequest : HttpMessageHandler
+    {
+        public Uri? Endpoint { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Endpoint = request.RequestUri;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
     }
 
     [Theory]

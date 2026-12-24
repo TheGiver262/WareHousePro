@@ -46,7 +46,15 @@ public sealed class WareProDatabaseSettings
 /// </summary>
 public sealed class WareProUpdateSettings
 {
-    public string Repository { get; set; } = "TheGiver262/WarePro-Releases";
+    public const string DefaultRepository = "TheGiver262/WareHousePro";
+    private const string LegacyDefaultRepository = "TheGiver262/WarePro-Releases";
+    public string Repository { get; set; } = DefaultRepository;
+
+    // Only migrate the old built-in feed for update requests. Preserve the saved value and any
+    // explicitly configured repository; changing another deployment's feed requires its owner.
+    public string ResolveRepositoryForUpdate() =>
+        string.Equals(Repository, LegacyDefaultRepository, System.StringComparison.Ordinal)
+            ? DefaultRepository : Repository;
     // channel tách bản ổn định và bản thử nghiệm mà không cần đổi chương trình.
     public string Channel { get; set; } = "stable";
     // đơn vị giờ giúp file JSON dễ đọc; trình cập nhật sẽ chuyển thành khoảng thời gian khi chạy.

@@ -281,13 +281,13 @@ public class InstallerContractTests
             Root, "installer", "dependencies.json")));
         var sql = document.RootElement.GetProperty("sqlServer2022Express");
 
-        Assert.Equal("16.0.1000.6", sql.GetProperty("version").GetString());
+        Assert.Equal("16.2607.0.1", sql.GetProperty("version").GetString());
         Assert.StartsWith("https://download.microsoft.com/", sql.GetProperty("url").GetString(), StringComparison.Ordinal);
         Assert.Equal(
-            "36E0EC2AC3DD60F496C99CE44722C629209EA7302A2CE9CBFD1E42A73510D7B6",
+            "E2B8E8AAD30D8B1A1922C6C0976C806F0A2E08D04B2DE100A9D70B9F94750BB1",
             sql.GetProperty("sha256").GetString());
         Assert.Equal("Microsoft Corporation", sql.GetProperty("publisher").GetString());
-        Assert.Equal(4290992, sql.GetProperty("size").GetInt64());
+        Assert.Equal(3751760, sql.GetProperty("size").GetInt64());
     }
 
     [Fact]

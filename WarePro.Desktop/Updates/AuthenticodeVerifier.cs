@@ -120,8 +120,14 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
     {
         try
         {
-            using var certificate = new X509Certificate2(
-                X509Certificate.CreateFromSignedFile(filePath));
+            // X509CertificateLoader loads certificate files, not Authenticode signers embedded
+            // in PE files. Keep the Windows extraction API for the separately verified signature;
+            // see dotnet/runtime#109941. The surrounding trust/timestamp and publisher-pin checks
+            // are unchanged; extraction failure still returns an empty thumbprint (fail closed).
+#pragma warning disable SYSLIB0057
+            using var signerCertificate = X509Certificate.CreateFromSignedFile(filePath);
+#pragma warning restore SYSLIB0057
+            using var certificate = new X509Certificate2(signerCertificate);
             return certificate.Thumbprint ?? string.Empty;
         }
         catch

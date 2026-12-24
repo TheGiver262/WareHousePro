@@ -1,3 +1,7 @@
+#if VER < EncodeVer(6,5,0,0)
+  #error Inno Setup 6.5 or newer is required.
+#endif
+
 #ifndef MyAppVersion
   #define MyAppVersion "1.3.0"
 #endif
@@ -21,7 +25,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppUpdatesURL=https://github.com/TheGiver262/WarePro-Releases/releases
+AppUpdatesURL=https://github.com/TheGiver262/WareHousePro/releases
 DefaultDirName={autopf64}\WarePro
 DefaultGroupName=WarePro
 DisableProgramGroupPage=auto

@@ -16,15 +16,13 @@ $PSNativeCommandUseErrorActionPreference=$false
 . "$PSScriptRoot/ReleaseStages.ps1"
 $source=(Resolve-Path -LiteralPath $Source).Path
 $iscc=(Resolve-Path -LiteralPath $IsccPath).Path
-$compiler=(Get-Item -LiteralPath $iscc).VersionInfo
-if($compiler.FileMajorPart -lt 6 -or ($compiler.FileMajorPart -eq 6 -and $compiler.FileMinorPart -lt 5)){throw 'Inno Setup 6.5+ required.'}
 $run=Join-Path ([IO.Path]::GetFullPath($OutputRoot)) ("bootstrap-"+[guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($run)|Out-Null
 $receiptFile=Join-Path $run 'bootstrap-baseline-receipt.json'
-$receipt=[ordered]@{kind='UnsignedBootstrapBaseline';status='Building';sourceCommit=$ExpectedCommit;sourceClean=$false;version=$null;devOnly=$true;published=$false;artifactSha256=$null;artifactBytes=$null;nugetAudited=$false;locks=@();evidence=@();compilerVersion=$compiler.FileVersion}
-function Exec-Baseline([string]$File,[string[]]$Args,[string]$Name){
+$receipt=[ordered]@{kind='UnsignedBootstrapBaseline';status='Building';sourceCommit=$ExpectedCommit;sourceClean=$false;version=$null;devOnly=$true;published=$false;artifactSha256=$null;artifactBytes=$null;nugetAudited=$false;locks=@();evidence=@();compilerVersion=$null}
+function Exec-Baseline([string]$File,[string[]]$Arguments,[string]$Name){
     $path=Join-Path $run "$Name.log"
-    & $File @Args >$path 2>&1
+    & $File @Arguments >$path 2>&1
     if($LASTEXITCODE -ne 0){throw "$Name failed. See its local log."}
     $receipt.evidence+=@([ordered]@{file=[IO.Path]::GetFileName($path);sha256=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()})
 }
@@ -33,6 +31,9 @@ try {
     $head=(& git rev-parse HEAD).Trim()
     if($LASTEXITCODE -ne 0 -or $head -cne $ExpectedCommit -or @(& git status --porcelain --untracked-files=normal).Count){throw 'Baseline must be a clean dedicated checkout of the exact approved commit.'}
     $receipt.sourceClean=$true;$receipt.sdkVersion=(& dotnet --version).Trim()
+    $compiler=Test-WareProInnoCompiler -IsccPath $iscc -EvidenceDirectory $run
+    $receipt.compilerVersion=$compiler.compilerVersion
+    $receipt.evidence+=@($compiler)
     [xml]$app=Get-Content WarePro.Desktop/WarePro.Desktop.csproj -Raw
     [xml]$helper=Get-Content WarePro.SetupHelper/WarePro.SetupHelper.csproj -Raw
     $receipt.version=[string]$app.Project.PropertyGroup.VersionPrefix

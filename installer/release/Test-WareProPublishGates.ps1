@@ -32,7 +32,7 @@ $vm=[pscustomobject]@{status='Passed';commit=$commit;version='1.2.1';artifactSha
 Assert-WareProVmEvidence $vm $commit '1.2.1' $hash $oldHash $vmId
 $bad=Copy-Object $vm;$bad.tests.forcedUpgradeRollback=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId} 'rollback absent'
 $bad=Copy-Object $vm;$bad.checkpointRestored=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId} 'checkpoint not restored'
-Reject {& "$PSScriptRoot/Publish-WareProRelease.ps1" -ReceiptPath 'does-not-exist' -ExpectedPublisherThumbprint $pin -ExpectedGitHubLogin qa -ConfirmRepository 'TheGiver262/WarePro-Releases' -SignToolPath 'does-not-exist'} 'publication not approved'
+Reject {& "$PSScriptRoot/Publish-WareProRelease.ps1" -ReceiptPath 'does-not-exist' -ExpectedPublisherThumbprint $pin -ExpectedGitHubLogin qa -ConfirmRepository 'TheGiver262/WareHousePro' -SignToolPath 'does-not-exist'} 'publication not approved'
 $baseline=[pscustomobject]@{kind='UnsignedBootstrapBaseline';status='Passed';sourceCommit=$commit;sourceClean=$true;version='1.2.0';artifactSha256=$oldHash;devOnly=$true;published=$false;artifactBytes=99;artifactFile='WarePro-Setup-BOOTSTRAP-QA-1.2.0.exe';compilerVersion='6.5.4';sdkVersion='8.0.419';locks=@('WarePro.Core.packages.lock.json','WarePro.Desktop.packages.lock.json','WarePro.SetupHelper.packages.lock.json'|ForEach-Object{[pscustomobject]@{file=$_;sha256=('e'*64)}})}
 Assert-WareProBootstrapBaseline $baseline $commit $oldHash $oldHash '1.2.0'
 Reject {Assert-WareProBootstrapBaseline $baseline $commit $oldHash ('d'*64) '1.2.0'} 'bootstrap baseline hash mismatch'

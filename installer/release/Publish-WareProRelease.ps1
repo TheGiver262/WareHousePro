@@ -13,7 +13,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 . "$PSScriptRoot/ReleaseStages.ps1"
-$repo='TheGiver262/WarePro-Releases'
+$repo='TheGiver262/WareHousePro'
 $qualifiedRepo="github.com/$repo"
 if(!$ApprovePublish -or $ConfirmRepository -cne $repo){
     throw 'Publication requires explicit -ApprovePublish and exact approved repository. Nothing was sent.'
@@ -30,6 +30,9 @@ if($LASTEXITCODE -ne 0 -or $head -notmatch '^[a-f0-9]{40}$' -or @(& git -C $sour
 [xml]$helper=Get-Content -LiteralPath (Join-Path $source 'WarePro.SetupHelper/WarePro.SetupHelper.csproj') -Raw
 $version=[string]$app.Project.PropertyGroup.VersionPrefix
 if([string]$helper.Project.PropertyGroup.VersionPrefix -cne $version){throw 'Version mismatch in source.'}
+$sdkPin=(Get-Content -LiteralPath (Join-Path $source 'global.json') -Raw|ConvertFrom-Json).sdk.version
+$runtime=[string]$app.Project.PropertyGroup.RuntimeFrameworkVersion
+if($receipt.sdkVersion -cne $sdkPin -or $receipt.runtimeVersion -cne $runtime -or $runtime -notmatch '^10\.0\.\d+$' -or [string]$helper.Project.PropertyGroup.RuntimeFrameworkVersion -cne $runtime){throw 'SDK/runtime proof does not match the approved source.'}
 $policy=Get-Content -LiteralPath (Join-Path $source 'installer/release-policy.json') -Raw|ConvertFrom-Json
 $settings=Get-Content -LiteralPath (Join-Path $source 'WarePro.Desktop/Configuration/WareProSettings.cs') -Raw
 $iss=Get-Content -LiteralPath (Join-Path $source 'installer/WarePro.iss') -Raw
@@ -105,6 +108,15 @@ $payload=Join-Path $run 'app/WarePro.dll'
 if((Get-WareProAssemblyPublisherPin $payload) -cne $pin){throw 'Tested application publisher pin mismatch.'}
 $payloadEvidence=@($receipt.stages.G4.evidence|Where-Object { $_.PSObject.Properties['payload'] -and $_.payload -ceq 'WarePro.dll'})
 if($payloadEvidence.Count -ne 1 -or $payloadEvidence[0].sha256 -cne (Get-FileHash -LiteralPath $payload).Hash.ToLowerInvariant()){throw 'Application payload digest mismatch.'}
+foreach($item in @(@{name='WarePro.runtimeconfig.json';dir='app';desktop=$true},@{name='WarePro.SetupHelper.runtimeconfig.json';dir='helper';desktop=$false})){
+    $runtimePath=Join-Path (Join-Path $run $item.dir) $item.name
+    $proof=@($receipt.stages.G4.evidence|Where-Object {$_.PSObject.Properties['payload'] -and $_.payload -ceq $item.name})
+    if($proof.Count -ne 1 -or $proof[0].runtime -cne $runtime -or $proof[0].sha256 -cne (Get-FileHash -LiteralPath $runtimePath).Hash.ToLowerInvariant()){throw 'Runtime payload digest mismatch.'}
+    $frameworks=@((Get-Content -LiteralPath $runtimePath -Raw|ConvertFrom-Json).runtimeOptions.includedFrameworks)
+    $core=@($frameworks|Where-Object name -ceq 'Microsoft.NETCore.App')
+    $desktop=@($frameworks|Where-Object name -ceq 'Microsoft.WindowsDesktop.App')
+    if($core.Count -ne 1 -or $core[0].version -cne $runtime -or ($item.desktop -and ($desktop.Count -ne 1 -or $desktop[0].version -cne $runtime))){throw 'Unexpected runtime in publication payload.'}
+}
 $sig=Get-AuthenticodeSignature -FilePath $installer
 if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ine $pin -or !$sig.TimeStamperCertificate -or $sig.TimeStamperCertificate.Thumbprint -ine $receipt.artifact.timestampThumbprint){throw 'Authenticode publisher or timestamp verification failed.'}
 $signTool=(Resolve-Path -LiteralPath $SignToolPath).Path
