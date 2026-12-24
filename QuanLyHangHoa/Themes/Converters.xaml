@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:QuanLyHangHoa.Converters">
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+    <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+    <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+    <converters:BooleanToStatusConverter x:Key="BooleanToStatusConverter" />
+    <converters:SafePackIconKindConverter x:Key="SafePackIconKindConverter" />
+    <converters:BooleanToIconConverter x:Key="BooleanToIconConverter" />
+    <converters:RowIndexConverter x:Key="RowIndexConverter" />
+    <converters:StockSumConverter x:Key="StockSumConverter" />
+    <converters:StatusToBgBrushConverter x:Key="StatusToBgBrushConverter" />
+    <converters:StatusToFgBrushConverter x:Key="StatusToFgBrushConverter" />
+    <converters:StatusToTextConverter x:Key="StatusToTextConverter" />
+    <converters:StatusToEditVisibilityConverter x:Key="StatusToEditVisibilityConverter" />
+    <converters:StatusToBrushConverter x:Key="StatusToBrushConverter" />
+    <converters:CountedQuantityConverter x:Key="CountedQuantityConverter" />
+</ResourceDictionary>

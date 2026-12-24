@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WarePro.Core</AssemblyName>
+    <RootNamespace>WarePro</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.6" />
+    <!-- Pin patched transitive dependencies for the .NET 8 target. -->
+    <PackageReference Include="System.Formats.Asn1" Version="8.0.2" />
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\QuanLyHangHoa\Configuration\WareProPaths.cs" Link="Configuration\WareProPaths.cs" />
+    <Compile Include="..\QuanLyHangHoa\Configuration\WareProSettings.cs" Link="Configuration\WareProSettings.cs" />
+    <Compile Include="..\QuanLyHangHoa\Configuration\WareProSettingsStore.cs" Link="Configuration\WareProSettingsStore.cs" />
+    <Compile Include="..\QuanLyHangHoa\Configuration\SqlCredentialStore.cs" Link="Configuration\SqlCredentialStore.cs" />
+    <Compile Include="..\QuanLyHangHoa\Configuration\ConnectionStringFactory.cs" Link="Configuration\ConnectionStringFactory.cs" />
+    <Compile Include="..\QuanLyHangHoa\Configuration\FirstRunCredentialCoordinator.cs" Link="Configuration\FirstRunCredentialCoordinator.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\WarePro.SetupHelper\Resources\WarePro.Migrations.sql" Link="Resources\WarePro.Migrations.sql" LogicalName="WarePro.Core.Resources.WarePro.Migrations.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v6-common-write-safety.sql" Link="Resources\v6-common-write-safety.sql" LogicalName="WarePro.Core.Resources.v6-common-write-safety.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v7-invoice-void-open-claim.sql" Link="Resources\v7-invoice-void-open-claim.sql" LogicalName="WarePro.Core.Resources.v7-invoice-void-open-claim.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v8-unique-invoice-stock-links.sql" Link="Resources\v8-unique-invoice-stock-links.sql" LogicalName="WarePro.Core.Resources.v8-unique-invoice-stock-links.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v9-nullable-login-audit-performer.sql" Link="Resources\v9-nullable-login-audit-performer.sql" LogicalName="WarePro.Core.Resources.v9-nullable-login-audit-performer.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v10-nullable-serial-last-stock-in.sql" Link="Resources\v10-nullable-serial-last-stock-in.sql" LogicalName="WarePro.Core.Resources.v10-nullable-serial-last-stock-in.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v11-document-number-counter.sql" Link="Resources\v11-document-number-counter.sql" LogicalName="WarePro.Core.Resources.v11-document-number-counter.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v12-two-step-stock-transfer.sql" Link="Resources\v12-two-step-stock-transfer.sql" LogicalName="WarePro.Core.Resources.v12-two-step-stock-transfer.sql" />
+  </ItemGroup>
+</Project>

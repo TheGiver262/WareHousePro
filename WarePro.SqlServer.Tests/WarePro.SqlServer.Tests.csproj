@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\WarePro.Core\DatabaseSchemaScripts.cs" Link="Shared\DatabaseSchemaScripts.cs" />
+    <EmbeddedResource Include="..\WarePro.SetupHelper\Resources\WarePro.Migrations.sql"
+                      Link="Resources\WarePro.Migrations.sql"
+                      LogicalName="WarePro.Core.Resources.WarePro.Migrations.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v6-common-write-safety.sql"
+                      Link="Resources\v6-common-write-safety.sql"
+                      LogicalName="WarePro.Core.Resources.v6-common-write-safety.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v7-invoice-void-open-claim.sql"
+                      Link="Resources\v7-invoice-void-open-claim.sql"
+                      LogicalName="WarePro.Core.Resources.v7-invoice-void-open-claim.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v8-unique-invoice-stock-links.sql"
+                      Link="Resources\v8-unique-invoice-stock-links.sql"
+                      LogicalName="WarePro.Core.Resources.v8-unique-invoice-stock-links.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v9-nullable-login-audit-performer.sql"
+                      Link="Resources\v9-nullable-login-audit-performer.sql"
+                      LogicalName="WarePro.Core.Resources.v9-nullable-login-audit-performer.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v10-nullable-serial-last-stock-in.sql"
+                      Link="Resources\v10-nullable-serial-last-stock-in.sql"
+                      LogicalName="WarePro.Core.Resources.v10-nullable-serial-last-stock-in.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v11-document-number-counter.sql"
+                      Link="Resources\v11-document-number-counter.sql"
+                      LogicalName="WarePro.Core.Resources.v11-document-number-counter.sql" />
+    <EmbeddedResource Include="..\Database\Schema\v12-two-step-stock-transfer.sql"
+                      Link="Resources\v12-two-step-stock-transfer.sql"
+                      LogicalName="WarePro.Core.Resources.v12-two-step-stock-transfer.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

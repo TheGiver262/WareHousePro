@@ -1,0 +1,65 @@
+<Window x:Class="QuanLyHangHoa.Views.CarrierAuthWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Xác nhận người vận chuyển" Height="360" Width="440"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Border CornerRadius="{StaticResource Radius.lg}" Background="{StaticResource AppSurfaceBrush}"
+            BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Title Bar -->
+                <RowDefinition Height="*"/>    <!-- Content -->
+                <RowDefinition Height="Auto"/> <!-- Footer -->
+            </Grid.RowDefinitions>
+
+            <!-- Custom Title Bar -->
+            <Border Grid.Row="0" Background="{StaticResource SidebarBgBrush}" Padding="16,12" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="TruckCheckOutline" Foreground="White" Width="20" Height="20" VerticalAlignment="Center"/>
+                        <TextBlock Text="XÁC NHẬN NGƯỜI VẬN CHUYỂN" Foreground="White" FontWeight="Bold" FontSize="14" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" Style="{StaticResource MaterialDesignFlatButton}"
+                            Padding="0" Width="30" Height="30" Click="Cancel_Click">
+                        <materialDesign:PackIcon Kind="Close" Foreground="White" Width="20" Height="20"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Content Area -->
+            <StackPanel Grid.Row="1" Margin="24,20,24,10">
+                <TextBlock Text="Vui lòng yêu cầu tài xế/người vận chuyển nhập tài khoản và mật khẩu để xác nhận nhận hàng chuyển kho:"
+                           Style="{StaticResource TypographyCaption}" TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                <TextBlock Text="TÊN ĐĂNG NHẬP TÀI XẾ" Style="{StaticResource TypographyLabel}" Margin="0,0,0,6"/>
+                <TextBox x:Name="UsernameBox" Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0,0,0,16"
+                         materialDesign:HintAssist.Hint="Tên tài khoản tài xế"/>
+
+                <TextBlock Text="MẬT KHẨU" Style="{StaticResource TypographyLabel}" Margin="0,0,0,6"/>
+                <PasswordBox x:Name="PasswordBox" Style="{StaticResource DetailFormPasswordBoxStyle}" Height="40"
+                             materialDesign:HintAssist.Hint="Mật khẩu tài xế"/>
+            </StackPanel>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Padding="20,12" Background="{StaticResource AppFooterBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButton}" Height="36" Margin="0,0,12,0" Click="Cancel_Click">
+                        <TextBlock Text="HỦY BỎ"/>
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButton}" Height="36" Click="Confirm_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="XÁC NHẬN NHẬN HÀNG"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

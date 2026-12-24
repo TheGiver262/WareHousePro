@@ -1,0 +1,125 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ======================================================= -->
+    <!-- WarePro UI Design Guideline - Color Palette section 3 -->
+    <!-- ======================================================= -->
+
+    <!-- Core Colors -->
+    <Color x:Key="AppPrimaryColor">#211733</Color>          <!-- SidebarBg -->
+    <Color x:Key="AppSecondaryColor">#756B82</Color>        <!-- TextSecondary -->
+    <Color x:Key="AppTertiaryColor">#4F46E5</Color>         <!-- PrimaryIndigo -->
+    <Color x:Key="AppSurfaceColor">#FFFFFF</Color>          <!-- Surface -->
+    <Color x:Key="AppBackgroundColor">#F7F7FA</Color>       <!-- PageBg -->
+    <Color x:Key="AppBorderColor">#DED9E8</Color>           <!-- Border -->
+    <Color x:Key="AppDividerColor">#E4DFEA</Color>          <!-- TopBar divider -->
+
+    <!-- Semantic Colors -->
+    <Color x:Key="AppSuccessColor">#16A34A</Color>
+    <Color x:Key="AppWarningColor">#D97706</Color>
+    <Color x:Key="AppErrorColor">#EF4444</Color>
+    <Color x:Key="AppInfoColor">#2563EB</Color>
+
+    <!-- Text Colors -->
+    <Color x:Key="TextPrimaryColor">#2A2533</Color>
+    <Color x:Key="TextSecondaryColor">#756B82</Color>
+    <Color x:Key="TextDisabledColor">#8A8095</Color>        <!-- TextMuted -->
+    <Color x:Key="TextOnPrimaryColor">#FFFFFF</Color>
+
+    <!-- ═══════════════════════════════ -->
+    <!-- Core Brushes                   -->
+    <!-- ═══════════════════════════════ -->
+    <SolidColorBrush x:Key="AppPrimaryBrush" Color="{StaticResource AppPrimaryColor}" />
+    <SolidColorBrush x:Key="AppSecondaryBrush" Color="{StaticResource AppSecondaryColor}" />
+    <SolidColorBrush x:Key="AppTertiaryBrush" Color="{StaticResource AppTertiaryColor}" />
+    <SolidColorBrush x:Key="AppSurfaceBrush" Color="{StaticResource AppSurfaceColor}" />
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="{StaticResource AppBorderColor}" />
+    <SolidColorBrush x:Key="AppDividerBrush" Color="{StaticResource AppDividerColor}" />
+
+    <!-- Legacy aliases (backward compat) -->
+    <SolidColorBrush x:Key="PrimaryIndigoBrush" Color="{StaticResource AppTertiaryColor}" />
+    <SolidColorBrush x:Key="BodyBgBrush" Color="{StaticResource AppBackgroundColor}" />
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource AppTertiaryColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource AppBorderColor}" />
+
+    <!-- Semantic Brushes -->
+    <SolidColorBrush x:Key="AppSuccessBrush" Color="{StaticResource AppSuccessColor}" />
+    <SolidColorBrush x:Key="AppWarningBrush" Color="{StaticResource AppWarningColor}" />
+    <SolidColorBrush x:Key="AppErrorBrush" Color="{StaticResource AppErrorColor}" />
+    <SolidColorBrush x:Key="AppInfoBrush" Color="{StaticResource AppInfoColor}" />
+
+    <!-- Text Brushes -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource TextDisabledColor}" />
+    <SolidColorBrush x:Key="TextOnPrimaryBrush" Color="{StaticResource TextOnPrimaryColor}" />
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- WarePro-specific Tokens (NEW)                          -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+
+    <!-- Sidebar §3.1 + §6 -->
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="#211733" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#211733" />
+    <SolidColorBrush x:Key="SidebarBgDarkerBrush" Color="#1A102A" />
+    <SolidColorBrush x:Key="SidebarHoverBrush" Color="#34264D" />
+    <SolidColorBrush x:Key="SidebarActiveBrush" Color="#4F46E5" />
+    <SolidColorBrush x:Key="SidebarTextBrush" Color="#D8D0E6" />
+    <SolidColorBrush x:Key="SidebarMutedTextBrush" Color="#8B7A9F" />
+
+    <!-- Primary Indigo variant (Replacements for Purple) -->
+    <SolidColorBrush x:Key="PrimaryIndigoSoftBrush" Color="#EEF2FF" />
+    <SolidColorBrush x:Key="PrimaryIndigoHoverBrush" Color="#4338CA" />
+    
+    <!-- Maintain names for compatibility but use indigo -->
+    <SolidColorBrush x:Key="PrimaryPurpleBrush" Color="#4F46E5" />
+    <SolidColorBrush x:Key="PrimaryPurpleHoverBrush" Color="#4338CA" />
+    <SolidColorBrush x:Key="PrimaryPurpleSoftBrush" Color="#EEF2FF" />
+
+    <!-- Table/Surface §11 -->
+    <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F3F1F7" />
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#FAF8FE" />
+    <SolidColorBrush x:Key="GridLineBrush" Color="#E5E0EE" />
+    <SolidColorBrush x:Key="AppFooterBrush" Color="#E9ECEF" /> <!-- Lighter Gray for footers -->
+
+    <!-- Top bar §7 -->
+    <SolidColorBrush x:Key="TopBarBorderBrush" Color="#E4DFEA" />
+    <SolidColorBrush x:Key="TopBarTextBrush" Color="#7C728C" />
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Status Badges §3.2 + §12                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+
+    <!-- Success: Hoạt động, Đã TT, Trong kho, Đã sửa -->
+    <SolidColorBrush x:Key="SuccessBgBrush" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#16A34A" />
+
+    <!-- Info: Đã duyệt, Đã bán, Tiếp nhận -->
+    <SolidColorBrush x:Key="InfoBgBrush" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="InfoTextBrush" Color="#2563EB" />
+
+    <!-- Warning: Đang xử lý, TT một phần -->
+    <SolidColorBrush x:Key="WarningBgBrush" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#D97706" />
+
+    <!-- Danger: Chưa TT, Từ chối -->
+    <SolidColorBrush x:Key="DangerBgBrush" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#EF4444" />
+
+    <!-- Neutral: Nháp, Ngừng HĐ, Đã đóng -->
+    <SolidColorBrush x:Key="NeutralBgBrush" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="NeutralTextBrush" Color="#4B5563" />
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Dashboard Card Icon Colors §3.3                        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <SolidColorBrush x:Key="DashProductIconBrush" Color="#2F80ED" />
+    <SolidColorBrush x:Key="DashStockInIconBrush" Color="#22C55E" />
+    <SolidColorBrush x:Key="DashStockOutIconBrush" Color="#F97316" />
+    <SolidColorBrush x:Key="DashWarrantyIconBrush" Color="#6366F1" /> <!-- Indigo -->
+    <SolidColorBrush x:Key="DashPurchaseUnpaidIconBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="DashSalesUnpaidIconBrush" Color="#EAB308" />
+
+</ResourceDictionary>
