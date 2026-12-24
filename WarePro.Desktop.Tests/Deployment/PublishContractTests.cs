@@ -31,7 +31,11 @@ public class PublishContractTests
     {
         var project = XDocument.Load(Path.Combine(RepoRoot, "WarePro.Desktop", "WarePro.Desktop.csproj"));
 
-        Assert.Equal("1.2.0", Property(project, "VersionPrefix"));
+        var version = Property(project, "VersionPrefix");
+        Assert.NotNull(version);
+        Assert.Matches(@"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$", version!);
+        var installer = File.ReadAllText(Path.Combine(RepoRoot, "installer", "WarePro.iss"));
+        Assert.Contains($"#define MyAppVersion \"{version}\"", installer, StringComparison.Ordinal);
         Assert.Equal("$(VersionPrefix)", Property(project, "Version"));
         Assert.Equal("$(VersionPrefix).0", Property(project, "AssemblyVersion"));
         Assert.Equal("$(VersionPrefix).0", Property(project, "FileVersion"));
