@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
@@ -8,64 +10,46 @@ using System.Threading.Tasks;
 
 namespace QuanLyHangHoa.Updates;
 
-/// <summary>
-/// lỗi xác minh gói cập nhật có mã riêng để giao diện báo đúng nguyên nhân từ chối.
-/// </summary>
 public sealed class UpdateSecurityException : Exception
 {
-    public UpdateSecurityException(string code, string message)
-        : base($"{code}: {message}")
-    {
-        Code = code;
-    }
-
+    public UpdateSecurityException(string code, string message) : base($"{code}: {message}") => Code = code;
     public string Code { get; }
 }
-
-/// <summary>
-/// ranh giới mở tiến trình bộ cài để logic cập nhật có thể kiểm thử mà không chạy file thật.
-/// </summary>
-public interface IInstallerLauncher
-{
-    void Launch(string fileName, string arguments);
-}
-
+public interface IInstallerLauncher { void Launch(string fileName, string arguments); }
 public sealed class ProcessInstallerLauncher : IInstallerLauncher
 {
     public void Launch(string fileName, string arguments)
     {
         using var launched = Process.Start(new ProcessStartInfo
         {
-            FileName = fileName,
-            Arguments = arguments,
-            UseShellExecute = true,
-            Verb = "runas"
+            FileName = fileName, Arguments = arguments, UseShellExecute = true, Verb = "runas"
         }) ?? throw new InvalidOperationException("Installer process could not be started.");
     }
 }
 
-/// <summary>
-/// kiểm tra release, xác minh installer theo nhiều lớp rồi mới cho phép mở chế độ nâng cấp.
-/// </summary>
+/// <summary>Authorizes a signed stable release for this installed client; revalidates raw envelope and exact asset at each boundary.</summary>
 public sealed class UpdateService
 {
     private readonly TimeSpan _automaticCheckInterval;
-
     private readonly IReleaseClient _releaseClient;
     private readonly IUpdateStateStore _stateStore;
     private readonly IAuthenticodeVerifier _authenticodeVerifier;
     private readonly IInstallerLauncher _installerLauncher;
-    private readonly string _expectedPublisherThumbprint;
+    private readonly string _expectedPublisherThumbprint, _repository, _installedVersion;
+    private readonly int _installedSchemaVersion;
+    private readonly ReleaseManifestTrust _manifestTrust;
     private readonly Func<DateTimeOffset> _utcNowProvider;
 
-    public UpdateService(
-        IReleaseClient releaseClient,
-        IUpdateStateStore stateStore,
-        IAuthenticodeVerifier authenticodeVerifier,
-        IInstallerLauncher installerLauncher,
-        string expectedPublisherThumbprint,
-        Func<DateTimeOffset> utcNowProvider,
-        int checkIntervalHours = 24)
+    private sealed record ApprovedRelease(
+        SignedManifestEnvelope Envelope, string Version, string AssetUrl, long Size,
+        string InstalledVersion, int InstalledSchema, bool Mandatory);
+    private ApprovedRelease? _approved;
+    private string? _preparedPath;
+
+    public UpdateService(IReleaseClient releaseClient, IUpdateStateStore stateStore,
+        IAuthenticodeVerifier authenticodeVerifier, IInstallerLauncher installerLauncher,
+        string expectedPublisherThumbprint, Func<DateTimeOffset> utcNowProvider,
+        ReleaseManifestTrust manifestTrust, string repository, string installedVersion, int installedSchemaVersion, int checkIntervalHours = 24)
     {
         _releaseClient = releaseClient ?? throw new ArgumentNullException(nameof(releaseClient));
         _stateStore = stateStore ?? throw new ArgumentNullException(nameof(stateStore));
@@ -73,245 +57,249 @@ public sealed class UpdateService
         _installerLauncher = installerLauncher ?? throw new ArgumentNullException(nameof(installerLauncher));
         _expectedPublisherThumbprint = NormalizeThumbprint(expectedPublisherThumbprint);
         _utcNowProvider = utcNowProvider ?? throw new ArgumentNullException(nameof(utcNowProvider));
+        _manifestTrust = manifestTrust ?? throw new ArgumentNullException(nameof(manifestTrust));
+        _repository = repository ?? string.Empty;
+        _installedVersion = installedVersion;
+        _installedSchemaVersion = installedSchemaVersion;
         _automaticCheckInterval = TimeSpan.FromHours(Math.Clamp(checkIntervalHours, 1, 168));
     }
 
-    public async Task<UpdateCheckResult> CheckAsync(
-        string currentVersion,
-        int currentSchemaVersion,
-        bool manual,
-        CancellationToken cancellationToken)
+    public async Task<UpdateCheckResult> CheckAsync(string currentVersion, int currentSchemaVersion,
+        bool manual, CancellationToken cancellationToken)
     {
-        // lấy thời gian qua provider để nhánh giới hạn tần suất có thể kiểm thử ổn định.
+        // Installed identity is captured from app assembly/schema at construction, never mutable candidate data.
+        if (!string.Equals(currentVersion, _installedVersion, StringComparison.Ordinal) || currentSchemaVersion != _installedSchemaVersion)
+            return Reject("UPD-RELEASE-INVALID");
         var now = _utcNowProvider().ToUniversalTime();
         if (!manual)
         {
             var state = _stateStore.Load();
-            if (!state.AutomaticUpdatesEnabled || (state.LastAutomaticCheckUtc is { } last
-                && now >= last.ToUniversalTime() && now - last.ToUniversalTime() < _automaticCheckInterval))
-            {
+            if (!state.AutomaticUpdatesEnabled || (state.LastAutomaticCheckUtc is { } last &&
+                now >= last.ToUniversalTime() && now - last.ToUniversalTime() < _automaticCheckInterval))
                 return new UpdateCheckResult(UpdateCheckStatus.Skipped);
-            }
-
         }
-
-        // timeout do HttpClient nhưng token của caller chưa hủy được coi là trạng thái offline, không phải lỗi ứng dụng.
+        if (!GitHubReleaseClient.IsValidRepository(_repository)) return Reject("UPD-ASSET-URL");
+        if (!_manifestTrust.HasTrustedKey) return Reject("UPD-MANIFEST-KEY");
         UpdateRelease? release;
-        try
-        {
-            release = await _releaseClient.GetLatestAsync(cancellationToken);
-        }
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        try { release = await _releaseClient.GetLatestAsync(timeout.Token); }
+        catch (UpdateSecurityException ex) { return Reject(ex.Code); }
+        catch (FormatException) { return Reject("UPD-RELEASE-INVALID"); }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE");
-        }
+        { return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE"); }
+        catch (HttpRequestException ex) when (ex.StatusCode.HasValue)
+        { return Reject("UPD-RELEASE-INVALID"); }
         catch (HttpRequestException)
-        {
-            return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE");
-        }
+        { return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE"); }
+        catch (IOException)
+        { return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE"); }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (!manual) _stateStore.Change(state => state.LastAutomaticCheckUtc = now);
-
-        if (release is null || release.Manifest is null)
-        {
-            return new UpdateCheckResult(UpdateCheckStatus.InvalidRelease, ErrorCode: "UPD-RELEASE-INVALID");
-        }
-
         try
         {
-            // parse toàn bộ phiên bản trước, sau đó đối chiếu metadata GitHub, manifest và schema đang cài.
-            var manifest = release.Manifest;
-            var manifestVersion = SemanticVersion.Parse(manifest.Version);
-            var minimumClientVersion = SemanticVersion.Parse(manifest.MinimumClientVersion);
-            var installedVersion = SemanticVersion.Parse(currentVersion);
+            if (!manual) _stateStore.Change(state => state.LastAutomaticCheckUtc = now);
+            if (release is null) return Reject("UPD-RELEASE-INVALID");
+            var manifest = AuthenticateRelease(release, currentSchemaVersion);
+            var installed = SemanticVersion.Parse(currentVersion);
+            var signed = SemanticVersion.Parse(manifest.Version);
+            var minimum = SemanticVersion.Parse(manifest.MinimumClientVersion);
 
-            // chỉ chấp nhận release chính thức, asset đúng tên/size và phạm vi schema chứa database hiện tại.
-            if (release.Draft
-                || release.Prerelease
-                || manifest.SchemaVersion != 1
-                || manifestVersion.Prerelease.Count != 0 || release.Version.Prerelease.Count != 0
-                || minimumClientVersion.Prerelease.Count != 0
-                || minimumClientVersion.CompareTo(manifestVersion) > 0
-                || !string.Equals(manifest.Version, manifestVersion.ToString(), StringComparison.Ordinal)
-                || !string.Equals(manifest.MinimumClientVersion, minimumClientVersion.ToString(), StringComparison.Ordinal)
-                || manifestVersion.CompareTo(release.Version) != 0
-                || !string.Equals(
-                    manifest.InstallerAssetName,
-                    GitHubReleaseClient.InstallerAssetName,
-                    StringComparison.Ordinal)
-                || manifest.InstallerSize <= 0 || string.IsNullOrEmpty(manifest.Sha256) || manifest.Sha256.Length != 64 || !System.Linq.Enumerable.All(manifest.Sha256, Uri.IsHexDigit)
-                || manifest.InstallerSize != release.InstallerSize
-                || manifest.MinimumSchemaVersion < 1 || manifest.MinimumSchemaVersion > manifest.MaximumSchemaVersion
-                || currentSchemaVersion < manifest.MinimumSchemaVersion
-                || currentSchemaVersion > manifest.MaximumSchemaVersion)
+            if (manifest.PublishedAtUtc > now.AddMinutes(10)) return Reject("UPD-MANIFEST-INVALID");
+            var manifestHash = release.SignedManifest!.ManifestSha256;
+            // Local high-water mark is best-effort across sessions; a local account can delete its own
+            // preference file. Authentic signature and version > installed are independent mandatory gates.
+            if (ConflictsWithHighest(manifest.Version, manifestHash, _stateStore.Load())) return Reject("UPD-RELEASE-REPLAY");
+            if (signed.CompareTo(installed) <= 0)
             {
-                return new UpdateCheckResult(UpdateCheckStatus.InvalidRelease, ErrorCode: "UPD-RELEASE-INVALID");
-            }
-
-            // không hạ phiên bản và không cài lại cùng phiên bản qua luồng update.
-            if (release.Version.CompareTo(installedVersion) <= 0)
-            {
+                ClearApproval();
                 return new UpdateCheckResult(UpdateCheckStatus.NoUpdate);
             }
+            _stateStore.Change(state =>
+            {
+                if (ConflictsWithHighest(manifest.Version, manifestHash, state))
+                    throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "An older or changed release was returned.");
+                state.HighestVerifiedVersion = manifest.Version;
+                state.HighestVerifiedManifestSha256 = manifestHash;
+            });
 
-            // bản cập nhật bắt buộc nếu manifest yêu cầu hoặc client hiện tại thấp hơn mức tối thiểu hỗ trợ.
-            var mandatory = manifest.Mandatory || installedVersion.CompareTo(minimumClientVersion) < 0;
-            return new UpdateCheckResult(
-                UpdateCheckStatus.UpdateAvailable,
-                new UpdateCandidate(release, mandatory));
+            var mandatory = manifest.Mandatory || installed.CompareTo(minimum) < 0;
+            var next = new ApprovedRelease(release.SignedManifest!, manifest.Version,
+                release.InstallerUri.OriginalString, manifest.InstallerSize, currentVersion, currentSchemaVersion, mandatory);
+            if (_approved is null || !Matches(_approved, next)) _preparedPath = null;
+            _approved = next;
+            return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, new UpdateCandidate(release with { Manifest = manifest }, mandatory));
         }
-        catch (FormatException)
-        {
-            return new UpdateCheckResult(UpdateCheckStatus.InvalidRelease, ErrorCode: "UPD-RELEASE-INVALID");
-        }
+        catch (UpdateSecurityException ex) { return Reject(ex.Code); }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or IOException or UnauthorizedAccessException)
+        { return Reject("UPD-RELEASE-INVALID"); }
     }
-    // file tải về mang đuôi .partial và chỉ đổi tên sau khi qua đủ kiểm tra.
-    // vì vậy một lần tải dở không bao giờ được coi là bộ cài hợp lệ.
 
-    public async Task<PreparedUpdate> DownloadAndPrepareAsync(
-        UpdateCandidate candidate,
-        string downloadDirectory,
+    private static bool ConflictsWithHighest(string version, string manifestHash, UpdateState state)
+    {
+        if (string.IsNullOrEmpty(state.HighestVerifiedVersion)) return false;
+        try
+        {
+            var prior = SemanticVersion.Parse(state.HighestVerifiedVersion);
+            if (prior.Prerelease.Count != 0 || prior.ToString() != state.HighestVerifiedVersion) return false;
+            var compare = SemanticVersion.Parse(version).CompareTo(prior);
+            return compare < 0 || (compare == 0 && !string.IsNullOrEmpty(state.HighestVerifiedManifestSha256) &&
+                !string.Equals(state.HighestVerifiedManifestSha256, manifestHash, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (FormatException) { return false; }
+    }
+    private static bool Matches(ApprovedRelease a, ApprovedRelease b) =>
+        a.Envelope.ContentEquals(b.Envelope) && a.Version == b.Version && a.AssetUrl == b.AssetUrl &&
+        a.Size == b.Size && a.InstalledVersion == b.InstalledVersion && a.InstalledSchema == b.InstalledSchema &&
+        a.Mandatory == b.Mandatory;
+
+    private void ClearApproval() { _approved = null; _preparedPath = null; }
+    private UpdateCheckResult Reject(string code)
+    {
+        ClearApproval();
+        return new UpdateCheckResult(UpdateCheckStatus.InvalidRelease, ErrorCode: code);
+    }
+
+    private UpdateManifest AuthenticateRelease(UpdateRelease release, int schemaVersion)
+    {
+        var manifest = _manifestTrust.VerifyAndParse(release.SignedManifest);
+        if (release.Manifest != manifest || release.Draft || release.Prerelease ||
+            release.Version.ToString() != manifest.Version || release.InstallerSize != manifest.InstallerSize ||
+            schemaVersion < manifest.MinimumSchemaVersion || schemaVersion > manifest.MaximumSchemaVersion ||
+            !GitHubReleaseClient.IsExpectedAssetUri(release.InstallerUri, _repository, manifest.Version, GitHubReleaseClient.InstallerAssetName))
+            throw new UpdateSecurityException("UPD-RELEASE-INVALID", "Release metadata differs from authenticated manifest or local schema.");
+        return manifest;
+    }
+
+    private UpdateManifest RequireCandidate(UpdateCandidate candidate, ApprovedRelease approval)
+    {
+        var release = candidate.Release;
+        var manifest = AuthenticateRelease(release, approval.InstalledSchema);
+        if (!approval.Envelope.ContentEquals(release.SignedManifest) ||
+            approval.Version != manifest.Version || approval.Size != manifest.InstallerSize ||
+            approval.AssetUrl != release.InstallerUri.OriginalString || candidate.Mandatory != approval.Mandatory ||
+            SemanticVersion.Parse(manifest.Version).CompareTo(SemanticVersion.Parse(approval.InstalledVersion)) <= 0 ||
+            ConflictsWithHighest(manifest.Version, approval.Envelope.ManifestSha256, _stateStore.Load()))
+            throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "Candidate is not the current authenticated update.");
+        return manifest;
+    }
+
+    public async Task<PreparedUpdate> DownloadAndPrepareAsync(UpdateCandidate candidate, string downloadDirectory,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(candidate);
+        var approval = _approved ?? throw new UpdateSecurityException("UPD-RELEASE-INVALID", "Check for an authenticated update first.");
+        var manifest = RequireCandidate(candidate, approval); // before even creating a directory or downloading
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromMinutes(15));
-        cancellationToken = timeout.Token;
+        var token = timeout.Token;
+        token.ThrowIfCancellationRequested();
+        var version = manifest.Version;
+        downloadDirectory = Path.GetFullPath(downloadDirectory);
         Directory.CreateDirectory(downloadDirectory);
-        // tên file theo phiên bản giúp cache nhiều bản; đuôi .partial phân biệt file chưa được xác minh.
-        var version = candidate.Version.ToString();
         var finalPath = Path.Combine(downloadDirectory, $"WarePro-Setup-{version}.exe");
-        // lần tải mới xóa file dở cũ; mọi nhánh lỗi phía dưới cũng dọn đúng đường dẫn này.
         var partialPath = finalPath + "." + Guid.NewGuid().ToString("N") + ".partial";
+        _preparedPath = null;
+        bool cachedOk = false;
         if (File.Exists(finalPath))
         {
+            try { await VerifyAssetAsync(finalPath, manifest, token); cachedOk = true; }
+            catch (Exception ex) when (ex is IOException or UpdateSecurityException) { }
+        }
+        if (!cachedOk)
+        {
+            if (File.Exists(partialPath)) throw new UpdateSecurityException("UPD-RELEASE-INVALID", "Unexpected staging file.");
             try
             {
-                await using var cached = File.OpenRead(finalPath);
-                if (cached.Length == candidate.Release.InstallerSize &&
-                    cached.Length == candidate.Release.Manifest.InstallerSize &&
-                    string.Equals(Convert.ToHexString(await SHA256.HashDataAsync(cached, cancellationToken)),
-                        candidate.Release.Manifest.Sha256, StringComparison.OrdinalIgnoreCase))
-                {
-                    VerifySignature(finalPath);
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return new PreparedUpdate(version, finalPath, candidate.Release.Manifest.Sha256, cached.Length);
-                }
+                await _releaseClient.DownloadInstallerAsync(candidate.Release with { Manifest = manifest }, partialPath, token);
+                token.ThrowIfCancellationRequested();
+                await VerifyAssetAsync(partialPath, manifest, token);
+                token.ThrowIfCancellationRequested();
+                // No stale candidate can create a prepared installer after another successful check.
+                if (_approved is null || !Matches(_approved, approval))
+                    throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "Release authorization changed during download.");
+                RequireCandidate(candidate, approval);
+                File.Move(partialPath, finalPath, overwrite: true);
             }
-            catch (Exception ex) when (ex is IOException or UpdateSecurityException)
+            catch
             {
-                // Invalid or inaccessible cache is never used for execution; verify a fresh download instead.
+                // Only remove the random staging file for this attempt.
+                if (File.Exists(partialPath)) File.Delete(partialPath);
+                throw;
             }
         }
+        token.ThrowIfCancellationRequested();
+        if (_approved is null || !Matches(_approved, approval))
+            throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "Release authorization changed during preparation.");
+        RequireCandidate(candidate, approval);
+        _preparedPath = finalPath;
+        return new PreparedUpdate(version, finalPath, manifest.Sha256, manifest.InstallerSize, approval.Envelope);
+    }
 
-        if (File.Exists(partialPath))
-        {
-            File.Delete(partialPath);
-        }
-
-        try
-        {
-            await _releaseClient.DownloadInstallerAsync(
-                candidate.Release,
-                partialPath,
-                cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-            // so cả API GitHub và manifest để phát hiện asset bị thay hoặc manifest bị lệch.
-
-            // size phải khớp cả API GitHub lẫn manifest trước khi đọc toàn bộ file để băm.
-            var actualSize = new FileInfo(partialPath).Length;
-            if (actualSize != candidate.Release.InstallerSize
-                || actualSize != candidate.Release.Manifest.InstallerSize)
-            {
-                throw new UpdateSecurityException("UPD-SIZE-MISMATCH", "Downloaded installer size is invalid.");
-            }
-
-            await using (var stream = File.OpenRead(partialPath))
-            {
-                // hash bảo vệ nội dung byte; chữ ký bên dưới bảo vệ danh tính nhà phát hành.
-                var actualHash = Convert.ToHexString(
-                    await SHA256.HashDataAsync(stream, cancellationToken)).ToLowerInvariant();
-                if (!string.Equals(
-                    actualHash,
-                    candidate.Release.Manifest.Sha256,
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new UpdateSecurityException("UPD-HASH-MISMATCH", "Downloaded installer hash is invalid.");
-                }
-            }
-            // tách chữ ký, chuỗi CA và timestamp để báo đúng nguyên nhân.
-            // thumbprint còn được so với publisher đã ghim trong ứng dụng.
-
-            VerifySignature(partialPath);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            // chỉ đổi sang tên .exe cuối cùng sau khi mọi lớp kiểm tra bảo mật đều thành công.
-            File.Move(partialPath, finalPath, overwrite: true);
-            return new PreparedUpdate(version, finalPath, candidate.Release.Manifest.Sha256, actualSize);
-        }
-        // mọi lỗi tải hoặc xác minh đều xóa file .partial để nó không thể được dùng lại như gói hợp lệ.
-        catch
-        {
-            if (File.Exists(partialPath))
-            {
-                File.Delete(partialPath);
-            }
-
-            throw;
-        }
+    private async Task VerifyAssetAsync(string path, UpdateManifest manifest, CancellationToken token)
+    {
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (stream.Length != manifest.InstallerSize)
+            throw new UpdateSecurityException("UPD-SIZE-MISMATCH", "Installer size differs from signed manifest.");
+        if (!string.Equals(Convert.ToHexString(await SHA256.HashDataAsync(stream, token)),
+                manifest.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new UpdateSecurityException("UPD-HASH-MISMATCH", "Installer hash differs from signed manifest.");
+        VerifyOptionalPublisherSignature(path);
     }
 
     public void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(update);
         cancellationToken.ThrowIfCancellationRequested();
-        // Cached executables are not trusted indefinitely: repeat all checks at execution.
+        var approval = _approved ?? throw new UpdateSecurityException("UPD-RELEASE-INVALID", "No authenticated release authorization.");
+        var manifest = _manifestTrust.VerifyAndParse(update.SignedManifest);
         var path = Path.GetFullPath(update.InstallerPath);
+        if (_preparedPath is null || !string.Equals(_preparedPath, path, StringComparison.OrdinalIgnoreCase) ||
+            !approval.Envelope.ContentEquals(update.SignedManifest) || approval.Version != manifest.Version ||
+            update.Version != manifest.Version || update.VerifiedSha256 != manifest.Sha256 ||
+            update.VerifiedSize != manifest.InstallerSize || approval.Size != manifest.InstallerSize ||
+            approval.InstalledSchema < manifest.MinimumSchemaVersion || approval.InstalledSchema > manifest.MaximumSchemaVersion ||
+            SemanticVersion.Parse(manifest.Version).CompareTo(SemanticVersion.Parse(approval.InstalledVersion)) <= 0 ||
+            ConflictsWithHighest(manifest.Version, approval.Envelope.ManifestSha256, _stateStore.Load()))
+            throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "Prepared installer is not bound to the authenticated update.");
+        var fullLogPath = Path.GetFullPath(logPath);
+        if (fullLogPath.Contains('"') || fullLogPath.Any(char.IsControl))
+            throw new UpdateSecurityException("UPD-RELEASE-INVALID", "Invalid installer log path.");
+
+        // Keep the exact file read-locked through final digest verification and launcher call.
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (update.VerifiedSize <= 0 || stream.Length != update.VerifiedSize)
-            throw new UpdateSecurityException("UPD-SIZE-MISMATCH", "Cached installer size is invalid.");
-        if (!string.Equals(Convert.ToHexString(SHA256.HashData(stream)), update.VerifiedSha256,
-                StringComparison.OrdinalIgnoreCase))
-            throw new UpdateSecurityException("UPD-HASH-MISMATCH", "Cached installer hash is invalid.");
-        VerifySignature(path);
+        if (stream.Length != manifest.InstallerSize)
+            throw new UpdateSecurityException("UPD-SIZE-MISMATCH", "Cached installer size differs from signed manifest.");
+        if (!string.Equals(Convert.ToHexString(SHA256.HashData(stream)), manifest.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new UpdateSecurityException("UPD-HASH-MISMATCH", "Cached installer hash differs from signed manifest.");
+        VerifyOptionalPublisherSignature(path);
         cancellationToken.ThrowIfCancellationRequested();
-        // No forced application shutdown; user must choose a safe maintenance window.
-        var arguments =
-            $"/NOCLOSEAPPLICATIONS /NORESTART /WAREPROMODE=upgrade /TYPE=client /LOG=\"{Path.GetFullPath(logPath)}\"";
+        if (_approved is null || !Matches(_approved, approval))
+            throw new UpdateSecurityException("UPD-RELEASE-REPLAY", "Release authorization changed before launch.");
+        // Does not suppress UAC or force application closure; manual administrator confirmation lives in the view model.
+        var arguments = $"/NOCLOSEAPPLICATIONS /NORESTART /WAREPROMODE=upgrade /TYPE=client /LOG=\"{fullLogPath}\"";
         _installerLauncher.Launch(path, arguments);
+        ClearApproval();
     }
 
-    private void VerifySignature(string path)
+    private void VerifyOptionalPublisherSignature(string path)
     {
+        // When no Authenticode pin is configured, the authenticated manifest and exact SHA/size
+        // are still mandatory. Windows may display its ordinary unsigned publisher warning.
+        if (string.IsNullOrEmpty(_expectedPublisherThumbprint)) return;
+        if (_expectedPublisherThumbprint.Length != 40 || !_expectedPublisherThumbprint.All(Uri.IsHexDigit))
+            throw new UpdateSecurityException("UPD-PUBLISHER-MISMATCH", "Configured publisher pin is invalid.");
         var signature = _authenticodeVerifier.Verify(path);
         if (!signature.SignatureValid)
-        {
             throw new UpdateSecurityException("UPD-SIGNATURE-INVALID", "Installer signature is invalid.");
-        }
-
         if (!signature.ChainValid)
-        {
             throw new UpdateSecurityException("UPD-CHAIN-INVALID", "Installer certificate chain is invalid.");
-        }
-
         if (!signature.TimestampValid)
-        {
             throw new UpdateSecurityException("UPD-TIMESTAMP-INVALID", "Installer timestamp is invalid.");
-        }
-
-        if (string.IsNullOrWhiteSpace(_expectedPublisherThumbprint)
-            || !string.Equals(
-                NormalizeThumbprint(signature.Thumbprint),
-                _expectedPublisherThumbprint,
-                StringComparison.OrdinalIgnoreCase))
-        {
+        if (!string.Equals(NormalizeThumbprint(signature.Thumbprint), _expectedPublisherThumbprint, StringComparison.OrdinalIgnoreCase))
             throw new UpdateSecurityException("UPD-PUBLISHER-MISMATCH", "Installer publisher is not trusted.");
-        }
-
     }
 
-    // bỏ khoảng trắng để thumbprint từ certificate và giá trị ghim so sánh theo cùng định dạng.
     private static string NormalizeThumbprint(string? value) =>
         (value ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal).Trim();
 }

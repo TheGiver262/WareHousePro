@@ -37,7 +37,8 @@ public partial class UpdateViewModel : ObservableObject
     private DateTimeOffset _nextAutomaticAttempt;
 
     [ObservableProperty] private UpdateUiState _state = UpdateUiState.Idle;
-    [ObservableProperty] private string _currentVersion;
+    private readonly string _currentVersion;
+    public string CurrentVersion => _currentVersion;
     [ObservableProperty] private string _availableVersion = "-";
     // Release notes are publisher-authored content, never an app-localization key.
     [ObservableProperty] private string _releaseNotes = string.Empty;
@@ -85,17 +86,20 @@ public partial class UpdateViewModel : ObservableObject
         var publisherThumbprint = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .SingleOrDefault(attribute => string.Equals(attribute.Key, "WareProPublisherThumbprint", StringComparison.Ordinal))?.Value ?? string.Empty;
         var settings = new WareProSettingsStore().Load() ?? WareProSettings.CreateDefault();
-        var client = GitHubReleaseClient.CreateDefault(settings.Updates.ResolveRepositoryForUpdate(), currentVersion);
+        var repository = settings.Updates.ResolveRepositoryForUpdate();
+        var manifestTrust = ReleaseManifestTrust.FromEmbeddedKey();
+        var client = GitHubReleaseClient.CreateDefault(repository, currentVersion, manifestTrust);
         var state = new UpdateStateStore();
         var service = new UpdateService(client, state, new AuthenticodeVerifier(), new ProcessInstallerLauncher(),
-            publisherThumbprint, () => DateTimeOffset.UtcNow, settings.Updates.CheckIntervalHours);
+            publisherThumbprint, () => DateTimeOffset.UtcNow, manifestTrust, repository, currentVersion,
+            DatabaseCompatibilityService.CurrentSchemaVersion, settings.Updates.CheckIntervalHours);
         var paths = WareProPaths.Current;
         return new UpdateViewModel(new UpdateOperationsAdapter(service), currentVersion,
             DatabaseCompatibilityService.CurrentSchemaVersion, paths.UpdateCacheDirectory,
             System.IO.Path.Combine(paths.UserLogDirectory, "update-installer.log"),
             state, NetworkInterface.GetIsNetworkAvailable, canRequestInstall: canRequestInstall,
             authorizeInstall: authorizeInstall, confirmInstall: () =>
-                MessageBox.Show(Loc.T("Hãy lưu công việc, đóng các phiên WarePro khác và chọn thời điểm bảo trì trước khi cài. Trình cài có thể nâng cấp cơ sở dữ liệu. Hãy đóng WarePro thủ công trước khi tiếp tục trong trình cài. Mở trình cài ngay?"),
+                MessageBox.Show(Loc.T("Hãy lưu công việc, đóng các phiên WarePro khác và chọn thời điểm bảo trì trước khi cài. Trình cài có thể nâng cấp cơ sở dữ liệu. Hãy đóng WarePro thủ công trước khi tiếp tục trong trình cài. WarePro đã xác minh chữ ký bản kê khai và SHA-256; Windows có thể cảnh báo nếu bộ cài không có Authenticode. Không tắt tính năng bảo vệ của Windows. Mở trình cài ngay?"),
                     Loc.T("Xác nhận cài cập nhật"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
                     MessageBoxResult.No) == MessageBoxResult.Yes);
     }
@@ -187,6 +191,7 @@ public partial class UpdateViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            _candidate = null; _prepared = null; IsMandatory = false;
             State = UpdateUiState.Failed; StatusMessage = "Không thể kiểm tra hoặc tải cập nhật.";
             ErrorAction = "Thử lại khi kết nối mạng ổn định.";
             TechnicalDetails = SensitiveDataRedactor.Redact(ex.Message);
@@ -204,7 +209,7 @@ public partial class UpdateViewModel : ObservableObject
         catch (Exception ex)
         {
             State = UpdateUiState.Failed; StatusMessage = "Không thể chuẩn bị bản cập nhật.";
-            ErrorAction = "Kiểm tra mạng, dung lượng ổ đĩa và chữ ký bộ cài.";
+            ErrorAction = "Kiểm tra mạng, dung lượng ổ đĩa và chữ ký bản kê khai.";
             TechnicalDetails = SensitiveDataRedactor.Redact(ex.Message);
         }
         finally { _busy = false; NotifyCommandState(); }
@@ -214,7 +219,7 @@ public partial class UpdateViewModel : ObservableObject
         if (_candidate is null) return;
         var candidate = _candidate;
         State = UpdateUiState.Downloading; ProgressPercent = 0;
-        StatusMessage = "Đang tải và kiểm tra chữ ký bộ cài...";
+        StatusMessage = "Đang tải và kiểm tra chữ ký bản kê khai, SHA-256 bộ cài...";
         var package = await Task.Run(() => _operations.DownloadAndPrepareAsync(candidate, _downloadDirectory, token), token);
         token.ThrowIfCancellationRequested();
         _prepared = package; ProgressPercent = 100; State = UpdateUiState.Ready;
@@ -257,7 +262,8 @@ public partial class UpdateViewModel : ObservableObject
                 var incoming = result.Candidate;
                 if (_prepared is not null && (!string.Equals(_prepared.Version, incoming.Version.ToString(), StringComparison.Ordinal)
                     || !string.Equals(_prepared.VerifiedSha256, incoming.Release.Manifest.Sha256, StringComparison.OrdinalIgnoreCase)
-                    || _prepared.VerifiedSize != incoming.Release.InstallerSize))
+                    || _prepared.VerifiedSize != incoming.Release.InstallerSize
+                    || _prepared.SignedManifest?.ContentEquals(incoming.Release.SignedManifest) != true))
                     _prepared = null;
                 _candidate = incoming; AvailableVersion = incoming.Version.ToString();
                 ReleaseNotes = incoming.Release.Manifest.ReleaseNotes ?? string.Empty;
@@ -280,7 +286,7 @@ public partial class UpdateViewModel : ObservableObject
             default:
                 _candidate = null; _prepared = null; IsMandatory = false; State = UpdateUiState.Failed;
                 ReleaseNotes = string.Empty; ReleaseNotesPlaceholder = "Thông tin bản cập nhật không hợp lệ.";
-                StatusMessage = "Thông tin bản cập nhật không hợp lệ."; ErrorAction = "Không cài file này; thử kiểm tra lại sau."; break;
+                StatusMessage = "Thông tin bản cập nhật không hợp lệ."; ErrorAction = "Không cài file này; kiểm tra chữ ký bản kê khai và nguồn phát hành."; break;
         }
     }
     private void NotifyCommandState()

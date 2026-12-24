@@ -16,8 +16,12 @@ param(
     [uri]$TimestampUrl,
     [string]$ReleaseNotesFile,
     [string]$VmName,
+    [string]$VmPath,
+    [string]$VmId,
     [PSCredential]$VmCredential,
-    [Alias("PreviousInstaller")][string]$PreviousSignedInstaller,
+    [Alias("PreviousSignedInstaller")][string]$PreviousInstaller,
+    [string]$PreviousManifestPath,
+    [string]$PreviousManifestSignaturePath,
     [switch]$FirstReleaseBootstrap,
     [ValidatePattern('^[0-9a-f]{40}$')][string]$PreviousBaselineCommit,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$PreviousBaselineSha256,
@@ -34,7 +38,7 @@ $runId=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').
 $run=Join-Path ([IO.Path]::GetFullPath($OutputRoot)) $runId
 [IO.Directory]::CreateDirectory($run)|Out-Null
 $receiptPath=Join-Path $run 'receipt.json'
-$receipt=[ordered]@{runId=$runId;mode=$Mode;startedAtUtc=[datetime]::UtcNow.ToString('o');sourceCommit=$null;version=$null;dirty=$null;nugetLocked=$null;nugetAuditEnabled=$null;nugetAudited=$false;complete=$false;published=$false;publishAllowed=$false;stages=[ordered]@{};artifact=$null;manifest=$null;bootstrap=[bool]$FirstReleaseBootstrap;previousBaseline=$null}
+$receipt=[ordered]@{runId=$runId;mode=$Mode;startedAtUtc=[datetime]::UtcNow.ToString('o');sourceCommit=$null;version=$null;dirty=$null;nugetLocked=$null;nugetAuditEnabled=$null;nugetAudited=$false;complete=$false;published=$false;publishAllowed=$false;stages=[ordered]@{};artifact=$null;manifest=$null;bootstrap=[bool]$FirstReleaseBootstrap;previousBaseline=$null;previousRelease=$null;vmId=$null;manifestSigningRequired=$true;manifestPublicKeySha256=$script:WareProApprovedSpkiDerSha256;manifestSignatureStatus='PendingPublication'}
 $receipt.toolSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
 $connectionVariable='WAREPRO_SQLSERVER_TEST_CONNECTION_STRING'
 $mutatingVariable='WAREPRO_RUN_MUTATING_REAL_DATABASE_TESTS'
@@ -148,7 +152,14 @@ $actions.G0={
     $receipt.nugetLocked=$missing.Count -eq 0
     $receipt.nugetAuditEnabled=!$OfflineQa
     if($Mode -eq 'ReleasePrep' -and !$receipt.nugetLocked){Stop-WareProBlocked 'Dependency lockfiles missing. Generate/review/commit packages.lock.json for every project, including win-x64 restore.'}
-    if($Mode -eq 'ReleasePrep' -and ($PublisherThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or !$TimestampUrl -or $TimestampUrl.Scheme -ne 'https')){Stop-WareProBlocked 'Supply the approved publisher certificate SHA-1 thumbprint and HTTPS RFC3161 timestamp service.'}
+    if($Mode -eq 'ReleasePrep'){
+        try { Assert-WareProLocalReleaseKey $source }
+        catch { Stop-WareProBlocked $_.Exception.Message }
+        if($PublisherThumbprint -or $TimestampUrl -or $SignToolPath){
+            if($PublisherThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or !$TimestampUrl -or $TimestampUrl.Scheme -ne 'https' -or !$SignToolPath){Stop-WareProBlocked 'Optional Authenticode requires approved publisher certificate, SignTool and HTTPS RFC3161 timestamp.'}
+        }
+    }
+
     if($Mode -eq 'ReleasePrep' -and $NuGetSource){Stop-WareProBlocked 'Custom/offline feeds are QA-only. ReleasePrep requires the reviewed repository NuGet configuration and auditing.'}
     # Filename-only check, never read or reveal local secrets.
     $sensitive=@(git ls-files | Where-Object {$_ -match '(?i)(^|/)(\.env$|\.env\.(?!example$)|warepro\.settings\.json$)|\.(pfx|p12|pem|key|bak|mdf|ldf|sqlite|sqlite3)$'})
@@ -203,15 +214,16 @@ $actions.G3={
     [ordered]@{wpfEvidence='wpf-smoke.json';sha256=(Get-FileHash -LiteralPath (Join-Path $run 'wpf-smoke.json')).Hash.ToLowerInvariant()}
 }
 $actions.G4={
-    $thumb=$PublisherThumbprint.Replace(' ','').ToUpperInvariant()
-    if($Mode -eq 'ReleasePrep'){$signtool=RequireTool signtool.exe $SignToolPath}
+    $thumb=if($Mode -eq 'ReleasePrep'){([string]$PublisherThumbprint).Replace(' ','').ToUpperInvariant()}else{''}
+    $authenticode=($Mode -eq 'ReleasePrep' -and ![string]::IsNullOrEmpty($thumb))
+    if($authenticode){$signtool=RequireTool signtool.exe $SignToolPath}
     $iscc=RequireTool ISCC.exe $IsccPath
     try { Test-WareProInnoCompiler -IsccPath $iscc -EvidenceDirectory $run }
     catch { Stop-WareProBlocked $_.Exception.Message }
     $state.publishApp=Join-Path $run 'app'
     $state.publishHelper=Join-Path $run 'helper'
     $r=@('publish','WarePro.Desktop/WarePro.Desktop.csproj','-c','Release','-r','win-x64','--self-contained','true','-m:1','-nr:false','-p:PublishReadyToRun=false','-p:DebugType=None','-p:DebugSymbols=false','-o',$state.publishApp)
-    if($Mode -eq 'ReleasePrep'){$r+="-p:WareProPublisherThumbprint=$thumb"}; if($receipt.nugetLocked){$r+=@('-p:RestoreLockedMode=true','-p:RuntimeIdentifiers=win-x64')}
+    $r+="-p:WareProPublisherThumbprint=$thumb"; if($receipt.nugetLocked){$r+=@('-p:RestoreLockedMode=true','-p:RuntimeIdentifiers=win-x64')}
     if($OfflineQa){$r+='-p:NuGetAudit=false'} else {$r+=@('-warnaserror:NU1900,NU1903,NU1904,NU1905','-p:NuGetAudit=true','-p:NuGetAuditMode=all','-p:NuGetAuditLevel=low')}
     if(!$OfflineQa){$r+=@('-p:RestoreForceEvaluate=true','-p:RestoreNoHttpCache=true')}
     if($Mode -eq 'ReleasePrep'){$r+=@("-p:RestoreConfigFile=$run\release-nuget.config")}
@@ -237,27 +249,29 @@ $actions.G4={
         if($core.Count -ne 1 -or $core[0].version -cne $receipt.runtimeVersion -or ($payload.desktop -and ($desktop.Count -ne 1 -or $desktop[0].version -cne $receipt.runtimeVersion))){throw 'Published self-contained runtime mismatch.'}
         [ordered]@{payload="$($payload.assembly).runtimeconfig.json";runtime=$receipt.runtimeVersion;sha256=(Get-FileHash -LiteralPath $runtimePath).Hash.ToLowerInvariant()}
     }
-    $appPin=Get-WareProAssemblyPublisherPin (Join-Path $state.publishApp 'WarePro.dll')
-    if($Mode -eq 'ReleasePrep' -and $appPin -cne $thumb){throw 'Published application does not contain approved exact publisher pin.'}
-    if($Mode -eq 'Qa' -and ![string]::IsNullOrWhiteSpace($appPin)){throw 'QA payload unexpectedly contains a release publisher pin.'}
-    [ordered]@{payload='WarePro.dll'; publisherPin=$appPin;sha256=(Get-FileHash -LiteralPath (Join-Path $state.publishApp 'WarePro.dll')).Hash.ToLowerInvariant()}
+    $appAssembly=Join-Path $state.publishApp 'WarePro.dll'
+    $appPin=Get-WareProAssemblyPublisherPin $appAssembly
+    if($appPin -cne $thumb){throw 'Published application Authenticode pin does not match approved configuration.'}
+    $spki=Assert-WareProCompiledPublicKey $source $appAssembly
+    [ordered]@{payload='WarePro.dll';publisherPin=$appPin;manifestPublicKeySha256=$spki;sha256=(Get-FileHash -LiteralPath $appAssembly).Hash.ToLowerInvariant()}
     LocalCommand $iscc @("/O$run","/DMyAppVersion=$($receipt.version)","/DPublishDir=$($state.publishApp)","/DSetupHelperDir=$($state.publishHelper)",(Join-Path $source 'installer/WarePro.iss')) 'g4-compile'
     $state.installer=Join-Path $run 'WarePro-Setup.exe'
     if(!(Test-Path -LiteralPath $state.installer)){throw 'Installer output absent.'}
     $actual=[version](Get-Item -LiteralPath $state.installer).VersionInfo.ProductVersion
     if($actual.ToString(3) -ne $receipt.version -or $actual.Revision -gt 0){throw 'Installer version does not match source.'}
-    if($Mode -eq 'ReleasePrep'){
+    if($authenticode){
         LocalCommand $signtool @('sign','/sha1',$thumb,'/fd','SHA256','/tr',$TimestampUrl.AbsoluteUri,'/td','SHA256',$state.installer) 'g4-sign'
         $sig=Get-AuthenticodeSignature -FilePath $state.installer
         if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ine $thumb -or !$sig.TimeStamperCertificate){throw 'Authenticode chain/publisher/timestamp did not verify.'}
     }
+    if(!$authenticode -and (Get-AuthenticodeSignature -LiteralPath $state.installer).Status -ne 'NotSigned'){throw 'Unexpected signature on manifest-only installer.'}
     if($Mode -eq 'Qa'){
         $devPath=Join-Path $run "WarePro-Setup-QA-$($receipt.version).exe"
         Move-Item -LiteralPath $state.installer -Destination $devPath
         $state.installer=$devPath
     }
-    $receipt.artifact=[ordered]@{file=([IO.Path]::GetFileName($state.installer));version=$receipt.version;bytes=(Get-Item $state.installer).Length;sha256=(Get-FileHash $state.installer).Hash.ToLowerInvariant();signed=($Mode -eq 'ReleasePrep');devOnly=($Mode -eq 'Qa')}
-    if($Mode -eq 'ReleasePrep'){$receipt.artifact.publisherThumbprint=$sig.SignerCertificate.Thumbprint; $receipt.artifact.timestampThumbprint=$sig.TimeStamperCertificate.Thumbprint}
+    $receipt.artifact=[ordered]@{file=([IO.Path]::GetFileName($state.installer));version=$receipt.version;bytes=(Get-Item $state.installer).Length;sha256=(Get-FileHash $state.installer).Hash.ToLowerInvariant();signed=[bool]$authenticode;authenticode=$(if($authenticode){'Valid'}else{'NotSigned'});publisherThumbprint='';timestampThumbprint='';devOnly=($Mode -eq 'Qa')}
+    if($authenticode){$receipt.artifact.publisherThumbprint=$sig.SignerCertificate.Thumbprint; $receipt.artifact.timestampThumbprint=$sig.TimeStamperCertificate.Thumbprint}
     if($Mode -eq 'ReleasePrep'){
         if(!$ReleaseNotesFile -or !(Test-Path -LiteralPath $ReleaseNotesFile)){Stop-WareProBlocked 'Approved release notes required to draft the manifest.'}
         $notes=Get-Content -LiteralPath $ReleaseNotesFile -Raw
@@ -271,23 +285,23 @@ $actions.G4={
 }
 $actions.G5={
     if($Mode -ne 'ReleasePrep'){Stop-WareProBlocked 'QA artifact is not release eligible.'}
-    $sigtool=RequireTool signtool.exe $SignToolPath
-    LocalCommand $sigtool @('verify','/pa','/all','/tw',$state.installer) 'g5-signature'
+    if($receipt.artifact.signed){
+        $sigtool=RequireTool signtool.exe $SignToolPath
+        LocalCommand $sigtool @('verify','/pa','/all','/tw',$state.installer) 'g5-signature'
+    }
     $hash=(Get-FileHash -LiteralPath $state.installer).Hash.ToLowerInvariant()
-    if($hash -ne $receipt.artifact.sha256){throw 'Artifact digest changed after signing.'}
-    if(!$ConfirmDisposableVm -or $VmName -notmatch '^WarePro-QA-[a-zA-Z0-9_-]+$' -or !$VmCredential -or !$PreviousSignedInstaller){
-        Stop-WareProBlocked 'Explicitly approved disposable WarePro-QA-* Windows VM, credential and previous signed installer required. Never install on developer machine.'
+    $size=(Get-Item -LiteralPath $state.installer).Length
+    if($hash -cne $receipt.artifact.sha256 -or $size -ne $receipt.artifact.bytes -or
+       [string](Get-AuthenticodeSignature -LiteralPath $state.installer).Status -cne $receipt.artifact.authenticode){throw 'Artifact integrity or Authenticode state changed before VM test.'}
+    if(!$ConfirmDisposableVm -or $VmName -notmatch '^WarePro-QA-[a-zA-Z0-9_-]+$' -or !$VmCredential -or !$PreviousInstaller -or !$VmPath -or $VmId -notmatch '^[a-fA-F0-9-]{36}$'){
+        Stop-WareProBlocked 'Explicit approved disposable VM name, path, GUID, credential and previous installer required. Never install on developer machine.'
     }
     $runner=Join-Path $source 'installer/release/Invoke-WareProVmSmoke.ps1'
     if(!(Test-Path -LiteralPath $runner -PathType Leaf) -or !(git ls-files --error-unmatch 'installer/release/Invoke-WareProVmSmoke.ps1' 2>$null)){
         Stop-WareProBlocked 'Reviewed and tracked Windows VM smoke runner not integrated. See README contract.'
     }
-    if(!(Get-Command Get-VM -ErrorAction SilentlyContinue)){Stop-WareProBlocked 'Hyper-V VM access unavailable.'}
-    $vm=Get-VM -Name $VmName -ErrorAction Stop
-    if($vm.State -ne 'Running' -or !(Get-VMSnapshot -VMName $VmName -Name 'WarePro-QA-Clean' -ErrorAction SilentlyContinue)){
-        Stop-WareProBlocked 'VM must be running with explicit WarePro-QA-Clean checkpoint.'
-    }
-    $oldInstaller=(Resolve-Path -LiteralPath $PreviousSignedInstaller).Path
+    [ordered]@{runner='Invoke-WareProVmSmoke.ps1';runnerSha256=(Get-FileHash -LiteralPath $runner).Hash.ToLowerInvariant()}
+    $oldInstaller=(Resolve-Path -LiteralPath $PreviousInstaller).Path
     $oldVersion=[version](Get-Item -LiteralPath $oldInstaller).VersionInfo.FileVersion
     if([version]($oldVersion.ToString(3)) -ge [version]$receipt.version){throw 'Previous installer must be an older stable version.'}
     $oldHash=(Get-FileHash -LiteralPath $oldInstaller).Hash.ToLowerInvariant()
@@ -315,18 +329,24 @@ $actions.G5={
         Copy-Item -LiteralPath $PreviousBaselineReceiptPath -Destination $copy
         [ordered]@{log='bootstrap-baseline-receipt.json';sha256=(Get-FileHash -LiteralPath $copy).Hash.ToLowerInvariant()}
     }else{
-        $oldSignature=Get-AuthenticodeSignature -FilePath $oldInstaller
-        if($oldSignature.Status -ne 'Valid' -or $oldSignature.SignerCertificate.Thumbprint -ine $PublisherThumbprint -or !$oldSignature.TimeStamperCertificate){
-            throw 'Previous installer is not signed by the same approved publisher. First-ever release must use explicit bootstrap.'
+        if(!$PreviousManifestPath -or !$PreviousManifestSignaturePath){Stop-WareProBlocked 'Previous stable installer requires a detached manifest signature verified by the same pinned public key.'}
+        $oldManifest=Assert-WareProManifestArtifact $source $PreviousManifestPath $PreviousManifestSignaturePath ($oldVersion.ToString(3)) $oldHash (Get-Item -LiteralPath $oldInstaller).Length
+        foreach($pair in @(@($PreviousManifestPath,'previous-warepro-update.json'),@($PreviousManifestSignaturePath,'previous-warepro-update.json.sig'))){
+            $dest=Join-Path $run $pair[1]
+            Copy-Item -LiteralPath $pair[0] -Destination $dest
+            [ordered]@{log=$pair[1];sha256=(Get-FileHash -LiteralPath $dest).Hash.ToLowerInvariant()}
         }
-        LocalCommand $signtool @('verify','/pa','/all','/tw',$oldInstaller) 'g5-previous-signature'
+        $receipt.previousRelease=[ordered]@{version=$oldManifest.version;sha256=$oldHash;bytes=(Get-Item -LiteralPath $oldInstaller).Length}
     }
     if(Test-Path -LiteralPath (Join-Path $run 'vm-smoke.json')){throw 'Refusing stale VM proof.'}
     # Credentials are PSCredential in process; never serialize them to receipt or CLI.
-    & $runner -VmName $VmName -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit | Out-Null
+    $oldSize=(Get-Item -LiteralPath $oldInstaller).Length
+    $receipt.vmId=([guid]$VmId).ToString()
+    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit | Out-Null
     $vmEvidence=Join-Path $run 'vm-smoke.json'
     $proof=Get-Content -LiteralPath $vmEvidence -Raw|ConvertFrom-Json
-    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $receipt.artifact.sha256 $oldHash $vm.Id.ToString() -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit
+    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit
+    if((Get-FileHash -LiteralPath $state.installer).Hash.ToLowerInvariant() -cne $hash){throw 'Installer changed during VM rehearsal.'}
     [ordered]@{vmEvidence='vm-smoke.json';sha256=(Get-FileHash -LiteralPath $vmEvidence).Hash.ToLowerInvariant()}
 }
 try{
@@ -338,7 +358,7 @@ try{
     [Environment]::SetEnvironmentVariable($mutatingVariable,$oldMutating)
     $receipt.sqlCleanup=Remove-OwnedSql
     if($receipt.sqlCleanup -eq $false){$receipt.complete=$false}
-    $receipt.publishAllowed=($Mode -eq 'ReleasePrep' -and $receipt.complete -and !$receipt.dirty -and $receipt.nugetLocked -and $receipt.nugetAudited -and $null -ne $receipt.artifact -and $receipt.artifact.signed -and $receipt.sqlCleanup -eq $true)
+    $receipt.publishAllowed=($Mode -eq 'ReleasePrep' -and $receipt.complete -and !$receipt.dirty -and $receipt.nugetLocked -and $receipt.nugetAudited -and $null -ne $receipt.artifact -and $receipt.manifestSigningRequired -and $receipt.manifestSignatureStatus -ceq 'PendingPublication' -and $receipt.sqlCleanup -eq $true)
     $receipt.finishedAtUtc=[datetime]::UtcNow.ToString('o')
     Save-WareProReceipt $receipt $receiptPath
     $state.password=$null;$state.sql=$null

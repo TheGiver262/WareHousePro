@@ -253,6 +253,21 @@ public class UpdateViewModelTests
     }
 
     [Fact]
+    public async Task Invalid_new_metadata_clears_ready_install_and_does_not_launch_stale_package()
+    {
+        var ops=new FakeUpdateOperations{CheckResult=new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0"))};
+        var vm=CreateViewModel(ops);
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        await vm.DownloadUpdateCommand.ExecuteAsync(null);
+        Assert.True(vm.InstallPreparedCommand.CanExecute(null));
+        ops.CheckResult=new(UpdateCheckStatus.InvalidRelease,ErrorCode:"UPD-MANIFEST-SIGNATURE");
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.False(vm.InstallPreparedCommand.CanExecute(null));
+        Assert.False(vm.HasUpdate);
+        Assert.Equal(0,ops.LaunchCount);
+    }
+
+    [Fact]
     public void Update_view_uses_safe_text_bindings_and_no_purple_or_violet()
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
@@ -310,13 +325,13 @@ public class UpdateViewModelTests
             false,
             new Uri("https://example.test/WarePro-Setup.exe"),
             manifest.InstallerSize,
-            manifest);
+            manifest,new SignedManifestEnvelope([1],[2]));
         return new UpdateCandidate(release, Mandatory: false);
     }
 
     private sealed class FakeUpdateOperations : IUpdateOperations
     {
-        public UpdateCheckResult CheckResult { get; init; } =
+        public UpdateCheckResult CheckResult { get; set; } =
             new(UpdateCheckStatus.NoUpdate);
         public TaskCompletionSource<UpdateCheckResult>? CheckGate { get; init; }
         public TaskCompletionSource DownloadEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -351,7 +366,7 @@ public class UpdateViewModelTests
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedUpdate(
                 candidate.Version.ToString(),
-                Path.Combine(downloadDirectory, $"WarePro-Setup-{candidate.Version}.exe"),candidate.Release.Manifest.Sha256,candidate.Release.InstallerSize);
+                Path.Combine(downloadDirectory, $"WarePro-Setup-{candidate.Version}.exe"),candidate.Release.Manifest.Sha256,candidate.Release.InstallerSize,candidate.Release.SignedManifest);
         }
 
         public void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken=default)

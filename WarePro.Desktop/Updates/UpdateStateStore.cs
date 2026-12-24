@@ -13,6 +13,8 @@ public sealed class UpdateState
 {
     public DateTimeOffset? LastAutomaticCheckUtc { get; set; }
     public bool AutomaticUpdatesEnabled { get; set; }
+    public string? HighestVerifiedVersion { get; set; }
+    public string? HighestVerifiedManifestSha256 { get; set; }
 }
 
 /// <summary>

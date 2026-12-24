@@ -84,8 +84,8 @@
     "en": "Up to date"
   },
   "update.message.9": {
-    "vi": "Hãy lưu công việc, đóng các phiên WarePro khác và chọn thời điểm bảo trì trước khi cài. Trình cài có thể nâng cấp cơ sở dữ liệu. Hãy đóng WarePro thủ công trước khi tiếp tục trong trình cài. Mở trình cài ngay?",
-    "en": "Save your work, close other WarePro sessions and select a maintenance window before installing. The installer may upgrade the database. Close WarePro manually before proceeding in the installer. Open the installer now?"
+    "vi": "Hãy lưu công việc, đóng các phiên WarePro khác và chọn thời điểm bảo trì trước khi cài. Trình cài có thể nâng cấp cơ sở dữ liệu. Hãy đóng WarePro thủ công trước khi tiếp tục trong trình cài. WarePro đã xác minh chữ ký bản kê khai và SHA-256; Windows có thể cảnh báo nếu bộ cài không có Authenticode. Không tắt tính năng bảo vệ của Windows. Mở trình cài ngay?",
+    "en": "Save your work, close other WarePro sessions and select a maintenance window. The installer may upgrade the database. Close WarePro manually before continuing. WarePro verified the signed release manifest and SHA-256; Windows may show a warning if the installer has no Authenticode signature. Do not disable Windows protections. Open the installer now?"
   },
   "update.message.10": {
     "vi": "Xác nhận cài cập nhật",
@@ -116,12 +116,12 @@
     "en": "Unable to prepare the update."
   },
   "update.message.17": {
-    "vi": "Kiểm tra mạng, dung lượng ổ đĩa và chữ ký bộ cài.",
-    "en": "Check the network, available disk space and installer signature."
+    "vi": "Kiểm tra mạng, dung lượng ổ đĩa và chữ ký bản kê khai.",
+    "en": "Check the network, disk space and release manifest signature."
   },
   "update.message.18": {
-    "vi": "Đang tải và kiểm tra chữ ký bộ cài...",
-    "en": "Downloading and verifying the installer…"
+    "vi": "Đang tải và kiểm tra chữ ký bản kê khai, SHA-256 bộ cài...",
+    "en": "Downloading and verifying the signed release manifest and installer SHA-256…"
   },
   "update.message.19": {
     "vi": "Bộ cài đã xác minh. Bạn chủ động chọn thời điểm cài.",
@@ -172,8 +172,8 @@
     "en": "Update information is invalid."
   },
   "update.message.31": {
-    "vi": "Không cài file này; thử kiểm tra lại sau.",
-    "en": "Do not install this file; try checking again later."
+    "vi": "Không cài file này; kiểm tra chữ ký bản kê khai và nguồn phát hành.",
+    "en": "Do not install this file; verify the release manifest signature and source."
   },
   "update.mandatory": {
     "vi": "Bản cập nhật bắt buộc để bảo đảm tương thích. Liên hệ quản trị viên và chọn thời điểm bảo trì; ứng dụng không tự cài.",
@@ -182,5 +182,9 @@
   "update.notes.empty": {
     "vi": "Nhà phát hành chưa cung cấp nội dung cập nhật.",
     "en": "The publisher has not provided release notes."
+  },
+  "update.manifestTrustNotice": {
+    "vi": "WarePro chỉ chấp nhận bản kê khai có chữ ký số của dự án và bộ cài khớp SHA-256. Windows có thể cảnh báo nếu bộ cài chưa có Authenticode; không tắt tính năng bảo vệ của Windows.",
+    "en": "WarePro requires a release manifest signed by the project and an installer matching SHA-256. Windows may warn if the installer lacks Authenticode; do not disable Windows protections."
   }
 }

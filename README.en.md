@@ -27,7 +27,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 
 ---
 
-> **Source available now:** MIT-licensed Windows application with a Vietnamese and English UI. Build from source; an official signed Windows installer is not yet published.
+> **Source available now:** MIT-licensed Windows application with a Vietnamese and English UI. Build from source; an official validated Windows installer and project-signed manifest have not yet been published.
 
 ## Features
 
@@ -56,7 +56,7 @@ WarePro is built for small and medium-sized businesses. Workstations share a cen
 - Select **VI · Tiếng Việt** or **EN · English** on the login screen or in the main window's top bar. The interface changes language immediately and remembers the current Windows user's preference. Vietnamese is the default for a new profile. Business records, product and document codes, and imported data are not translated.
 - Open **System > WarePro updates** to check manually, or enable **Automatically check and download updates** (off by default). When enabled and online, WarePro checks periodically and can download a valid, verified installer in the background.
 - Automatic checking/downloading **does not mean automatic installation**. Only an authorized administrator can explicitly confirm opening the installer. Save work, close other WarePro sessions as instructed and choose a maintenance window before upgrading. The app does not close itself or upgrade the database automatically.
-- No official signed installer or update release is currently available to end users. The update workflow requires a valid distribution feed after release verification and approval.
+- No official installer or update release is currently available to end users. WarePro verifies the manifest against the project's pinned ECDSA P-256 public key; this is not Windows Authenticode. The update workflow requires a valid distribution feed after release verification and approval.
 
 ## Product tour
 
@@ -122,7 +122,7 @@ The v1.2.0 source before the English/Vietnamese localization and automatic-updat
 | Implemented | Multi-client SQL Server architecture, transaction/concurrency protection, schema upgrade logic, temporary-password change enforcement |
 | Implemented in source | Live Vietnamese/English switch, bilingual installer; optional background update checks/downloads with administrator-confirmed installation |
 | Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification and manual release pipeline |
-| Release gates pending | Clean Windows VM installer tests (three installation modes, upgrade/rollback), official signing certificate and timestamp, trusted package validation and official update-feed acceptance; no release published |
+| Release gates pending | Clean Windows VM installer tests (three installation modes, upgrade/rollback), ECDSA P-256 project manifest signing, package integrity validation and official update-feed acceptance; no release published |
 | Verification still needed | Long-running LAN deployments, larger concurrent workloads, hardware/peripheral compatibility and independent security review |
 | Known demo-data limitations | The workbook seeder does not yet import complete balances and stock ledgers; some sample warranty states and invoice totals need reconciliation |
 | Further work needed | Multi-page printing (oversized documents are currently blocked), consistent warehouse scope, and installer interruption recovery rehearsal |
@@ -132,7 +132,7 @@ The v1.2.0 source before the English/Vietnamese localization and automatic-updat
 
 - [ ] Validate the installer and uninstaller in disposable clean Windows environments.
 - [ ] Test the three installation modes and upgrades from supported prior versions.
-- [ ] Publish a signed, checksum-verified installer and configure its official update feed.
+- [ ] Publish an installer with a signed, checksum-verified project manifest and official update feed; disclose any lack of Windows Authenticode.
 - [ ] Expand interactive UI and multi-workstation acceptance tests; document supported scenarios.
 - [ ] Improve demo-data consistency using supported opening-balance/ledger posting and normalize historical warranty states.
 - [ ] Complete Vietnamese/English acceptance testing in real user environments and pass every manual release gate.
@@ -203,7 +203,7 @@ Use a valid trusted SQL Server certificate and `TrustServerCertificate=False` fo
 
 ### Build a local installer
 
-These commands build a development installer; they do **not** create a trusted signed release.
+These commands build a development installer; they do **not** create a validated release with a project-signed manifest.
 
 ```powershell
 dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64

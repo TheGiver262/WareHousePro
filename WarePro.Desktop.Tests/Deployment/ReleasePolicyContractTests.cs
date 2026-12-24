@@ -105,6 +105,52 @@ public class ReleasePolicyContractTests
         Assert.Contains("Unexpected runtime in publication payload.", publish);
     }
 
+    [Fact]
+    public void Publication_uses_pinned_manifest_authentication_and_three_verified_assets()
+    {
+        var signing = Read("installer", "release", "ManifestSigning.ps1");
+        var release = Read("installer", "release", "Invoke-WareProRelease.ps1");
+        var publisher = Read("installer", "release", "Publish-WareProRelease.ps1");
+        var stages = Read("installer", "release", "ReleaseStages.ps1");
+
+        Assert.Contains("WarePro.ReleaseSigning.2026.P256", signing);
+        Assert.Contains("Microsoft Software Key Storage Provider", signing);
+        Assert.Contains("WarePro.Updates.ReleasePublicKey.spki.base64", signing);
+        Assert.Contains("4ac308185dd4055f5b612432fd261df29b5cfeb13c6201e52f800007f1f7b105", signing);
+        Assert.Contains("CngExportPolicies.None", signing);
+        Assert.Contains("DSASignatureFormat.Rfc3279DerSequence", signing);
+        Assert.Contains("HashAlgorithmName.SHA256", signing);
+        Assert.DoesNotContain("ExportPkcs8PrivateKey", signing);
+        Assert.DoesNotContain("ExportECPrivateKey", signing);
+        Assert.Contains("Assert-WareProCompiledPublicKey", release);
+        Assert.Contains("PendingPublication", release);
+        Assert.Contains("artifactIntegrityAndVersion", stages);
+        Assert.Contains("installerAuthenticode", stages);
+        Assert.Contains("Write-WareProSignedManifest", publisher);
+        Assert.Contains("Assert-WareProManifestArtifact", publisher);
+        Assert.Contains("warepro-update.json.sig", publisher);
+        Assert.Contains("--target',$head", publisher);
+        Assert.Contains("verified-draft-download", publisher);
+        Assert.Contains("verified-public-download", publisher);
+        Assert.Contains("Assert-Downloaded $download", publisher);
+        Assert.Contains("Assert-Downloaded $public", publisher);
+        Assert.Contains("NotSigned", publisher);
+        Assert.DoesNotContain("release edit --draft=false", release);
+    }
+
+    [Fact]
+    public void Manual_download_verification_is_read_only_and_requires_detached_signature()
+    {
+        var verifier = Read("installer", "release", "Verify-WareProDownload.ps1");
+        Assert.Contains("warepro-update.json.sig", verifier);
+        Assert.Contains("Assert-WareProManifestArtifact", verifier);
+        Assert.Contains("Get-FileHash -LiteralPath $installer", verifier);
+        Assert.Contains("Get-AuthenticodeSignature -LiteralPath $installer", verifier);
+        Assert.DoesNotContain("Start-Process", verifier);
+        Assert.DoesNotContain("& $installer", verifier);
+        Assert.Contains("Verify-WareProDownload.ps1", Read("docs", "user-guides", "windows-installation.vi.md"));
+    }
+
     private static string Read(params string[] segments)
     {
         var path = segments.Aggregate(Root, Path.Combine);

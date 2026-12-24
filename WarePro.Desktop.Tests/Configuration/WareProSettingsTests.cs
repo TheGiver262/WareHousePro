@@ -100,7 +100,9 @@ public class WareProSettingsTests
 
         using var handler = new CaptureReleaseRequest();
         using var http = new HttpClient(handler);
-        var releaseClient = new GitHubReleaseClient(http,restored.Updates.ResolveRepositoryForUpdate());
+        using var testKey = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        var releaseClient = new GitHubReleaseClient(http,restored.Updates.ResolveRepositoryForUpdate(),
+            new ReleaseManifestTrust(Convert.ToBase64String(testKey.ExportSubjectPublicKeyInfo())));
         await Assert.ThrowsAsync<HttpRequestException>(() => releaseClient.GetLatestAsync(default));
         Assert.Equal($"https://api.github.com/repos/{expectedRepository}/releases/latest",handler.Endpoint?.AbsoluteUri);
     }

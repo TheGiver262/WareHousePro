@@ -24,6 +24,9 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="WareProPublisherThumbprint" Value="$(WareProPublisherThumbprint)" />
+    <EmbeddedResource Include="Updates/ReleasePublicKey.spki.base64"
+                      Condition="Exists('Updates/ReleasePublicKey.spki.base64')"
+                      LogicalName="WarePro.Updates.ReleasePublicKey.spki.base64" />
     <InternalsVisibleTo Include="WarePro.Desktop.Tests" />
   </ItemGroup>
   

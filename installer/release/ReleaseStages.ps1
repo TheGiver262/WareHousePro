@@ -1,4 +1,5 @@
 Set-StrictMode -Version Latest
+. "$PSScriptRoot/ManifestSigning.ps1"
 
 # Query the actual engine. Official Inno 6.7.3 ISCC can report PE FileVersion 0.0.0.0.
 # Reject untrusted executable components before executing ISCC.
@@ -132,15 +133,16 @@ public static class WareProReleaseMetadata {
     return [WareProReleaseMetadata]::PublisherPin((Resolve-Path -LiteralPath $Path).Path)
 }
 function Assert-WareProVmEvidence {
-    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit)
+    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
        $Proof.artifactSha256 -cne $Hash -or $Proof.previousInstallerSha256 -cne $PreviousHash -or
-       $Proof.vmId -ine $VmId -or ($Proof.actualWindowsGuest -isnot [bool] -or !$Proof.actualWindowsGuest) -or ($Proof.checkpointRestored -isnot [bool] -or !$Proof.checkpointRestored)){
+       $Proof.vmId -ine $VmId -or $Proof.artifactBytes -ne $ArtifactBytes -or $Proof.previousInstallerBytes -ne $PreviousArtifactBytes -or
+       $Proof.installerAuthenticode -cne $InstallerAuthenticode -or ($Proof.actualWindowsGuest -isnot [bool] -or !$Proof.actualWindowsGuest) -or ($Proof.checkpointRestored -isnot [bool] -or !$Proof.checkpointRestored)){
         throw 'VM evidence identity, isolation or rollback checkpoint does not match candidate.'
     }
     if($Proof.bootstrap -isnot [bool] -or $Proof.bootstrap -ne [bool]$FirstReleaseBootstrap){throw 'VM proof bootstrap mode mismatch.'}
     if($FirstReleaseBootstrap -and $Proof.previousBaselineCommit -cne $PreviousBaselineCommit){throw 'VM proof does not match approved bootstrap source commit.'}
-    foreach($name in 'freshFull','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','signatureAndVersion','credentialsNotLeaked'){
+    foreach($name in 'freshFull','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){
         if($Proof.tests.$name -isnot [bool] -or !$Proof.tests.$name){throw "Missing passed Windows VM test: $name"}
     }
 }
@@ -151,9 +153,9 @@ function New-WareProPublicationManifest {
        $Draft.minimumClientVersion -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$' -or
        [version]$Draft.minimumClientVersion -gt [version]$Draft.version -or $Draft.minimumSchemaVersion -lt 1 -or
        $Draft.maximumSchemaVersion -lt $Draft.minimumSchemaVersion -or $Draft.installerAssetName -cne 'WarePro-Setup.exe' -or
-       $Draft.installerSize -le 0 -or $Draft.sha256 -cnotmatch '^[0-9a-f]{64}$' -or
+       $Draft.installerSize -le 0 -or $Draft.installerSize -gt 1GB -or $Draft.sha256 -cnotmatch '^[0-9a-f]{64}$' -or
        $Draft.mandatory -isnot [bool] -or $Draft.backupRequired -ne $true -or
-       $Draft.releaseNotes.Length -lt 1 -or $Draft.releaseNotes.Length -gt 8000){throw 'Manifest draft invalid for the stable updater schema.'}
+       [string]::IsNullOrWhiteSpace($Draft.releaseNotes) -or $Draft.releaseNotes.Length -gt 8000){throw 'Manifest draft invalid for the stable updater schema.'}
     return [ordered]@{
         schemaVersion=1;version=$Draft.version;minimumClientVersion=$Draft.minimumClientVersion
         minimumSchemaVersion=$Draft.minimumSchemaVersion;maximumSchemaVersion=$Draft.maximumSchemaVersion
@@ -171,9 +173,17 @@ function Assert-WareProPublishReceipt {
     foreach($name in 'G0','G1','G2','G3','G4','G5'){
         if($Receipt.stages.$name.status -cne 'Passed'){throw "Release stage $name did not pass."}
     }
+    if($Receipt.manifestSigningRequired -isnot [bool] -or !$Receipt.manifestSigningRequired -or
+       $Receipt.manifestPublicKeySha256 -cne $script:WareProApprovedSpkiDerSha256 -or
+       $Receipt.manifestSignatureStatus -cne 'PendingPublication'){throw 'Signed-manifest release policy is missing or invalid.'}
     $a=$Receipt.artifact
-    if($a.signed -isnot [bool] -or $a.devOnly -isnot [bool] -or $a.file -cne 'WarePro-Setup.exe' -or $a.version -cne $Version -or $a.signed -ne $true -or $a.devOnly -ne $false -or
-       $a.publisherThumbprint -ine $Pin -or !$a.timestampThumbprint -or $a.sha256 -cne $ArtifactHash -or $a.bytes -ne $ArtifactBytes){throw 'Artifact does not match signed receipt.'}
+    if($a.signed -isnot [bool] -or $a.devOnly -isnot [bool] -or $a.file -cne 'WarePro-Setup.exe' -or $a.version -cne $Version -or $a.devOnly -ne $false -or
+       $a.sha256 -cne $ArtifactHash -or $a.bytes -ne $ArtifactBytes){throw 'Artifact does not match the tested receipt.'}
+    if($Pin){
+        if($Pin -notmatch '^[a-fA-F0-9]{40}$' -or !$a.signed -or $a.authenticode -cne 'Valid' -or $a.publisherThumbprint -ine $Pin -or !$a.timestampThumbprint){throw 'Optional Authenticode proof does not match approved publisher.'}
+    }elseif($a.signed -or $a.authenticode -cne 'NotSigned' -or $a.publisherThumbprint -or $a.timestampThumbprint){
+        throw 'Manifest-only release must be accurately recorded as unsigned Authenticode.'
+    }
     if($Receipt.manifest.sha256 -cne $ArtifactHash -or $Receipt.manifest.installerSize -ne $ArtifactBytes -or
        $Receipt.manifest.version -cne $Version){throw 'Manifest and artifact mismatch.'}
 }

@@ -27,7 +27,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 
 ---
 
-> **Mã nguồn đã công khai:** Ứng dụng Windows có giao diện tiếng Việt và tiếng Anh, giấy phép MIT. Có thể tự build từ mã nguồn; chưa phát hành bộ cài Windows chính thức có chữ ký số.
+> **Mã nguồn đã công khai:** Ứng dụng Windows có giao diện tiếng Việt và tiếng Anh, giấy phép MIT. Có thể tự build từ mã nguồn; chưa có bộ cài Windows chính thức đã nghiệm thu và manifest được ký của dự án.
 
 ## Tính năng
 
@@ -56,7 +56,7 @@ WarePro được xây dựng cho doanh nghiệp vừa và nhỏ. Các máy trạ
 - Chọn **VI · Tiếng Việt** hoặc **EN · English** tại màn hình đăng nhập hoặc thanh trên cùng của cửa sổ chính. Giao diện đổi ngôn ngữ trực tiếp và ghi nhớ lựa chọn theo tài khoản Windows hiện tại. Tiếng Việt là mặc định khi chưa chọn; dữ liệu nghiệp vụ, mã sản phẩm/chứng từ và dữ liệu nhập không bị dịch.
 - Mở **Hệ thống > Cập nhật WarePro** để kiểm tra thủ công, hoặc bật **Tự động kiểm tra và tải bản cập nhật** (mặc định tắt). Khi bật và có internet, ứng dụng tự kiểm tra định kỳ và có thể tải bộ cài hợp lệ đã được xác minh trong nền.
 - Tự động kiểm tra/tải **không phải tự động cài đặt**. Chỉ quản trị viên có thẩm quyền mới có thể chủ động xác nhận mở trình cài. Lưu công việc, đóng các phiên WarePro theo hướng dẫn và chọn thời điểm bảo trì trước khi nâng cấp. Ứng dụng không tự đóng hoặc tự nâng cấp cơ sở dữ liệu.
-- Chưa có bộ cài ký số chính thức hay bản phát hành cập nhật sẵn cho người dùng. Các chức năng trên chỉ sử dụng được với kênh phân phối hợp lệ sau khi hoàn tất quy trình nghiệm thu và phát hành.
+- Chưa có bộ cài hoặc bản cập nhật chính thức cho người dùng. WarePro xác minh manifest bằng khóa công khai ECDSA P-256 của dự án; chữ ký đó không thay thế Authenticode của Windows. Các chức năng trên chỉ sử dụng được với kênh phân phối hợp lệ sau khi hoàn tất quy trình nghiệm thu và phát hành.
 
 ## Giao diện phần mềm
 
@@ -122,7 +122,7 @@ Mốc mã nguồn v1.2.0 trước đợt bổ sung Anh–Việt và cập nhật
 | Đã triển khai | Kiến trúc SQL Server nhiều máy trạm, bảo vệ giao dịch và đồng thời, nâng cấp dữ liệu, bắt buộc đổi mật khẩu tạm |
 | Đã triển khai trong mã nguồn | Chuyển ngữ Anh–Việt trực tiếp, bộ cài song ngữ; kiểm tra/tải cập nhật tùy chọn trong nền, cài sau khi quản trị viên xác nhận |
 | Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật; pipeline kiểm thử/phát hành thủ công |
-| Gating trước phát hành | Kiểm thử Windows VM sạch (ba chế độ cài đặt, nâng cấp/hoàn tác), chứng thư ký số chính thức và timestamp, xác minh gói cài, kiểm thử kênh cập nhật chính thức; chưa có release |
+| Gating trước phát hành | Kiểm thử Windows VM sạch (ba chế độ cài đặt, nâng cấp/hoàn tác), manifest ký ECDSA P-256 bằng khóa dự án, xác minh gói cài, kiểm thử kênh cập nhật chính thức; chưa có release |
 | Cần kiểm thử thêm | Vận hành LAN dài hạn, tải đồng thời lớn, tương thích thiết bị ngoại vi và rà soát bảo mật độc lập |
 | Giới hạn dữ liệu demo | Chưa nhập đầy đủ số dư và sổ kho từ workbook; cần đối soát trạng thái bảo hành và một số tổng hóa đơn mẫu |
 | Cần hoàn thiện | In nhiều trang (hiện từ chối in thiếu nội dung), phạm vi phân quyền theo kho, và diễn tập gián đoạn cài đặt/nâng cấp |
@@ -132,7 +132,7 @@ Mốc mã nguồn v1.2.0 trước đợt bổ sung Anh–Việt và cập nhật
 
 - [ ] Kiểm thử bộ cài và gỡ cài đặt trên môi trường Windows sạch.
 - [ ] Kiểm thử ba chế độ cài đặt và nâng cấp từ các phiên bản trước được hỗ trợ.
-- [ ] Phát hành bộ cài có chữ ký số, xác minh checksum và cấu hình kênh cập nhật chính thức.
+- [ ] Phát hành bộ cài kèm manifest ký ECDSA P-256, xác minh checksum và kênh cập nhật chính thức; thông báo rõ nếu bộ cài chưa có Authenticode.
 - [ ] Mở rộng kiểm thử giao diện tương tác và nhiều máy trạm; ghi lại các tình huống hỗ trợ.
 - [ ] Cải thiện dữ liệu demo qua quy trình ghi số dư đầu kỳ/sổ kho hợp lệ và chuẩn hóa trạng thái bảo hành cũ.
 - [ ] Nghiệm thu giao diện Anh–Việt trên môi trường người dùng thực tế và chạy hết các gate phát hành thủ công.
@@ -203,7 +203,7 @@ Khi triển khai qua mạng, sử dụng chứng chỉ SQL Server hợp lệ đ�
 
 ### Build bộ cài nội bộ
 
-Các lệnh sau tạo bộ cài phát triển, **không** tạo bản phát hành chính thức có chữ ký đáng tin cậy.
+Các lệnh sau tạo bộ cài phát triển, **không** tạo bản phát hành chính thức đã được nghiệm thu và ký manifest.
 
 ~~~powershell
 dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64

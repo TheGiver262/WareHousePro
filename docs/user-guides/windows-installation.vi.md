@@ -24,7 +24,7 @@ Yêu cầu chung:
 - tài khoản có quyền Administrator trong lúc cài.
 - đủ dung lượng cho ứng dụng, SQL Server, database và backup.
 - nhận `WarePro-Setup.exe` từ nguồn phát hành của đơn vị.
-- bộ cài chính thức phải có chữ ký số WarePro hợp lệ.
+- tải đủ WarePro-Setup.exe, warepro-update.json và warepro-update.json.sig từ GitHub Releases chính thức. Manifest của dự án phải xác minh hợp lệ, hash/kích thước đúng bộ cài. Tệp EXE có thể chưa có Authenticode của Windows.
 
 Bản WarePro phát hành là self-contained, không yêu cầu cài .NET Desktop Runtime riêng.
 
@@ -37,13 +37,11 @@ Yêu cầu riêng:
 
 ## 3. Kiểm tra bộ cài trước khi chạy
 
-1. nhấp phải `WarePro-Setup.exe`, chọn **Properties**.
-2. mở tab **Digital Signatures**.
-3. kiểm tra chữ ký hợp lệ và đúng nhà phát hành WarePro đã được đơn vị thông báo.
-4. nếu không có chữ ký, chữ ký lỗi hoặc nguồn file không rõ, không chạy bộ cài.
-5. chỉ dùng một bản cài có version/hash được quản trị viên xác nhận.
-
-Windows SmartScreen có thể vẫn cảnh báo với certificate mới. Không chọn bỏ qua nếu chưa kiểm tra chữ ký.
+1. Chỉ tải ba tệp `WarePro-Setup.exe`, `warepro-update.json`, `warepro-update.json.sig` từ [GitHub Releases chính thức](https://github.com/TheGiver262/WareHousePro/releases). Xác nhận độc lập repo/nhà phát hành bạn tin cậy trước lần cài đầu tiên.
+2. Từ checkout mã nguồn WarePro đáng tin cậy, dùng PowerShell 7 chạy kiểm tra chỉ đọc: `pwsh -NoProfile -File installer/release/Verify-WareProDownload.ps1 -DownloadDirectory "<thư mục tải>"`. Script xác minh ECDSA P-256 trên chính xác byte manifest và SHA-256, kích thước, phiên bản của EXE; không mở bộ cài.
+3. Khóa công khai dự án có SHA-256 của DER SPKI `4ac308185dd4055f5b612432fd261df29b5cfeb13c6201e52f800007f1f7b105`. Nếu chữ ký manifest sai, hash không khớp, nguồn tải hoặc khóa không xác định được, không chạy bộ cài.
+4. Chữ ký manifest xác nhận nguồn cập nhật của WarePro, không phải Authenticode của Windows. Bộ cài chưa có Authenticode có thể hiện cảnh báo Windows/SmartScreen; điều này không được ứng dụng tự bỏ qua, vô hiệu hóa hoặc thêm chứng thư tin cậy. Chỉ quản trị viên đã xác nhận nguồn tin cậy và hiểu cảnh báo mới quyết định cài.
+5. Nếu Windows báo chữ ký Authenticode lỗi hoặc trình bảo vệ tổ chức không cho phép cài, dừng và liên hệ quản trị viên.
 
 ## 4. Cài đầy đủ một-click
 
@@ -128,7 +126,7 @@ Cập nhật thủ công:
 1. Mở **Hệ thống > Cập nhật WarePro**.
 2. Chọn **Kiểm tra**; đọc version, dung lượng và nội dung thay đổi.
 3. Chọn **Tải bản cập nhật** để chuẩn bị bộ cài.
-4. WarePro kiểm tra size, SHA-256, Authenticode, certificate chain, timestamp và publisher trước khi báo sẵn sàng.
+4. WarePro xác minh chữ ký manifest ECDSA P-256 bằng khóa công khai được ghim, phiên bản và khả năng tương thích, rồi kiểm tra kích thước/SHA-256 của bộ cài. Authenticode được kiểm tra bổ sung nếu đã cấu hình publisher tin cậy; bộ cài chưa có Authenticode có thể hiện cảnh báo Windows.
 5. Chỉ quản trị viên đang có quyền hợp lệ, sau khi lưu công việc và lên lịch bảo trì, mới được chọn **Mở trình cài** và xác nhận. Hệ điều hành yêu cầu UAC. File đã tải được xác minh lại ở thời điểm mở.
 6. Đóng WarePro thủ công và bảo đảm tất cả máy khách đã thoát trước khi tiếp tục cài; trình cài giữ nguyên các kiểm tra phiên và khóa bảo trì cơ sở dữ liệu.
 7. Sau cài, mở lại app và kiểm tra version. Khi đăng nhập lại, có thể dùng kiểm tra thủ công để nhận diện lại bộ cài đã tải hợp lệ từ cache; không cần tải lại nếu file khớp.
@@ -140,7 +138,7 @@ Nếu update là bắt buộc do schema, không dùng app cũ để cố mở da
 Dùng khi update trong app không truy cập được máy chủ phát hành:
 
 1. nhận đúng `WarePro-Setup.exe` của version mới.
-2. kiểm tra chữ ký như mục 3.
+2. kiểm tra chữ ký manifest và checksum như mục 3.
 3. backup database nếu quản trị viên xác nhận release có thay đổi schema.
 4. đóng WarePro trên các máy đang dùng chung database.
 5. chạy installer mới; AppId cố định giúp Inno nâng cấp bản đang cài.

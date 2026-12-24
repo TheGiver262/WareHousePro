@@ -93,7 +93,7 @@ public readonly record struct SemanticVersion(
 /// <summary>
 /// metadata release dùng để đối chiếu phiên bản, phạm vi schema, size và SHA-256 của installer.
 /// </summary>
-public sealed class UpdateManifest
+public sealed record UpdateManifest
 {
     public int SchemaVersion { get; set; }
     public string Version { get; set; } = string.Empty;
@@ -104,6 +104,8 @@ public sealed class UpdateManifest
     public long InstallerSize { get; set; }
     public string Sha256 { get; set; } = string.Empty;
     public bool Mandatory { get; set; }
+    public bool BackupRequired { get; set; }
+    public DateTimeOffset PublishedAtUtc { get; set; }
     public string ReleaseNotes { get; set; } = string.Empty;
 }
 
@@ -113,7 +115,8 @@ public sealed record UpdateRelease(
     bool Prerelease,
     Uri InstallerUri,
     long InstallerSize,
-    UpdateManifest Manifest);
+    UpdateManifest Manifest,
+    SignedManifestEnvelope? SignedManifest = null);
 
 /// <summary>
 /// release đã qua kiểm tra metadata cùng cờ bắt buộc dùng cho quyết định của giao diện.
@@ -126,7 +129,8 @@ public sealed record UpdateCandidate(UpdateRelease Release, bool Mandatory)
 /// <summary>
 /// installer đã vượt qua size, hash, chữ ký, timestamp và publisher pinning.
 /// </summary>
-public sealed record PreparedUpdate(string Version, string InstallerPath, string VerifiedSha256 = "", long VerifiedSize = 0);
+public sealed record PreparedUpdate(string Version, string InstallerPath, string VerifiedSha256 = "", long VerifiedSize = 0,
+    SignedManifestEnvelope? SignedManifest = null);
 
 public enum UpdateCheckStatus
 {
