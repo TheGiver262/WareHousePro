@@ -1,3 +1,6 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using WarePro.SetupHelper;
 using Xunit;
@@ -25,6 +28,15 @@ public sealed class MaintenanceLifecycleTests
         var target = new SqlConnectionStringBuilder(master.ConnectionString) { InitialCatalog = dbName, Pooling = true, ApplicationName="WarePro.QA." + dbName };
         var version = new Version(1,2,0);
         var secret = Path.Combine(Path.GetTempPath(), dbName + ".txt");
+        void WriteProtectedFixture(string password)
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var acl = new FileSecurity();
+            acl.SetAccessRuleProtection(true, false);
+            acl.AddAccessRule(new FileSystemAccessRule(identity.User!, FileSystemRights.FullControl, AccessControlType.Allow));
+            using var output = new FileInfo(secret).Create(FileMode.CreateNew, FileSystemRights.FullControl, FileShare.None, 4096, FileOptions.None, acl);
+            output.Write(Encoding.UTF8.GetBytes(password));
+        }
         async Task<object?> Query(string connectionString, string statement)
         {
             await using var conn = new SqlConnection(connectionString);
@@ -47,14 +59,14 @@ public sealed class MaintenanceLifecycleTests
                     Assert.Equal(7, Convert.ToInt32(await Query(np.ConnectionString,"SELECT id FROM dbo.QA_SyntheticRecord;")));
                     return;
                 }
-                await File.WriteAllTextAsync(secret, "short");
+                WriteProtectedFixture("short");
                 await Assert.ThrowsAnyAsync<Exception>(() => DatabaseUpgradeRunner.PrepareAsync(np.ConnectionString,version,12,secret,default));
                 await DatabaseUpgradeRunner.RollbackAsync(np.ConnectionString, version,12,default);
                 Assert.Equal(7, Convert.ToInt32(await Query(np.ConnectionString,"SELECT id FROM dbo.QA_SyntheticRecord;")));
             }
             else if (scenario == "prepared-rollback-twice")
             {
-                await File.WriteAllTextAsync(secret, Guid.NewGuid().ToString("N"));
+                WriteProtectedFixture(Guid.NewGuid().ToString("N"));
                 await DatabaseUpgradeRunner.PrepareAsync(target.ConnectionString,version,12,secret,default);
                 await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString,version,12,default);
                 await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString,version,12,default);
@@ -62,7 +74,7 @@ public sealed class MaintenanceLifecycleTests
             }
             else if (scenario is "fresh" or "valid-backup" or "upgrade-restore-twice" or "finalized-unlock-retry")
             {
-                await File.WriteAllTextAsync(secret, Guid.NewGuid().ToString("N"));
+                WriteProtectedFixture(Guid.NewGuid().ToString("N"));
                 await DatabaseUpgradeRunner.PrepareAsync(target.ConnectionString,version,12,secret,default);
                 await DatabaseUpgradeRunner.FinalizeAsync(target.ConnectionString,version,12,default);
                 Assert.Equal("Finalized", await Query(target.ConnectionString,"SELECT Status FROM dbo.__WareProUpgradeCutover WHERE Id=1;"));

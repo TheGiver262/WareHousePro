@@ -237,21 +237,25 @@ function New-ProtectedBootstrapSecretFile {
     param([Parameter(Mandatory = $true)][System.Management.Automation.PSCredential]$Credential)
 
     $path = Join-Path ([System.IO.Path]::GetTempPath()) ("warepro-bootstrap-{0}.secret" -f [Guid]::NewGuid().ToString('N'))
-    $pointer = [Runtime.InteropServices.Marshal]::SecureStringToCoTaskMemUnicode($Credential.Password)
+    # Restrict an empty new file before any credential bytes reach disk.
+    [System.IO.File]::Open($path, [System.IO.FileMode]::CreateNew).Dispose()
     try {
-        $password = [Runtime.InteropServices.Marshal]::PtrToStringUni($pointer)
-        [System.IO.File]::WriteAllText($path, $password, [Text.UTF8Encoding]::new($false))
-        $password = $null
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        & "$env:SystemRoot\System32\icacls.exe" $path '/inheritance:r' '/grant:r' '*S-1-5-18:F' '*S-1-5-32-544:F' "${identity}:F" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Khong the bao ve file bootstrap secret.' }
+        $pointer = [Runtime.InteropServices.Marshal]::SecureStringToCoTaskMemUnicode($Credential.Password)
+        try {
+            $password = [Runtime.InteropServices.Marshal]::PtrToStringUni($pointer)
+            [System.IO.File]::WriteAllText($path, $password, [Text.UTF8Encoding]::new($false))
+        }
+        finally {
+            $password = $null
+            [Runtime.InteropServices.Marshal]::ZeroFreeCoTaskMemUnicode($pointer)
+        }
     }
-    finally {
-        [Runtime.InteropServices.Marshal]::ZeroFreeCoTaskMemUnicode($pointer)
-    }
-
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    & "$env:SystemRoot\System32\icacls.exe" $path '/inheritance:r' '/grant:r' '*S-1-5-18:F' '*S-1-5-32-544:F' "${identity}:F" | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    catch {
         Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
-        throw 'Khong the bao ve file bootstrap secret.'
+        throw
     }
     return $path
 }

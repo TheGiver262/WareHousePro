@@ -115,8 +115,8 @@ vi.WpAdminDescription=mật khẩu cần ít nhất 12 ký tự và phải đổ
 en.WpAdminDescription=The password must contain at least 12 characters and must be changed at first sign-in.
 vi.WpAdminPassword=mật khẩu admin:
 en.WpAdminPassword=Administrator password:
-vi.WpPasswordShort=mật khẩu admin cần ít nhất 12 ký tự.
-en.WpPasswordShort=The administrator password must contain at least 12 characters.
+vi.WpPasswordShort=Mật khẩu quản trị cần ít nhất 12 ký tự và không quá 72 byte UTF-8.
+en.WpPasswordShort=Use at least 12 characters and at most 72 UTF-8 bytes for the administrator password.
 vi.WpServerRequired=hãy nhập máy chủ SQL Server.
 en.WpServerRequired=Enter the SQL Server hostname.
 vi.WpDatabaseRequired=hãy nhập tên cơ sở dữ liệu.
@@ -126,6 +126,8 @@ en.WpPortRange=The TCP port must be between 1024 and 65535.
 vi.WpLanError=không cấu hình được endpoint SQL LAN (mã %d).
 en.WpLanError=Could not configure the SQL Server LAN endpoint (code %d).
 vi.WpSecretWriteError=không ghi được mật khẩu admin tạm.
+vi.WpSecretInvalidError=Tệp mật khẩu quản trị không hợp lệ. Dùng UTF-8, từ 12 ký tự đến 72 byte; chỉ tài khoản cài đặt, SYSTEM và Administrators được phép truy cập.
+en.WpSecretInvalidError=Invalid administrator password file. Use UTF-8, at least 12 characters, up to 72 bytes and a private ACL for the installer user, SYSTEM or Administrators.
 en.WpSecretWriteError=Could not write the temporary administrator password.
 vi.WpSecretMissingError=không tìm thấy file mật khẩu admin tạm đã cấp.
 en.WpSecretMissingError=The provided temporary administrator password file was not found.
@@ -231,6 +233,7 @@ var
   DatabaseCutoverStarted: Boolean;
   DatabaseFinalized: Boolean;
   HelperExecutable: String;
+  OwnBootstrapStage: Boolean;
 
 // lần chạy tiếp sau restart giữ full mode; upgrade chỉ thay ứng dụng và nâng schema hiện có.
 function RequestedSetupType: String;
@@ -429,9 +432,20 @@ begin
   BootstrapPage.Add(CustomMessage('WpAdminPassword'), True);
 end;
 
+function SuppliedBootstrapPath: String;
+begin
+  Result := ExpandConstant('{param:WAREPROBOOTSTRAPSECRETFILE|}');
+end;
+
+function UseBootstrapFile: Boolean;
+begin
+  Result := (not UpgradeMode) and ShouldProvisionDatabase and (SuppliedBootstrapPath <> '');
+end;
+
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   Result :=
+    ((PageID = BootstrapPage.ID) and UseBootstrapFile) or
     (UpgradeMode and
       ((PageID = wpSelectComponents) or (PageID = ConnectionPage.ID) or
        (PageID = AuthenticationPage.ID) or (PageID = InitialDataPage.ID) or
@@ -442,12 +456,20 @@ begin
       ((PageID = InitialDataPage.ID) or (PageID = LanPage.ID) or
        (PageID = BootstrapPage.ID)));
 end;
+function IsBootstrapPasswordUiValid(const Value: String): Boolean;
+begin
+  Result := False;
+  if Length(Value) < 12 then
+    Exit;
+  // A leading U+FEFF is ambiguous with an optional UTF-8 BOM in a password file.
+  Result := (Ord(Value[1]) <> $FEFF) and (Length(Utf8Encode(Value)) <= 72);
+end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if CurPageID = BootstrapPage.ID then
+  if (CurPageID = BootstrapPage.ID) and (not UpgradeMode) and ShouldProvisionDatabase and (not UseBootstrapFile) then
   begin
-    if Length(BootstrapPage.Values[0]) < 12 then
+    if not IsBootstrapPasswordUiValid(BootstrapPage.Values[0]) then
     begin
       SuppressibleMsgBox(CustomMessage('WpPasswordShort'), mbError, MB_OK, IDOK);
       Result := False;
@@ -580,43 +602,52 @@ begin
 end;
 
 function BootstrapSecretPath: String;
-var
-  SuppliedPath: String;
 begin
-  SuppliedPath := ExpandConstant('{param:WAREPROBOOTSTRAPSECRETFILE|}');
-  if SuppliedPath <> '' then
-    Result := SuppliedPath
-  else
-    Result := ExpandConstant('{tmp}\warepro-bootstrap.secret');
+  // Only this Inno-owned path may be written, consumed or removed.
+  Result := ExpandConstant('{tmp}\warepro-bootstrap.secret');
 end;
 
-procedure WriteProtectedBootstrapSecret;
+procedure CleanupBootstrapStage;
+begin
+  if OwnBootstrapStage then
+    if (not FileExists(BootstrapSecretPath)) or DeleteFile(BootstrapSecretPath) then
+      OwnBootstrapStage := False;
+end;
+
+procedure StageBootstrapSecret;
 var
   ExitCode: Integer;
-  SecretPath: String;
-  AclArguments: String;
+  SecretPath, AclArguments, Arguments: String;
 begin
-  // secret được ghi hoặc nhận qua file, sau đó siết ACL; command line chỉ chứa đường dẫn file.
   SecretPath := BootstrapSecretPath;
-  if ExpandConstant('{param:WAREPROBOOTSTRAPSECRETFILE|}') = '' then
-  begin
-    if not SaveStringToFile(SecretPath, BootstrapPage.Values[0], False) then
-      RaiseException(CustomMessage('WpSecretWriteError'));
-    BootstrapPage.Values[0] := '';
-  end
-  else if not FileExists(SecretPath) then
+  if OwnBootstrapStage then
+    CleanupBootstrapStage;
+  if FileExists(SecretPath) then
+    RaiseException(CustomMessage('WpSecretWriteError'));
+  if UseBootstrapFile and (not FileExists(SuppliedBootstrapPath)) then
     RaiseException(CustomMessage('WpSecretMissingError'));
-
-  AclArguments :=
-    AddQuotes(SecretPath) +
+  if not SaveStringToFile(SecretPath, '', False) then
+    RaiseException(CustomMessage('WpSecretWriteError'));
+  OwnBootstrapStage := True;
+  AclArguments := AddQuotes(SecretPath) +
     ' /inheritance:r /grant:r *S-1-5-18:F *S-1-5-32-544:F ' +
     AddQuotes(GetUserNameString + ':F');
   if not Exec(ExpandConstant('{sys}\icacls.exe'), AclArguments, '', SW_HIDE,
       ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
-  begin
-    DeleteFile(SecretPath);
     RaiseException(CustomMessage('WpSecretProtectError'));
+  if UseBootstrapFile then
+    Arguments := 'validate-bootstrap --bootstrap-secret-file ' + AddQuotes(SuppliedBootstrapPath) +
+      ' --stage-file ' + AddQuotes(SecretPath)
+  else
+  begin
+    if not IsBootstrapPasswordUiValid(BootstrapPage.Values[0]) then
+      RaiseException(CustomMessage('WpPasswordShort'));
+    if not SaveStringToFile(SecretPath, Utf8Encode(BootstrapPage.Values[0]), False) then
+      RaiseException(CustomMessage('WpSecretWriteError'));
+    Arguments := 'validate-bootstrap --bootstrap-secret-file ' + AddQuotes(SecretPath);
   end;
+  if not RunSetupHelper(Arguments, ExitCode) or (ExitCode <> 0) then
+    RaiseException(CustomMessage('WpSecretInvalidError'));
 end;
 
 function RollbackDatabaseCutover(var ExitCode: Integer): Boolean; forward;
@@ -665,7 +696,6 @@ begin
     ' --app-version {#MyAppVersion} --expected-schema {#MySchemaRelease}';
   if not UpgradeMode then
   begin
-    WriteProtectedBootstrapSecret;
     Arguments := Arguments + ' --bootstrap-secret-file ' + AddQuotes(BootstrapSecretPath);
   end;
 
@@ -676,9 +706,11 @@ begin
       if not RunSetupHelper(Arguments, ExitCode) or (ExitCode <> 0) then
         RaiseException(Format(CustomMessage('WpDatabasePrepareError'), [ExitCode]));
     finally
-      DeleteFile(BootstrapSecretPath);
+      CleanupBootstrapStage;
     end;
     DatabasePrepared := True;
+    if not UpgradeMode then
+      BootstrapPage.Values[0] := '';
   except
     RollbackDatabaseCutover(RollbackCode);
     DatabaseCutoverStarted := False;
@@ -752,6 +784,7 @@ begin
   end
   else if ShouldProvisionDatabase then
   begin
+    StageBootstrapSecret;
     if not EnsureSqlExpress(Result) then
       Exit;
     NeedsRestart := SqlRestartRequired;
@@ -815,7 +848,7 @@ var
   ExitCode: Integer;
 begin
   // khi setup kết thúc, thử xóa file secret đã dùng; nếu cutover chưa finalize thì thử rollback trước khi thoát.
-  DeleteFile(BootstrapSecretPath);
+  CleanupBootstrapStage;
   if (DatabasePrepared or DatabaseCutoverStarted) and not DatabaseFinalized then
   begin
     if FileExists(ExpandConstant('{app}\Setup\WarePro.SetupHelper.exe')) then

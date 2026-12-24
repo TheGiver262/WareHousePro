@@ -22,6 +22,7 @@ public static class Program
             {
                 var command = args.FirstOrDefault() switch
                 {
+                    "validate-bootstrap" => "validate-bootstrap",
                     "detect-sql" => "detect-sql",
                     "write-config" => "write-config",
                     "configure-lan" => "configure-lan",

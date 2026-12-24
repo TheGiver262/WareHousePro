@@ -128,6 +128,7 @@ public sealed class SetupCommands
         // command đầu tiên chọn đúng một thao tác; mỗi thao tác tự giới hạn tập option được phép.
         return arguments[0].ToLowerInvariant() switch
         {
+            "validate-bootstrap" => ValidateBootstrap(arguments),
             "detect-sql" => await DetectSqlAsync(arguments, cancellationToken),
             "write-config" => WriteConfig(arguments),
             "configure-lan" => await ConfigureLanAsync(arguments, cancellationToken),
@@ -151,6 +152,24 @@ public sealed class SetupCommands
         }
 
         return null;
+    }
+
+    private static SetupExecutionResult ValidateBootstrap(IReadOnlyList<string> arguments)
+    {
+        if (!TryParseOptions(arguments, ["--bootstrap-secret-file", "--stage-file", "--log"], out var options, out var error)
+            || !Required(options, "--bootstrap-secret-file", out var source))
+            return Invalid(error ?? "A bootstrap secret file is required.");
+        try
+        {
+            var value = BootstrapSecret.ReadProtected(source);
+            if (options.TryGetValue("--stage-file", out var stage))
+                BootstrapSecret.WriteProtectedStage(stage, value);
+            return Result(SetupExitCode.Success, "Bootstrap secret validated.");
+        }
+        catch (Exception)
+        {
+            return Result(SetupExitCode.ValidationFailed, "Invalid bootstrap secret file, permissions or password length.");
+        }
     }
 
     private async Task<SetupExecutionResult> DetectSqlAsync(
@@ -888,17 +907,18 @@ internal static class DatabaseUpgradeRunner
         string? bootstrapHash = null;
         if (!string.IsNullOrWhiteSpace(bootstrapSecretFile))
         {
+            var accepted = false;
             try
             {
-                var password = await File.ReadAllTextAsync(bootstrapSecretFile, cancellationToken);
-                if (password.Length < 12)
-                    throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Bootstrap admin password must contain at least 12 characters.");
+                var password = BootstrapSecret.ReadProtected(bootstrapSecretFile);
+                accepted = true;
                 bootstrapHash = BCrypt.Net.BCrypt.HashPassword(password);
                 password = string.Empty;
             }
             finally
             {
-                try { File.Delete(bootstrapSecretFile); } catch { }
+                if (accepted)
+                    try { File.Delete(bootstrapSecretFile); } catch { }
             }
         }
 

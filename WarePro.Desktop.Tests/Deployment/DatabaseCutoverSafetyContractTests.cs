@@ -144,7 +144,16 @@ public sealed class DatabaseCutoverSafetyContractTests
         Assert.Contains("GetUserNameString", installer, StringComparison.Ordinal);
         Assert.Contains("--bootstrap-secret-file", installer, StringComparison.Ordinal);
         Assert.DoesNotContain("Arguments + BootstrapPage.Values[0]", installer, StringComparison.Ordinal);
-        Assert.Contains("ReadAllTextAsync(bootstrapSecretFile", runner, StringComparison.Ordinal);
+        Assert.Contains("BootstrapSecret.ReadProtected(bootstrapSecretFile)", runner, StringComparison.Ordinal);
+        Assert.Contains("((PageID = BootstrapPage.ID) and UseBootstrapFile)", installer, StringComparison.Ordinal);
+        Assert.Contains("(not UseBootstrapFile) then", installer, StringComparison.Ordinal);
+        Assert.Contains("if Length(Value) < 12 then", installer, StringComparison.Ordinal);
+        Assert.Contains("(Ord(Value[1]) <> $FEFF)", installer, StringComparison.Ordinal);
+        Assert.Contains("Utf8Encode(BootstrapPage.Values[0])", installer, StringComparison.Ordinal);
+        var prepare = installer[installer.IndexOf("function PrepareToInstall", StringComparison.Ordinal)..];
+        Assert.True(prepare.IndexOf("StageBootstrapSecret;", StringComparison.Ordinal) < prepare.IndexOf("if not EnsureSqlExpress", StringComparison.Ordinal));
+        Assert.DoesNotContain("DeleteFile(SuppliedBootstrapPath)", installer, StringComparison.Ordinal);
+        Assert.Contains("if OwnBootstrapStage then", installer, StringComparison.Ordinal);
         Assert.Contains("BCrypt.Net.BCrypt.HashPassword", runner, StringComparison.Ordinal);
         Assert.Contains("finally", runner, StringComparison.Ordinal);
         Assert.Contains("File.Delete(bootstrapSecretFile)", runner, StringComparison.Ordinal);
