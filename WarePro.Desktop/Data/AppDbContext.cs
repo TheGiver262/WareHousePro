@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using QuanLyHangHoa.Configuration;
 using QuanLyHangHoa.Models;
+using QuanLyHangHoa.Inventory;
 
 namespace QuanLyHangHoa.Data;
 
@@ -35,6 +36,7 @@ public partial class AppDbContext : DbContext
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        ValidateInventoryQuantities();
         PrepareSqliteRowVersions();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
@@ -43,8 +45,32 @@ public partial class AppDbContext : DbContext
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default)
     {
+        ValidateInventoryQuantities();
         PrepareSqliteRowVersions();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ValidateInventoryQuantities()
+    {
+        foreach (var entry in ChangeTracker.Entries()
+                     .Where(item => item.State is EntityState.Added or EntityState.Modified))
+        {
+            if (entry.Entity is ProductUnit productUnit
+                && (entry.State == EntityState.Added || entry.Property(nameof(ProductUnit.ConversionFactor)).IsModified))
+                InventoryQuantityPrecision.RequireExactFactor(productUnit.ConversionFactor);
+
+            if (entry.Entity is not (StockBalance or StockCountLine or StockInLine or StockOutLine
+                or StockAdjustmentLine or StockLedger or StockTransferLine
+                or StockTransferIncidentLine or StockTransferReceiptLine))
+                continue;
+            foreach (var property in entry.Properties)
+            {
+                if ((entry.State == EntityState.Added || property.IsModified)
+                    && property.Metadata.Name.Contains("Quantity", StringComparison.Ordinal)
+                    && property.CurrentValue is decimal quantity)
+                    InventoryQuantityPrecision.RequireExact(quantity);
+            }
+        }
     }
 
     private void PrepareSqliteRowVersions()

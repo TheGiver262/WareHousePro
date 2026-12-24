@@ -359,6 +359,8 @@ namespace QuanLyHangHoa.Services
         // không cho số đã trả âm hoặc vượt tổng tiền, tránh trạng thái và công nợ mâu thuẫn
         private static void ValidatePayment(decimal paidAmount, decimal grandTotal)
         {
+            if (paidAmount != Math.Round(paidAmount, 2))
+                throw new InvalidOperationException("Số tiền đã thanh toán tối đa 2 chữ số thập phân.");
             if (paidAmount < 0)
                 throw new InvalidOperationException("Invoice paid amount cannot be negative.");
             if (paidAmount > grandTotal)
@@ -389,8 +391,11 @@ namespace QuanLyHangHoa.Services
                 throw new InvalidOperationException("Invoice tax rate cannot be negative.");
             }
 
-            subTotal = quantity * unitPrice;
-            taxAmount = subTotal * taxRate;
+            if (quantity != Math.Round(quantity, 2) || unitPrice != Math.Round(unitPrice, 2) || taxRate != Math.Round(taxRate, 4))
+                throw new InvalidOperationException("Số lượng, đơn giá tối đa 2 chữ số thập phân; thuế suất tối đa 4 chữ số thập phân.");
+
+            subTotal = InvoiceMoney.SubTotal(quantity, unitPrice);
+            taxAmount = InvoiceMoney.Tax(subTotal, taxRate);
             grandTotal = subTotal + taxAmount;
         }
 
@@ -432,6 +437,7 @@ namespace QuanLyHangHoa.Services
 
             var invoices = query
                 .OrderByDescending(i => i.InvoiceDate)
+                .ThenByDescending(i => i.Id)
                 .Skip(skip)
                 .Take(take)
                 .ToList();
@@ -545,6 +551,7 @@ namespace QuanLyHangHoa.Services
 
             var invoices = query
                 .OrderByDescending(i => i.InvoiceDate)
+                .ThenByDescending(i => i.Id)
                 .Skip(skip)
                 .Take(take)
                 .ToList();

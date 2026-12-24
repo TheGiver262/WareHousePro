@@ -37,8 +37,7 @@ namespace QuanLyHangHoa.Services
             ArgumentNullException.ThrowIfNull(expectedRowVersion);
             // copy token và scalar trước khi vào executor để mọi lần retry dùng cùng một yêu cầu
             var rowVersion = expectedRowVersion.ToArray();
-            var code = updated.BrandCode.Trim();
-            var name = updated.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(updated.BrandCode, updated.DisplayName, 200);
             var country = updated.OriginCountry?.Trim();
             var isActive = updated.IsActive;
 
@@ -82,8 +81,7 @@ namespace QuanLyHangHoa.Services
             Brand brand, int performedBy, Guid operationId,
             CancellationToken cancellationToken = default)
         {
-            var code = brand.BrandCode.Trim();
-            var name = brand.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(brand.BrandCode, brand.DisplayName, 200);
             var country = brand.OriginCountry?.Trim();
             var isActive = brand.IsActive;
 

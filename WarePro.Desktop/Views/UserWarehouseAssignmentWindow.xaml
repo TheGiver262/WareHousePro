@@ -54,7 +54,7 @@
                     <!-- Notice if target is Admin -->
                     <Border Grid.Column="1" Background="{StaticResource InfoBgBrush}" CornerRadius="{StaticResource Radius.md}" Padding="8,4"
                             Visibility="{Binding IsTargetAdmin, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <TextBlock Text="Quản trị viên có toàn quyền truy cập" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource InfoBrush}"/>
+                        <TextBlock Text="Quản trị viên có toàn quyền truy cập" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource AppInfoBrush}"/>
                     </Border>
                 </Grid>
             </Border>

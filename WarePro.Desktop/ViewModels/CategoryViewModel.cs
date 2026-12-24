@@ -100,14 +100,26 @@ namespace QuanLyHangHoa.ViewModels
         private async Task OpenAddCategoryDialog()
         {
             var vm = new CategoryEditViewModel();
-            var window = new CategoryEditWindow { DataContext = vm };
-            if (window.ShowDialog() == true)
+            while (new CategoryEditWindow { DataContext = vm }.ShowDialog() == true)
             {
                 var newCat = new Category();
                 vm.ApplyTo(newCat);
-                await _service.AddAsync(newCat, _currentUser.Id, Guid.NewGuid());
-
-                LoadCategories();
+                try
+                {
+                    await _service.AddAsync(newCat, _currentUser.Id, Guid.NewGuid());
+                    LoadCategories();
+                    return;
+                }
+                catch (InventoryDomainException ex)
+                {
+                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
             }
         }
 
@@ -134,6 +146,18 @@ namespace QuanLyHangHoa.ViewModels
                 catch (StaleEntityException)
                 {
                     LoadCategories();
+                    return;
+                }
+
+                catch (InventoryDomainException ex)
+                {
+                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 

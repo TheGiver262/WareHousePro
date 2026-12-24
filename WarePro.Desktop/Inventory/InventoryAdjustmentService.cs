@@ -46,6 +46,8 @@ public sealed class InventoryAdjustmentService
         // mọi line dùng cùng kho mặc định và chỉ commit sau khi toàn bộ line đã qua validation.
         var warehouseId = _warehouseProvider.GetDefaultWarehouseId();
         foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
+        foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0)
             {

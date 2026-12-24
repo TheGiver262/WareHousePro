@@ -112,13 +112,26 @@ namespace QuanLyHangHoa.ViewModels
         private async Task OpenAddSupplierDialog()
         {
             var vm = new SupplierEditViewModel();
-            var window = new SupplierEditWindow { DataContext = vm };
-            if (window.ShowDialog() == true)
+            while (new SupplierEditWindow { DataContext = vm }.ShowDialog() == true)
             {
                 var newSup = new Supplier();
                 vm.ApplyTo(newSup);
-                await _service.AddAsync(newSup, _currentUser.Id, Guid.NewGuid());
-                LoadData();
+                try
+                {
+                    await _service.AddAsync(newSup, _currentUser.Id, Guid.NewGuid());
+                    LoadData();
+                    return;
+                }
+                catch (InventoryDomainException ex)
+                {
+                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
             }
         }
 
@@ -147,6 +160,18 @@ namespace QuanLyHangHoa.ViewModels
                     LoadData();
                     return;
                 }
+                catch (InventoryDomainException ex)
+                {
+                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 LoadData();
             }
         }

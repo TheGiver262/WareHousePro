@@ -38,8 +38,7 @@ namespace QuanLyHangHoa.Services
             ArgumentNullException.ThrowIfNull(expectedRowVersion);
             // copy token và scalar trước khi vào executor để mọi lần retry dùng cùng một yêu cầu
             var rowVersion = expectedRowVersion.ToArray();
-            var code = updated.UnitCode.Trim();
-            var name = updated.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(updated.UnitCode, updated.DisplayName, 100);
             var isActive = updated.IsActive;
 
             return _writeExecutor.ExecuteAsync(
@@ -80,8 +79,7 @@ namespace QuanLyHangHoa.Services
             Unit unit, int performedBy, Guid operationId,
             CancellationToken cancellationToken = default)
         {
-            var code = unit.UnitCode.Trim();
-            var name = unit.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(unit.UnitCode, unit.DisplayName, 100);
             var isActive = unit.IsActive;
 
             return _writeExecutor.ExecuteAsync(

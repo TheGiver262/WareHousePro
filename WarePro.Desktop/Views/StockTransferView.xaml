@@ -53,55 +53,58 @@
 
             <!-- Row 1: Filter Section -->
             <materialDesign:Card Grid.Row="1" Style="{StaticResource AppCard}" Margin="{StaticResource SectionBottomMargin}" Padding="16">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="350"/>
-                        <ColumnDefinition Width="180"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              HorizontalContentAlignment="Stretch" CanContentScroll="False">
+                    <Grid MinWidth="650">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" MinWidth="180" MaxWidth="350"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="TÌM KIẾM" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" materialDesign:HintAssist.Hint="Mã phiếu, ghi chú..."
-                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
-                            <TextBox.InputBindings>
-                                <KeyBinding Key="Enter" Command="{Binding LoadDataCommand}"/>
-                            </TextBox.InputBindings>
-                        </TextBox>
-                    </StackPanel>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="TÌM KIẾM" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" materialDesign:HintAssist.Hint="Mã phiếu, ghi chú..."
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding LoadDataCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </StackPanel>
 
-                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
-                        <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                        <ComboBox Style="{StaticResource AppComboBoxStyle}" Height="40"
-                                  ItemsSource="{Binding AvailableStatuses}"
-                                  SelectedItem="{Binding SelectedStatus, UpdateSourceTrigger=PropertyChanged}"
-                                  materialDesign:HintAssist.Hint="Tất cả trạng thái"/>
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                            <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <ComboBox Style="{StaticResource AppComboBoxStyle}" Height="40"
+                                      ItemsSource="{Binding AvailableStatuses}"
+                                      SelectedItem="{Binding SelectedStatus, UpdateSourceTrigger=PropertyChanged}"
+                                      materialDesign:HintAssist.Hint="Tất cả trạng thái"/>
+                        </StackPanel>
 
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
-                        <Button Command="{Binding LoadDataCommand}" 
-                                Style="{StaticResource AppRefreshButton}" 
-                                Height="40" Margin="0,0,8,0"
-                                ToolTip="Tải dữ liệu">
-                            <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
-                        </Button>
-                        <Button Style="{StaticResource AppRefreshButton}" 
-                                Command="{Binding ResetFilterCommand}"
-                                Height="40"
-                                Margin="0,0,8,0"
-                                ToolTip="Làm mới bộ lọc">
-                            <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
-                        </Button>
-                        <Button Style="{StaticResource AppExcelButton}" 
-                                Command="{Binding ExportExcelCommand}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="FileExcelOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="XUẤT EXCEL" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                </Grid>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Command="{Binding LoadDataCommand}"
+                                    Style="{StaticResource AppRefreshButton}"
+                                    Height="40" Margin="0,0,8,0"
+                                    ToolTip="Tải dữ liệu">
+                                <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
+                            </Button>
+                            <Button Style="{StaticResource AppRefreshButton}"
+                                    Command="{Binding ResetFilterCommand}"
+                                    Height="40"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Làm mới bộ lọc">
+                                <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
+                            </Button>
+                            <Button Style="{StaticResource AppExcelButton}"
+                                    Command="{Binding ExportExcelCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="FileExcelOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="XUẤT EXCEL" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
             </materialDesign:Card>
 
             <!-- Row 2: Data Table Card -->
@@ -286,7 +289,7 @@
                     </Button>
 
                     <!-- Từ chối -->
-                    <Button Command="{Binding RejectCommand}" Style="{StaticResource AppErrorButton}" Height="36" Margin="0,0,8,0"
+                    <Button Command="{Binding RejectCommand}" Style="{StaticResource AppDangerButton}" Height="36" Margin="0,0,8,0"
                             Visibility="{Binding CanReject, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CloseCircleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -331,7 +334,7 @@
                     </Button>
 
                     <!-- Lập biên bản sự cố -->
-                    <Button Command="{Binding RecordIncidentCommand}" Style="{StaticResource AppErrorButton}" Height="36" Margin="0,0,8,0"
+                    <Button Command="{Binding RecordIncidentCommand}" Style="{StaticResource AppDangerButton}" Height="36" Margin="0,0,8,0"
                             Visibility="{Binding CanRecordIncident, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="AlertCircleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -340,7 +343,7 @@
                     </Button>
 
                     <!-- Trả về kho nguồn -->
-                    <Button Command="{Binding ReturnCommand}" Style="{StaticResource AppErrorButton}" Height="36" Margin="0,0,8,0"
+                    <Button Command="{Binding ReturnCommand}" Style="{StaticResource AppDangerButton}" Height="36" Margin="0,0,8,0"
                             Visibility="{Binding CanReturn, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="KeyboardReturn" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -380,7 +383,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border CornerRadius="{StaticResource Radius.full}" Padding="12,6" Margin="4,0" BorderThickness="1">
+                                <Border CornerRadius="999" Padding="12,6" Margin="4,0" BorderThickness="1">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="{StaticResource AppSurfaceBrush}"/>
@@ -388,18 +391,18 @@
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding StatusState}" Value="Completed">
                                                     <Setter Property="Background" Value="{StaticResource SuccessBgBrush}"/>
-                                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{StaticResource AppSuccessBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding StatusState}" Value="Active">
-                                                    <Setter Property="Background" Value="{StaticResource PrimaryBgBrush}"/>
+                                                    <Setter Property="Background" Value="{StaticResource PrimaryIndigoSoftBrush}"/>
                                                     <Setter Property="BorderBrush" Value="{StaticResource AppPrimaryBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding StatusState}" Value="Rejected">
-                                                    <Setter Property="Background" Value="{StaticResource ErrorBgBrush}"/>
+                                                    <Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
                                                     <Setter Property="BorderBrush" Value="{StaticResource AppErrorBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding StatusState}" Value="Cancelled">
-                                                    <Setter Property="Background" Value="{StaticResource ErrorBgBrush}"/>
+                                                    <Setter Property="Background" Value="{StaticResource DangerBgBrush}"/>
                                                     <Setter Property="BorderBrush" Value="{StaticResource AppErrorBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
@@ -412,7 +415,7 @@
                                                     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding StatusState}" Value="Completed">
-                                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource AppSuccessBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding StatusState}" Value="Active">
                                                             <Setter Property="Foreground" Value="{StaticResource AppPrimaryBrush}"/>
@@ -554,7 +557,7 @@
 
             <!-- Row 3: Detail Tabs (Pro Max Standardized) -->
             <materialDesign:Card Grid.Row="3" Style="{StaticResource AppCard}" Padding="0">
-                <TabControl Style="{StaticResource AppTabControlStyle}" Background="Transparent">
+                <TabControl Background="Transparent">
                     <!-- Tab 1: Hàng hóa & Tổng hợp kết quả -->
                     <TabItem Header="CHI TIẾT HÀNG HÓA &amp; KẾT QUẢ">
                         <Grid>
@@ -679,12 +682,12 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductDisplayName}" Width="*" FontWeight="SemiBold"/>
                                     <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitDisplayName}" Width="70"/>
-                                    <DataGridTextColumn Header="XUẤT" Binding="{Binding DispatchedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="80" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
-                                    <DataGridTextColumn Header="ĐÃ NHẬN" Binding="{Binding ReceivedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
-                                    <DataGridTextColumn Header="HÀNG HỎNG" Binding="{Binding DamagedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="95" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
-                                    <DataGridTextColumn Header="THẤT LẠC" Binding="{Binding LostQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
-                                    <DataGridTextColumn Header="HOÀN TRẢ" Binding="{Binding ReturnedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
-                                    <DataGridTextColumn Header="ĐANG CHUYỂN" Binding="{Binding RemainingInTransit, StringFormat='{}{0:#,##0.##}'}" Width="110" ElementStyle="{StaticResource RightAlignedDataGridText}"/>
+                                    <DataGridTextColumn Header="XUẤT" Binding="{Binding DispatchedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="80" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="ĐÃ NHẬN" Binding="{Binding ReceivedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="HÀNG HỎNG" Binding="{Binding DamagedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="95" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="THẤT LẠC" Binding="{Binding LostQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="HOÀN TRẢ" Binding="{Binding ReturnedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="ĐANG CHUYỂN" Binding="{Binding RemainingInTransit, StringFormat='{}{0:#,##0.##}'}" Width="110" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     <DataGridTemplateColumn Header="SERIAL &amp; TRẠNG THÁI" Width="200">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -743,7 +746,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Button Style="{StaticResource OutlineButton}" Height="28" Padding="6,0"
+                                                    <Button Style="{StaticResource AppSecondaryButton}" Height="28" Padding="6,0"
                                                             Command="{Binding DataContext.ViewIncidentEvidenceCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                             CommandParameter="{Binding}"
                                                             Visibility="{Binding HasAttachments, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -771,7 +774,7 @@
                                                                 <TextBlock Text="Duyệt" FontSize="11"/>
                                                             </Button>
                                                             <Button Command="{Binding DataContext.RejectIncidentCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
-                                                                    CommandParameter="{Binding}" Style="{StaticResource AppErrorButton}" Height="30" Padding="8,0">
+                                                                    CommandParameter="{Binding}" Style="{StaticResource AppDangerButton}" Height="30" Padding="8,0">
                                                                 <TextBlock Text="Từ chối" FontSize="11"/>
                                                             </Button>
                                                         </StackPanel>

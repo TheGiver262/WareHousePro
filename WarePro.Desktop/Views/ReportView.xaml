@@ -51,8 +51,8 @@
                         materialDesign:ColorZoneAssist.Mode="Standard"
                         SelectedIndex="{Binding ActiveTabIndex}">
                 
-                <!-- TAB 1: DOANH THU & LỢI NHUẬN -->
-                <TabItem Header="DOANH THU &amp; LỢI NHUẬN" FontSize="13" FontWeight="SemiBold">
+                <!-- TAB 1: GIÁ TRỊ HÓA ĐƠN -->
+                <TabItem Header="GIÁ TRỊ HÓA ĐƠN" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Cards -->
@@ -71,25 +71,25 @@
 
                             <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG DOANH THU" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}"/>
+                                    <TextBlock Text="TỔNG HÓA ĐƠN BÁN" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}"/>
                                     <TextBlock Text="{Binding TotalRevenue, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Doanh thu bán hàng trong kỳ" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Hóa đơn bán trong kỳ, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
 
                             <materialDesign:Card Grid.Column="1" Margin="8,0,8,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG LỢI NHUẬN TẠM TÍNH" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSuccessBrush}"/>
+                                    <TextBlock Text="CHÊNH LỆCH GIÁ TRỊ HÓA ĐƠN" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSuccessBrush}"/>
                                     <TextBlock Text="{Binding TotalProfit, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AppSuccessBrush}" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Doanh thu - Giá trị mua hàng" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Hóa đơn bán trừ hóa đơn mua, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
 
                             <materialDesign:Card Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG GIÁ TRỊ NHẬP HÀNG" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource DangerTextBrush}"/>
+                                    <TextBlock Text="TỔNG HÓA ĐƠN MUA" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource DangerTextBrush}"/>
                                     <TextBlock Text="{Binding TotalCost, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Tổng chi phí nhập kho" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Hóa đơn mua trong kỳ, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
                         </Grid>
@@ -101,7 +101,7 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Xu hướng Doanh thu vs Chi phí" Style="{StaticResource TypographyH2}" Margin="0,0,0,8"/>
+                                <TextBlock Text="Giá trị hóa đơn bán và mua (gồm thuế)" Style="{StaticResource TypographyH2}" Margin="0,0,0,8"/>
                                 <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueExpenseSeries}" XAxes="{Binding RevenueExpenseXAxes}"/>
                             </Grid>
                         </materialDesign:Card>
@@ -114,15 +114,15 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Border Padding="16,10" Background="{StaticResource AppSurfaceBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,0,0,1">
-                                    <TextBlock Text="Chi tiết dòng tiền theo ngày" Style="{StaticResource TypographyLabel}"/>
+                                    <TextBlock Text="Chi tiết giá trị hóa đơn theo ngày" Style="{StaticResource TypographyLabel}"/>
                                 </Border>
                                 <DataGrid Grid.Row="1" ItemsSource="{Binding DailyReports}" AutoGenerateColumns="False" 
                                           CanUserAddRows="False" IsReadOnly="True" BorderThickness="0" RowHeight="40" Background="Transparent">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="NGÀY" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="DOANH THU" Binding="{Binding Revenue, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                        <DataGridTextColumn Header="CHI PHÍ MUA" Binding="{Binding Cost, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                        <DataGridTextColumn Header="LỢI NHUẬN" Binding="{Binding Profit, StringFormat=N0}" Width="3*">
+                                        <DataGridTextColumn Header="HÓA ĐƠN BÁN" Binding="{Binding Revenue, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                        <DataGridTextColumn Header="HÓA ĐƠN MUA" Binding="{Binding Cost, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                        <DataGridTextColumn Header="CHÊNH LỆCH" Binding="{Binding Profit, StringFormat=N0}" Width="3*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource AppSuccessBrush}"/>
@@ -138,7 +138,7 @@
                 </TabItem>
 
                 <!-- TAB 2: XUẤT NHẬP TỒN HÀNG HÓA -->
-                <TabItem Header="BÁO CÁO XUẤT - NHẬP - TỒN" FontSize="13" FontWeight="SemiBold">
+                <TabItem ToolTip="Trị giá ước tính theo giá danh mục hiện tại, không phải giá vốn lịch sử." Header="BÁO CÁO XUẤT - NHẬP - TỒN" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Filters -->
@@ -182,19 +182,19 @@
                                     <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitName}" Width="0.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
                                     
                                     <!-- Đầu kỳ -->
-                                    <DataGridTextColumn Header="SL ĐẦU" Binding="{Binding DauKyQty, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="SL ĐẦU" Binding="{Binding DauKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     <DataGridTextColumn Header="TRỊ GIÁ ĐẦU" Binding="{Binding DauKyValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Nhập -->
-                                    <DataGridTextColumn Header="SL NHẬP" Binding="{Binding NhapQty, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="SL NHẬP" Binding="{Binding NhapQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     <DataGridTextColumn Header="TRỊ GIÁ NHẬP" Binding="{Binding NhapValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Xuất -->
-                                    <DataGridTextColumn Header="SL XUẤT" Binding="{Binding XuatQty, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="SL XUẤT" Binding="{Binding XuatQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     <DataGridTextColumn Header="TRỊ GIÁ XUẤT" Binding="{Binding XuatValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Cuối kỳ -->
-                                    <DataGridTextColumn Header="SL CUỐI" Binding="{Binding CuoiKyQty, StringFormat=N0}" Width="1.2*">
+                                    <DataGridTextColumn Header="SL CUỐI" Binding="{Binding CuoiKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -277,14 +277,14 @@
                                         <DataGridTextColumn Header="ĐỐI TÁC" Binding="{Binding PartnerName}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
                                     <DataGridTextColumn Header="KHO" Binding="{Binding WarehouseName}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
                                     <DataGridTextColumn Header="NGƯỜI GHI" Binding="{Binding UserName}" Width="1.5*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="SỐ LƯỢNG NHẬP" Binding="{Binding InQty, StringFormat=N0}" Width="1.5*">
+                                        <DataGridTextColumn Header="SỐ LƯỢNG NHẬP" Binding="{Binding InQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource AppSuccessBrush}"/>
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="SỐ LƯỢNG XUẤT" Binding="{Binding OutQty, StringFormat=N0}" Width="1.5*">
+                                        <DataGridTextColumn Header="SỐ LƯỢNG XUẤT" Binding="{Binding OutQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>

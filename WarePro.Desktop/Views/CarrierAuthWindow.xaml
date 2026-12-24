@@ -42,7 +42,7 @@
                          materialDesign:HintAssist.Hint="Tên tài khoản tài xế"/>
 
                 <TextBlock Text="MẬT KHẨU" Style="{StaticResource TypographyLabel}" Margin="0,0,0,6"/>
-                <PasswordBox x:Name="PasswordBox" Style="{StaticResource DetailFormPasswordBoxStyle}" Height="40"
+                <PasswordBox x:Name="PasswordBox" Style="{StaticResource AppPasswordBoxStyle}" Height="40"
                              materialDesign:HintAssist.Hint="Mật khẩu tài xế"/>
             </StackPanel>
 

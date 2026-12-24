@@ -249,7 +249,7 @@ namespace QuanLyHangHoa.ViewModels
                     [
                         new LineSeries<decimal>
                         {
-                            Name = "Doanh thu",
+                            Name = "Hóa đơn bán",
                             Values = tempReports.Select(r => r.Revenue).ToArray(),
                             Stroke = new SolidColorPaint(SKColors.ForestGreen, 3),
                             GeometryStroke = new SolidColorPaint(SKColors.ForestGreen, 3),
@@ -258,7 +258,7 @@ namespace QuanLyHangHoa.ViewModels
                         },
                         new LineSeries<decimal>
                         {
-                            Name = "Chi phí",
+                            Name = "Hóa đơn mua",
                             Values = tempReports.Select(r => r.Cost).ToArray(),
                             Stroke = new SolidColorPaint(SKColors.Crimson, 3),
                             GeometryStroke = new SolidColorPaint(SKColors.Crimson, 3),
@@ -308,6 +308,7 @@ namespace QuanLyHangHoa.ViewModels
                 var productQuery = db.Products
                     .AsNoTracking()
                     .Include(product => product.Category)
+                    .Include(product => product.DefaultUnit)
                     .AsQueryable();
 
                 if (SelectedCategory != null && SelectedCategory.Id > 0)
@@ -356,7 +357,7 @@ namespace QuanLyHangHoa.ViewModels
                     {
                         ProductCode = product.ProductCode,
                         ProductName = product.DisplayName,
-                        UnitName = "Cái",
+                        UnitName = product.UnitName,
                         DauKyQty = startQuantity,
                         DauKyValue = startQuantity * unitPrice,
                         NhapQty = inQuantity,

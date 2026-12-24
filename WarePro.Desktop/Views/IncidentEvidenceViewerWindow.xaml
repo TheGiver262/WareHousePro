@@ -64,7 +64,7 @@
             </Border>
 
             <!-- Image View Area -->
-            <Border Grid.Row="2" Background="{StaticResource DarkAppBgBrush}" Padding="16">
+            <Border Grid.Row="2" Background="{StaticResource SidebarBgDarkerBrush}" Padding="16">
                 <Grid>
                     <ScrollViewer x:Name="ScrollImage" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                         <Image x:Name="ImgEvidence" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -81,7 +81,7 @@
             <Border Grid.Row="3" Background="{StaticResource AppSurfaceBrush}" Padding="16,12" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,1,0,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                        <Button Style="{StaticResource OutlineButton}" Height="36" Click="SaveAs_Click">
+                        <Button Style="{StaticResource AppSecondaryButton}" Height="36" Click="SaveAs_Click">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="DownloadOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="TẢI VỀ MÁY" VerticalAlignment="Center"/>

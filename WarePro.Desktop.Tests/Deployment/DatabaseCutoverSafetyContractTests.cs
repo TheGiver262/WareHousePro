@@ -418,8 +418,28 @@ public sealed class DatabaseCutoverSafetyContractTests
 
         Assert.Contains("InstallerCreatedDatabase bit NOT NULL", journal, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("THEN COALESCE(target.BackupPath, @backupPath) ELSE @backupPath END", journal, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("InstallerCreatedDatabase FROM dbo.__WareProUpgradeCutover", rollback, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("DropDatabaseAsync", rollback, StringComparison.Ordinal);
+        var readReceipt = source[source.IndexOf("private static async Task<CutoverState?> ReadCutoverAsync", StringComparison.Ordinal)..
+            source.IndexOf("private static Task ExecuteAsync(", source.IndexOf("private static async Task<CutoverState?> ReadCutoverAsync", StringComparison.Ordinal), StringComparison.Ordinal)];
+        Assert.Contains("InstallerCreatedDatabase FROM dbo.__WareProUpgradeCutover", readReceipt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ExpectedSchema, CAST(0 AS bit)", readReceipt, StringComparison.OrdinalIgnoreCase);
+
+        // Recovery must read a matching unfinished receipt before either destructive action.
+        var read = rollback.IndexOf("ReadCutoverAsync(target, cancellationToken)", StringComparison.Ordinal);
+        var finalized = rollback.IndexOf("if (receipt is null || receipt.Status == \"Finalized\")", StringComparison.Ordinal);
+        var incomplete = rollback.IndexOf("receipt.Status is not (\"Preparing\" or \"Prepared\")", StringComparison.Ordinal);
+        var version = rollback.IndexOf("receipt.PreparedByVersion != appVersion.ToString(3)", StringComparison.Ordinal);
+        var schema = rollback.IndexOf("receipt.ExpectedSchema != expectedSchema", StringComparison.Ordinal);
+        var takeBackup = rollback.IndexOf("backupPath = receipt.BackupPath;", StringComparison.Ordinal);
+        var takeCreated = rollback.IndexOf("installerCreatedDatabase = receipt.InstallerCreatedDatabase;", StringComparison.Ordinal);
+        var restore = rollback.IndexOf("await RestoreBackupAsync(connectionString, backupPath", StringComparison.Ordinal);
+        var drop = rollback.IndexOf("await DropDatabaseAsync(connectionString", StringComparison.Ordinal);
+
+        Assert.True(read >= 0 && read < finalized && finalized < incomplete && incomplete < version && version < schema);
+        Assert.Contains("return;", rollback[finalized..incomplete], StringComparison.Ordinal);
+        Assert.True(schema < takeBackup && schema < takeCreated && takeBackup < restore && takeCreated < drop);
+        Assert.Contains("throw new DatabaseUpgradeException", rollback[schema..takeBackup], StringComparison.Ordinal);
+        Assert.Contains("if (!string.IsNullOrWhiteSpace(backupPath))", rollback[takeBackup..restore], StringComparison.Ordinal);
+        Assert.Contains("else if (installerCreatedDatabase)", rollback[restore..drop], StringComparison.Ordinal);
         Assert.Contains("DROP DATABASE", source, StringComparison.OrdinalIgnoreCase);
     }
 

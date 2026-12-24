@@ -146,6 +146,36 @@ public sealed class UserWarehouseScopeServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Assignment_requires_completed_password_change_and_leaves_existing_state_unchanged()
+    {
+        int adminId, staffId, previousId, nextId;
+        byte[] expected;
+        using (var db = CreateContext())
+        {
+            var admin = new AppUser { Username = "qa_admin", FullName = "QA Admin", RoleCode = "Quản trị viên", PasswordHash = "test-only", IsActive = true, MustChangePassword = true };
+            var staff = new AppUser { Username = "qa_staff", FullName = "QA Staff", RoleCode = "Nhân viên kho", PasswordHash = "test-only", IsActive = true };
+            var a = new Warehouse { WarehouseCode = "A", DisplayName = "Warehouse A", Kind = "Physical", IsActive = true };
+            var b = new Warehouse { WarehouseCode = "B", DisplayName = "Warehouse B", Kind = "Physical", IsActive = true };
+            db.AppUsers.AddRange(admin, staff);
+            db.Warehouses.AddRange(a, b);
+            await db.SaveChangesAsync();
+            adminId = admin.Id; staffId = staff.Id; previousId = a.Id; nextId = b.Id;
+            db.AppUserWarehouses.Add(new AppUserWarehouse { AppUserId = staff.Id, WarehouseId = a.Id, IsActive = true, CreatedBy = admin.Id, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+            expected = staff.RowVersion.ToArray();
+        }
+        var service = new UserWarehouseScopeService(CreateContext);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.AssignUserToWarehousesAsync(adminId, staffId, [nextId], expected));
+        using var verify = CreateContext();
+        var unchanged = Assert.Single(verify.AppUserWarehouses.Where(a => a.AppUserId == staffId));
+        Assert.True(unchanged.IsActive);
+        Assert.Equal(previousId, unchanged.WarehouseId);
+        Assert.Equal(expected, verify.AppUsers.Single(u => u.Id == staffId).RowVersion);
+        Assert.Empty(verify.AuditLogs);
+    }
+
+    [Fact]
     public async Task Manager_and_Staff_cannot_assign_warehouses_or_self_assign()
     {
         int managerId, staffId, wh1Id;

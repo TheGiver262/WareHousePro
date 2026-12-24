@@ -160,8 +160,7 @@ namespace QuanLyHangHoa.Services
             CancellationToken cancellationToken = default)
         {
             // tách scalar khỏi model đầu vào để callback retry không phụ thuộc object có thể bị nơi gọi sửa
-            var code = product.ProductCode.Trim();
-            var name = product.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(product.ProductCode, product.DisplayName, 200);
             var description = product.Description?.Trim();
             var costPrice = product.CostPrice;
             var categoryId = product.CategoryId;
@@ -218,8 +217,7 @@ namespace QuanLyHangHoa.Services
         {
             ArgumentNullException.ThrowIfNull(expectedRowVersion);
             var rowVersion = expectedRowVersion.ToArray();
-            var code = updated.ProductCode.Trim();
-            var name = updated.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(updated.ProductCode, updated.DisplayName, 200);
             var categoryId = updated.CategoryId;
             var brandId = updated.BrandId;
             var unitId = updated.DefaultUnitId;

@@ -441,6 +441,16 @@
 
                                 <TextBlock Text="CÁC PHƯƠNG ÁN XỬ LÝ PHÙ HỢP" Style="{StaticResource TypographyLabelBold}" Margin="0,0,0,12" Foreground="{StaticResource AppPrimaryBrush}"/>
 
+                                <Button Command="{Binding HandoffWarrantyCommand}"
+                                        Visibility="{Binding CanHandoffWarranty, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Content="XÁC NHẬN KHÁCH ĐÃ NHẬN MÁY" Height="38" Margin="0,0,0,12"
+                                        Style="{StaticResource PrimaryButton}"/>
+                                <Button Command="{Binding ApproveStockReplacementCommand}"
+                                        Visibility="{Binding CanApproveStockReplacement, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Content="DUYỆT ĐỔI MÁY TỪ KHO" Height="38" Margin="0,0,0,12"
+                                        ToolTip="Chỉ phê duyệt; chưa xuất kho cho đến khi xác nhận serial thay thế."
+                                        Style="{StaticResource SecondaryButton}"/>
+
                                 <!-- Option 1: Hoàn thành sửa chữa tại cửa hàng -->
                                 <Border BorderThickness="1" BorderBrush="{StaticResource AppBorderBrush}" CornerRadius="{StaticResource Radius.md}" Padding="12" Margin="0,0,0,12" Background="{StaticResource AppSurfaceBrush}"
                                         Visibility="{Binding CanCompleteRepair, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -535,6 +545,8 @@
                                         
                                         <Separator Margin="0,0,0,12" Background="{StaticResource AppBorderBrush}"/>
 
+                                        <TextBlock Text="Máy đổi mới: chỉ xác nhận khi bàn giao ngay cho khách. Chưa hỗ trợ giữ máy đổi từ hãng tại cửa hàng chờ khách nhận."
+                                                   Style="{StaticResource TypographyCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <!-- Case 3B: Hãng đổi mới thiết bị -->
                                         <StackPanel Margin="0,0,0,8">
                                             <TextBlock Text="Số Serial Thiết Bị Mới từ Hãng" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
@@ -545,7 +557,7 @@
                                         <Button Command="{Binding ReceiveManufacturerReplacedCommand}" Height="38" Style="{StaticResource SecondaryButton}" BorderBrush="#2196F3" Foreground="#2196F3">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Cached" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="NHẬN ĐỔI MỚI TỪ HÃNG" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="NHẬN TỪ HÃNG VÀ GIAO KHÁCH NGAY" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>

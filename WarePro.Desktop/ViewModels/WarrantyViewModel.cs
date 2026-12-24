@@ -71,6 +71,18 @@ namespace QuanLyHangHoa.ViewModels
         // Detail panel visibility
         [ObservableProperty] private bool _isDetailPanelOpen;
 
+        public bool CanApproveStockReplacement =>
+            AuthorizationService.CanPerform(_currentUser, PermissionAction.CreateWarrantyClaim)
+            && IsActionAllowed(WarrantyClaimAction.Resolve);
+
+        public bool CanHandoffWarranty =>
+            AuthorizationService.CanPerform(_currentUser, PermissionAction.CreateWarrantyClaim)
+            && IsActionAllowed(WarrantyClaimAction.Close);
+
+        public bool CanDeleteWarranty =>
+            AuthorizationService.CanPerform(_currentUser, PermissionAction.CreateWarrantyClaim)
+            && WarrantyClaimTransitions.CanDelete(SelectedWarranty);
+
         public bool CanCompleteRepair => IsActionAllowed(WarrantyClaimAction.CompleteShopRepair);
 
         public bool CanSendManufacturer => IsActionAllowed(WarrantyClaimAction.Send);
@@ -362,7 +374,7 @@ namespace QuanLyHangHoa.ViewModels
                 "Cập nhật phiếu bảo hành thành công!");
         }
 
-        [RelayCommand(CanExecute = nameof(IsSelectedWarrantyMutable))]
+        [RelayCommand(CanExecute = nameof(CanDeleteWarranty))]
         private async Task DeleteWarrantyAsync()
         {
             var selected = SelectedWarranty;
@@ -379,6 +391,33 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     operationId),
                 "Đã xóa phiếu bảo hành.");
+        }
+
+        [RelayCommand(CanExecute = nameof(CanApproveStockReplacement))]
+        private async Task ApproveStockReplacementAsync()
+        {
+            var selected = SelectedWarranty;
+            if (selected == null || !CanApproveStockReplacement) return;
+            if (string.IsNullOrWhiteSpace(TechnicalConclusion))
+            {
+                _showMessage("Vui lòng nhập kết luận kỹ thuật trước khi duyệt đổi máy.", "Bảo hành");
+                return;
+            }
+            await RunWarrantyActionAsync(
+                operationId => _warrantyService.ResolveClaimAsync(
+                    selected.Id, "Replace", TechnicalConclusion.Trim(), _currentUser.Id, selected.RowVersion, operationId),
+                "Đã duyệt đổi máy. Mở lại phiếu để chọn serial thay thế và xuất kho.");
+        }
+
+        [RelayCommand(CanExecute = nameof(CanHandoffWarranty))]
+        private async Task HandoffWarrantyAsync()
+        {
+            var selected = SelectedWarranty;
+            if (selected == null || !CanHandoffWarranty) return;
+            await RunWarrantyActionAsync(
+                operationId => _warrantyService.CloseClaimAsync(
+                    selected.Id, "Đã bàn giao máy cho khách.", _currentUser.Id, selected.RowVersion, operationId),
+                "Đã xác nhận khách nhận máy và đóng phiếu bảo hành.");
         }
 
         [RelayCommand(CanExecute = nameof(CanCompleteRepair))]
@@ -426,7 +465,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Hãng đã sửa xong, serial cũ trả lại khách.");
+                "Đã nhận máy hãng sửa xong, đang chờ bàn giao khách.");
         }
 
         [RelayCommand(CanExecute = nameof(CanReceiveManufacturerReplaced))]
@@ -440,6 +479,12 @@ namespace QuanLyHangHoa.ViewModels
                 return;
             }
 
+            if (MessageBox.Show(
+                "Chỉ xác nhận khi đã nhận máy mới từ hãng và đang giao máy cho khách ngay. Thao tác này nhập, xuất kho và đóng phiếu cùng lúc. Tiếp tục?",
+                "Xác nhận nhận máy và giao khách", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
+
             await RunWarrantyActionAsync(
                 operationId => _warrantyService.ReceiveFromManufacturerReplacedAsync(
                     selected.Id,
@@ -448,7 +493,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Hãng đã đổi mới, đã tạo phiếu nhập/xuất kho tự động.");
+                "Đã nhận máy đổi từ hãng, bàn giao khách và đóng phiếu; đã ghi phiếu nhập/xuất kho.");
         }
 
         [RelayCommand(CanExecute = nameof(CanRejectWarranty))]
@@ -548,6 +593,11 @@ namespace QuanLyHangHoa.ViewModels
 
         partial void OnSelectedWarrantyChanged(WarrantyClaim? value)
         {
+            OnPropertyChanged(nameof(CanDeleteWarranty));
+            OnPropertyChanged(nameof(CanApproveStockReplacement));
+            OnPropertyChanged(nameof(CanHandoffWarranty));
+            ApproveStockReplacementCommand.NotifyCanExecuteChanged();
+            HandoffWarrantyCommand.NotifyCanExecuteChanged();
             OnPropertyChanged(nameof(CanCompleteRepair));
             OnPropertyChanged(nameof(CanSendManufacturer));
             OnPropertyChanged(nameof(CanReceiveManufacturerRepaired));

@@ -39,6 +39,14 @@ public partial class InvoiceService
                     .SingleOrDefaultAsync(item => item.Id == invoiceId, token)
                     ?? throw new InvalidOperationException("Sales invoice does not exist.");
                 EnsureActive(invoice.Status, "Sales invoice");
+                // Claim custody must be resolved before its underlying entitlement can be voided.
+                var hasOpenWarrantyClaim = await db.WarrantyClaims.AnyAsync(claim =>
+                    claim.WarrantyCoverage.SalesInvoiceId == invoiceId
+                    && claim.Status != "Closed"
+                    && claim.Status != "Rejected", token);
+                if (hasOpenWarrantyClaim)
+                    throw new QuanLyHangHoa.Inventory.InventoryDomainException(
+                        "Không thể hủy hóa đơn khi còn phiếu bảo hành chưa kết thúc. Vui lòng xử lý phiếu bảo hành trước.");
                 db.Entry(invoice).Property(item => item.RowVersion).OriginalValue = rowVersion;
                 invoice.Status = InvoiceStatus.Voided;
                 invoice.Notes = AppendVoidNote(invoice.Notes, normalizedReason, actorId, voidedAt);

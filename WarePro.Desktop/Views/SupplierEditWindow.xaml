@@ -30,7 +30,7 @@
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
                              materialDesign:HintAssist.Hint="Nhập mã (ví dụ: SUP001)"
                              materialDesign:HintAssist.IsFloating="False"
-                             Text="{Binding SupplierCode, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="50" Text="{Binding SupplierCode, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"
                              IsReadOnly="{Binding IsEditMode}"/>
 
@@ -38,7 +38,7 @@
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
                              materialDesign:HintAssist.Hint="Nhập tên hiển thị"
                              materialDesign:HintAssist.IsFloating="False"
-                             Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="200" Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"/>
 
                     <TextBlock Text="Số điện thoại" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
@@ -80,7 +80,7 @@
                     <TextBlock Text="HUỶ BỎ" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
                 <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" 
-                        Margin="8,0,0,0" Click="Confirm_Click" Height="32">
+                        Margin="8,0,0,0" Click="Confirm_Click" IsEnabled="{Binding CanConfirm}" Height="32">
                     <TextBlock Text="XÁC NHẬN" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
             </Grid>

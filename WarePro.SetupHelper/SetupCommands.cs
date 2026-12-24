@@ -909,7 +909,12 @@ internal static class DatabaseUpgradeRunner
             && existingCutover.ExpectedSchema == expectedSchema)
             return;
         if (existingCutover is { Status: "Preparing" or "Prepared" })
+        {
+            if (existingCutover.PreparedByVersion != appVersion.ToString(3) || existingCutover.ExpectedSchema != expectedSchema)
+                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed,
+                    "Another release has a pending cutover. Recover that release before preparing this one.");
             await RollbackAsync(connectionString, appVersion, expectedSchema, cancellationToken);
+        }
 
         string? backupPath = null;
         var installerCreatedDatabase = false;
@@ -1021,46 +1026,46 @@ internal static class DatabaseUpgradeRunner
         {
             await SetMaintenanceContextAsync(connection, cancellationToken);
             await AcquireMaintenanceLockAsync(connection, cancellationToken);
+            var receipt = await ReadCutoverAsync(connection, cancellationToken);
+            if (receipt is null || receipt.Status is not ("Prepared" or "Finalized") ||
+                receipt.PreparedByVersion != appVersion.ToString(3) || receipt.ExpectedSchema != expectedSchema)
+                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Database cutover is not prepared for this release.");
+
+            await ValidateAsync(connection, expectedSchema, cancellationToken);
+            // The Finalized receipt is committed before changing the access mode.
+            // A retry may finish that access-mode change, but must not rewrite the
+            // receipt, redo cutover DDL or terminate sessions after successful recovery.
+            if (receipt.Status == "Finalized" && string.Equals(Convert.ToString(await ExecuteScalarAsync(
+                    connection, "SELECT CONVERT(nvarchar(32), DATABASEPROPERTYEX(DB_NAME(), 'UserAccess'));",
+                    cancellationToken)), "MULTI_USER", StringComparison.OrdinalIgnoreCase))
+                return;
+
             await DeleteStaleSessionsAsync(connection, cancellationToken);
             if (await CountActiveSessionsAsync(connection, cancellationToken) > 0)
                 throw new DatabaseUpgradeException(SetupExitCode.ActiveClients, "Active clients are still connected.");
-            await ValidateAsync(connection, expectedSchema, cancellationToken);
 
-            // finalize chỉ nhận đúng journal Prepared của release này; schema đúng nhưng journal khác vẫn bị từ chối.
-            var ready = Convert.ToInt32(await ExecuteScalarAsync(
-                connection,
-                """
-                SELECT CASE WHEN EXISTS
-                (
-                    SELECT 1 FROM dbo.__WareProUpgradeCutover
-                    WHERE Id = 1 AND Status = N'Prepared'
-                      AND PreparedByVersion = @version AND ExpectedSchema = @schema
-                ) THEN 1 ELSE 0 END;
-                """,
-                cancellationToken,
-                ("@version", appVersion.ToString(3)), ("@schema", expectedSchema)));
-            if (ready != 1)
-                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Database cutover is not prepared for this release.");
-
-            await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
-            try
+            if (receipt.Status == "Prepared")
             {
-                await ExecuteAsync(
-                    connection,
-                    DatabaseSchemaScripts.BuildFinalizeSql(expectedSchema, appVersion.ToString(3)),
-                    cancellationToken,
-                    transaction);
-                await ExecuteAsync(
-                    connection,
-                    "UPDATE dbo.__WareProUpgradeCutover SET Status = N'Finalized', CompletedAtUtc = SYSUTCDATETIME() WHERE Id = 1;",
-                    cancellationToken,
-                    transaction);
-                await transaction.CommitAsync(cancellationToken);
-            }
-            catch
-            {
-                await transaction.RollbackAsync(CancellationToken.None);
-                throw;
+                await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+                try
+                {
+                    await ExecuteAsync(
+                        connection,
+                        DatabaseSchemaScripts.BuildFinalizeSql(expectedSchema, appVersion.ToString(3)),
+                        cancellationToken,
+                        transaction);
+                    await ExecuteAsync(
+                        connection,
+                        "UPDATE dbo.__WareProUpgradeCutover SET Status = N'Finalized', CompletedAtUtc = SYSUTCDATETIME() WHERE Id = 1;",
+                        cancellationToken,
+                        transaction);
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                catch
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    throw;
+                }
             }
         }
         await SetDatabaseAccessAsync(connectionString, restricted: false, cancellationToken);
@@ -1082,26 +1087,20 @@ internal static class DatabaseUpgradeRunner
                 return;
             await SetMaintenanceContextAsync(target, cancellationToken);
             await AcquireMaintenanceLockAsync(target, cancellationToken);
+            // Only an unfinished, matching journal owns a rollback. An earlier successful release
+            // can still contain a backup path or a CreatedDatabase flag; neither is permission to act.
+            var receipt = await ReadCutoverAsync(target, cancellationToken);
+            if (receipt is null || receipt.Status == "Finalized")
+                return;
+            if (receipt.Status is not ("Preparing" or "Prepared") ||
+                receipt.PreparedByVersion != appVersion.ToString(3) || receipt.ExpectedSchema != expectedSchema)
+                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed,
+                    "Pending cutover does not belong to this release; no rollback was performed.");
             await DeleteStaleSessionsAsync(target, cancellationToken);
             if (await CountActiveSessionsAsync(target, cancellationToken) > 0)
                 throw new DatabaseUpgradeException(SetupExitCode.ActiveClients, "Active clients are still connected.");
-            if (Convert.ToInt32(await ExecuteScalarAsync(
-                    target,
-                    "SELECT CASE WHEN OBJECT_ID(N'dbo.__WareProUpgradeCutover', N'U') IS NULL THEN 0 ELSE 1 END;",
-                    cancellationToken)) == 1)
-            {
-                backupPath = Convert.ToString(await ExecuteScalarAsync(
-                    target,
-                    "SELECT TOP (1) BackupPath FROM dbo.__WareProUpgradeCutover WHERE Id = 1;",
-                    cancellationToken));
-                if (Convert.ToInt32(await ExecuteScalarAsync(target,
-                        "SELECT CASE WHEN COL_LENGTH(N'dbo.__WareProUpgradeCutover', N'InstallerCreatedDatabase') IS NULL THEN 0 ELSE 1 END;",
-                        cancellationToken)) == 1)
-                    installerCreatedDatabase = Convert.ToBoolean(await ExecuteScalarAsync(
-                        target,
-                        "SELECT TOP (1) InstallerCreatedDatabase FROM dbo.__WareProUpgradeCutover WHERE Id = 1;",
-                        cancellationToken));
-            }
+            backupPath = receipt.BackupPath;
+            installerCreatedDatabase = receipt.InstallerCreatedDatabase;
         }
         catch (SqlException ex) when (ex.Number == 4060)
         {
@@ -1431,13 +1430,15 @@ internal static class DatabaseUpgradeRunner
     }
 
     private static async Task<SqlConnection> OpenConnectionAsync(string connectionString, CancellationToken cancellationToken) =>
-        (await OpenConnectionWithCreationAsync(connectionString, cancellationToken)).Connection;
+        await OpenExistingConnectionAsync(connectionString, cancellationToken) ??
+        throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed,
+            "Cannot open the configured target database. It must already exist for this command.");
 
     private static async Task<(SqlConnection Connection, bool CreatedDatabase)> OpenConnectionWithCreationAsync(
         string connectionString,
         CancellationToken cancellationToken)
     {
-        var target = new SqlConnectionStringBuilder(connectionString);
+        var target = new SqlConnectionStringBuilder(connectionString) { Pooling = false };
         if (string.IsNullOrWhiteSpace(target.InitialCatalog))
             throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Target database is required.");
 
@@ -1464,7 +1465,8 @@ internal static class DatabaseUpgradeRunner
         string connectionString,
         CancellationToken cancellationToken)
     {
-        var connection = new SqlConnection(connectionString);
+        // Maintenance uses session-owned locks. Each disposal must close the physical SQL session.
+        var connection = new SqlConnection(new SqlConnectionStringBuilder(connectionString) { Pooling = false }.ConnectionString);
         try
         {
             await connection.OpenAsync(cancellationToken);
@@ -1489,7 +1491,12 @@ internal static class DatabaseUpgradeRunner
         CancellationToken token)
     {
         await using var connection = await OpenExistingConnectionAsync(connectionString, token);
-        if (connection is null || Convert.ToInt32(await ExecuteScalarAsync(connection,
+        return connection is null ? null : await ReadCutoverAsync(connection, token);
+    }
+
+    private static async Task<CutoverState?> ReadCutoverAsync(SqlConnection connection, CancellationToken token)
+    {
+        if (Convert.ToInt32(await ExecuteScalarAsync(connection,
                 "SELECT CASE WHEN OBJECT_ID(N'dbo.__WareProUpgradeCutover', N'U') IS NULL THEN 0 ELSE 1 END;", token)) == 0)
             return null;
 

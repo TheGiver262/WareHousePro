@@ -63,9 +63,9 @@
                 <DataGrid Grid.Row="1" x:Name="DgErrors" AutoGenerateColumns="False" IsReadOnly="True" 
                           ItemsSource="{Binding Errors}" Style="{StaticResource MaterialDesignDataGrid}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="DÒNG" Binding="{Binding RowNumber}" Width="80" ElementStyle="{StaticResource TextCenterElementStyle}"/>
+                        <DataGridTextColumn Header="DÒNG" Binding="{Binding RowNumber}" Width="80" ElementStyle="{StaticResource AppDataGridTextCenter}"/>
                         <DataGridTextColumn Header="DỮ LIỆU GỐC" Binding="{Binding Data}" Width="150"/>
-                        <DataGridTextColumn Header="CHI TIẾT LỖI" Binding="{Binding ErrorMessage}" Width="*" ElementStyle="{StaticResource TextErrorElementStyle}"/>
+                        <DataGridTextColumn Header="CHI TIẾT LỖI" Binding="{Binding ErrorMessage}" Width="*" ElementStyle="{StaticResource AppDataGridText}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

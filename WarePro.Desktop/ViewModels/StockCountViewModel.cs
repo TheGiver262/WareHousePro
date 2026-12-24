@@ -35,16 +35,21 @@ namespace QuanLyHangHoa.ViewModels
 
         public bool ShowSerialButton => IsSerialTracked && CountedQuantity.HasValue && (CountedQuantity.Value != SystemQuantity);
 
-        partial void OnSelectedProductChanged(Product? value)
+        partial void OnSelectedProductChanged(Product? oldValue, Product? newValue)
         {
-            if (value != null)
+            if (oldValue != null && oldValue.Id != newValue?.Id)
             {
-                if (_getSystemQuantity != null)
+                CountedQuantity = null;
+                SerialNumbers = string.Empty;
+            }
+            if (newValue != null)
+            {
+                if (_getSystemQuantity != null && (oldValue == null || oldValue.Id != newValue.Id))
                 {
-                    SystemQuantity = _getSystemQuantity(value.Id);
+                    SystemQuantity = _getSystemQuantity(newValue.Id);
                 }
-                CategoryName = value.CategoryName;
-                IsSerialTracked = value.IsSerialTracked;
+                CategoryName = newValue.CategoryName;
+                IsSerialTracked = newValue.IsSerialTracked;
             }
             else
             {
@@ -127,6 +132,11 @@ namespace QuanLyHangHoa.ViewModels
 
         partial void OnWarehouseIdChanged(int value)
         {
+            foreach (var line in Lines)
+            {
+                line.CountedQuantity = null;
+                line.SerialNumbers = string.Empty;
+            }
             UpdateSystemQuantities();
         }
 
@@ -323,7 +333,6 @@ namespace QuanLyHangHoa.ViewModels
 
             try
             {
-                using var db = _contextFactory();
                 var session = new StockCountSession
                 {
                     SessionCode = SessionCode,
@@ -336,10 +345,7 @@ namespace QuanLyHangHoa.ViewModels
                 session.Lines = Lines.Select(l =>
                 {
                     int prodId = l.SelectedProduct?.Id ?? 0;
-                    decimal systemQty = db.StockBalances
-                        .Where(sb => sb.WarehouseId == WarehouseId && sb.ProductId == prodId)
-                        .Select(sb => sb.OnHandQuantity)
-                        .FirstOrDefault();
+                    decimal systemQty = l.SystemQuantity;
 
                     decimal countedQty = l.CountedQuantity ?? -1m;
                     return new StockCountLine
@@ -411,7 +417,6 @@ namespace QuanLyHangHoa.ViewModels
 
             try
             {
-                using var db = _contextFactory();
                 var session = new StockCountSession
                 {
                     SessionCode = SessionCode,
@@ -424,10 +429,7 @@ namespace QuanLyHangHoa.ViewModels
                 session.Lines = Lines.Select(l =>
                 {
                     int prodId = l.SelectedProduct!.Id;
-                    decimal systemQty = db.StockBalances
-                        .Where(sb => sb.WarehouseId == WarehouseId && sb.ProductId == prodId)
-                        .Select(sb => sb.OnHandQuantity)
-                        .FirstOrDefault();
+                    decimal systemQty = l.SystemQuantity;
 
                     decimal countedQty = l.CountedQuantity!.Value;
                     return new StockCountLine

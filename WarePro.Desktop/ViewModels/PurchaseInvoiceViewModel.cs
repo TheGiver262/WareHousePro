@@ -21,12 +21,13 @@ namespace QuanLyHangHoa.ViewModels
         [ObservableProperty] private decimal _unitPrice;
         [ObservableProperty] private decimal _taxRate = 0.08m; // Default 8%
 
-        public decimal TotalPrice => Quantity * UnitPrice * (1 + TaxRate);
+        public decimal TotalPrice => InvoiceMoney.LineTotal(Quantity, UnitPrice, TaxRate);
 
         partial void OnSelectedProductChanged(Product? value)
         {
             if (value != null)
             {
+                if (!SourceLineId.HasValue) SourceUnitId = null;
                 UnitPrice = value.DefaultPrice;
             }
         }
@@ -166,8 +167,8 @@ namespace QuanLyHangHoa.ViewModels
         // tổng trên form chỉ để phản hồi nhanh; InvoiceService sẽ tính lại toàn bộ trước khi lưu
         private void RecalculateTotal()
         {
-            FormSubTotal = Lines.Sum(l => l.Quantity * l.UnitPrice);
-            FormTaxAmount = Lines.Sum(l => l.Quantity * l.UnitPrice * l.TaxRate);
+            FormSubTotal = Lines.Sum(l => InvoiceMoney.SubTotal(l.Quantity, l.UnitPrice));
+            FormTaxAmount = Lines.Sum(l => InvoiceMoney.Tax(InvoiceMoney.SubTotal(l.Quantity, l.UnitPrice), l.TaxRate));
             FormTotalAmount = Lines.Sum(l => l.TotalPrice);
         }
 
@@ -470,7 +471,7 @@ namespace QuanLyHangHoa.ViewModels
             InvoiceCode = invoice.InvoiceCode;
             SelectedSupplier = AvailableSuppliers.FirstOrDefault(s => s.Id == invoice.SupplierId);
             InvoiceDate = invoice.InvoiceDate;
-            DueDate = invoice.DueDate ?? DateTime.Now;
+            DueDate = invoice.DueDate;
             PaidAmount = invoice.PaidAmount;
             SelectedStockIn = AvailableStockIns.FirstOrDefault(s => s.Id == invoice.StockInId);
             SelectedPaymentStatus = StatusToVietnamese(invoice.PaymentStatus ?? PaymentStatus.Unpaid);
@@ -596,7 +597,7 @@ namespace QuanLyHangHoa.ViewModels
 
 
         [RelayCommand]
-        private void ExportToExcel()
+        private async Task ExportToExcel()
         {
             try
             {
@@ -606,34 +607,12 @@ namespace QuanLyHangHoa.ViewModels
                     FileName = "HoaDonMua_" + DateTime.Now.ToString("yyyyMMdd_HHmm")
                 };
                 if (dialog.ShowDialog() != true) return;
-                using var workbook = new ClosedXML.Excel.XLWorkbook();
-                var worksheet = workbook.Worksheets.Add("HoaDonMua");
-                var headers = new[] { "Số hóa đơn", "Ngày", "Nhà cung cấp", "Trước thuế", "Thuế", "Tổng tiền", "Đã trả", "Trạng thái" };
-                for (var column = 0; column < headers.Length; column++)
-                {
-                    var cell = worksheet.Cell(1, column + 1);
-                    cell.Value = headers[column];
-                    cell.Style.Font.Bold = true;
-                    cell.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.LightBlue;
-                }
-                for (var index = 0; index < Invoices.Count; index++)
-                {
-                    var invoice = Invoices[index];
-                    var row = index + 2;
-                    worksheet.Cell(row, 1).Value = invoice.InvoiceCode;
-                    worksheet.Cell(row, 2).Value = invoice.InvoiceDate;
-                    worksheet.Cell(row, 2).Style.DateFormat.Format = "dd/MM/yyyy";
-                    worksheet.Cell(row, 3).Value = invoice.Supplier?.DisplayName ?? string.Empty;
-                    worksheet.Cell(row, 4).Value = invoice.SubTotal;
-                    worksheet.Cell(row, 5).Value = invoice.TaxAmount;
-                    worksheet.Cell(row, 6).Value = invoice.GrandTotal;
-                    worksheet.Cell(row, 7).Value = invoice.PaidAmount;
-                    worksheet.Cell(row, 8).Value = invoice.PaymentStatus;
-                }
-                worksheet.Range(2, 4, Math.Max(2, Invoices.Count + 1), 7).Style.NumberFormat.Format = "#,##0";
-                worksheet.Columns().AdjustToContents();
-                workbook.SaveAs(dialog.FileName);
-                MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                var filter = new InvoiceExportFilter(SearchInvoiceCode, SearchSupplierName, FilterStartDate, FilterEndDate,
+                    SelectedFilterPaymentStatus is null or "Tất cả" ? string.Empty : StatusToEnglish(SelectedFilterPaymentStatus),
+                    FilterMinTotal, FilterMaxTotal);
+                var path = dialog.FileName;
+                var count = await Task.Run(() => _invoiceService.ExportInvoiceList(path, purchases: true, filter));
+                MessageBox.Show($"Đã xuất {count} hóa đơn khớp bộ lọc.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {

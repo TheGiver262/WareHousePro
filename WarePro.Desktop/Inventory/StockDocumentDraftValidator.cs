@@ -72,7 +72,9 @@ public static class StockDocumentDraftValidator
             if (line.Quantity <= 0m || conversionFactor <= 0m)
                 throw new InventoryDomainException($"Số lượng của sản phẩm {product.DisplayName} phải lớn hơn 0.");
 
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
             var baseQuantity = line.Quantity * conversionFactor;
+            InventoryQuantityPrecision.RequireExact(baseQuantity);
             line.SetBaseQuantity(baseQuantity);
             var serials = ParseSerials(line);
 

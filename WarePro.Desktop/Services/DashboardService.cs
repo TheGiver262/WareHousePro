@@ -45,7 +45,7 @@ namespace QuanLyHangHoa.Services
 
     public class DashboardStats
     {
-        public int TotalInventoryCount { get; set; }
+        public decimal TotalInventoryCount { get; set; }
         public int StockInMonthCount { get; set; }
         public int StockOutMonthCount { get; set; }
         public int WarrantyActiveCount { get; set; }
@@ -77,6 +77,8 @@ namespace QuanLyHangHoa.Services
             var now = DateTime.Now;
             var startOfMonth = new DateTime(now.Year, now.Month, 1);
             var startOfYear = new DateTime(now.Year, 1, 1);
+            var nextMonth = startOfMonth.AddMonths(1);
+            var nextYear = startOfYear.AddYears(1);
 
             var revenueExpenseTask = GetRevenueAndExpenseChartDataAsync(6);
             var inventoryStructureTask = GetInventoryStructureChartDataAsync();
@@ -87,32 +89,32 @@ namespace QuanLyHangHoa.Services
             var stats = new DashboardStats();
 
             // tổng tồn là số lượng đơn vị cơ sở đang có trong mọi kho
-            stats.TotalInventoryCount = (int)(await context.StockBalances
+            stats.TotalInventoryCount = (await context.StockBalances
                 .AsNoTracking()
                 .SumAsync(sb => (decimal?)sb.OnHandQuantity) ?? 0);
 
             // đếm số chứng từ nhập được tạo từ đầu tháng hiện tại
             stats.StockInMonthCount = await context.StockIns
                 .AsNoTracking()
-                .CountAsync(s => s.CreatedAt >= startOfMonth);
+                .CountAsync(s => s.CreatedAt >= startOfMonth && s.CreatedAt < nextMonth);
 
             // đếm số chứng từ xuất được tạo từ đầu tháng hiện tại
             stats.StockOutMonthCount = await context.StockOuts
                 .AsNoTracking()
-                .CountAsync(s => s.CreatedAt >= startOfMonth);
+                .CountAsync(s => s.CreatedAt >= startOfMonth && s.CreatedAt < nextMonth);
 
             // gom một lần ở database để lấy cả doanh thu/số hóa đơn tháng và năm
             var salesSummary = await context.SalesInvoices
                 .AsNoTracking()
-                .Where(s => s.Status == InvoiceStatus.Active && s.InvoiceDate >= startOfYear)
+                .Where(s => s.Status == InvoiceStatus.Active && s.InvoiceDate >= startOfYear && s.InvoiceDate < nextYear)
                 .GroupBy(_ => 1)
                 .Select(group => new
                 {
                     YearCount = group.Count(),
                     YearRevenue = group.Sum(invoice => invoice.GrandTotal),
-                    MonthCount = group.Count(invoice => invoice.InvoiceDate >= startOfMonth),
+                    MonthCount = group.Count(invoice => invoice.InvoiceDate >= startOfMonth && invoice.InvoiceDate < nextMonth),
                     MonthRevenue = group
-                        .Where(invoice => invoice.InvoiceDate >= startOfMonth)
+                        .Where(invoice => invoice.InvoiceDate >= startOfMonth && invoice.InvoiceDate < nextMonth)
                         .Sum(invoice => (decimal?)invoice.GrandTotal) ?? 0
                 })
                 .SingleOrDefaultAsync();

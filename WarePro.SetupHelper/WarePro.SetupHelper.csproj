@@ -21,4 +21,5 @@
     <!-- Patched legacy transitive runtime package used by win-x64 restore. -->
     <PackageReference Include="System.Private.Uri" Version="4.3.2" />
   </ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="WarePro.SetupHelper.SqlRegressionTests" /></ItemGroup>
 </Project>

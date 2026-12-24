@@ -11,8 +11,122 @@ using System.Linq;
 
 namespace QuanLyHangHoa.Tests.Services;
 
-public class WarrantyClaimServiceTests
+public partial class WarrantyClaimServiceTests
 {
+    private static (QuanLyHangHoa.ViewModels.WarrantyViewModel Vm, WarrantyClaimService Service) NewQaVm(SqliteConnection connection, int claimId, int actor = 4)
+    {
+        using var db = CreateContext(connection);
+        var user = db.AppUsers.AsNoTracking().Single(u => u.Id == actor);
+        var vm = new QuanLyHangHoa.ViewModels.WarrantyViewModel(user, () => CreateContext(connection), (_, _) => { });
+        vm.SelectedWarranty = db.WarrantyClaims.AsNoTracking().Single(c => c.Id == claimId);
+        return (vm, new WarrantyClaimService(() => CreateContext(connection)));
+    }
+
+    private static CommunityToolkit.Mvvm.Input.IAsyncRelayCommand QaCommand(object vm, string name)
+    {
+        var p = vm.GetType().GetProperty(name);
+        Assert.True(p != null, $"Missing warranty screen command: {name}");
+        return Assert.IsAssignableFrom<CommunityToolkit.Mvvm.Input.IAsyncRelayCommand>(p!.GetValue(vm));
+    }
+
+    [Theory]
+    [InlineData("ManufacturerWait")]
+    [InlineData("Ready")]
+    [InlineData("Closed")]
+    [InlineData("Rejected")]
+    public async Task QaWarranty_DeletionDoesNotEraseCustodyOrProcessedClaims(string status)
+    {
+        using var cn = new SqliteConnection("Data Source=:memory:"); cn.Open();
+        var id = SeedReplacementClaim(cn, status == "ManufacturerWait" ? "Open" : status, false);
+        var (vm, svc) = NewQaVm(cn, id);
+        if (status == "ManufacturerWait")
+        {
+            vm.ManufacturerName = "QA manufacturer";
+            vm.ManufacturerTrackingCode = "QA shipment only";
+            await vm.SendManufacturerCommand.ExecuteAsync(null);
+            vm = NewQaVm(cn, id).Vm;
+        }
+        Assert.Equal(status, vm.SelectedWarranty!.Status);
+        Assert.False(vm.DeleteWarrantyCommand.CanExecute(null));
+        await Assert.ThrowsAsync<InventoryDomainException>(() => svc.DeleteClaimAsync(id, vm.SelectedWarranty.RowVersion, 4, Guid.NewGuid()));
+        using var db = CreateContext(cn);
+        Assert.Equal(status, Assert.Single(db.WarrantyClaims).Status);
+        if (status == "ManufacturerWait")
+            Assert.Equal("ReturnedToManufacturer", db.ProductSerials.Single(s => s.SerialNumber == "DEFECTIVE-1").CurrentStatus);
+    }
+
+    [Fact]
+    public async Task QaWarranty_RepairCanBeReturnedBeforeOpeningNextClaim()
+    {
+        using var cn = new SqliteConnection("Data Source=:memory:"); cn.Open();
+        var id = SeedReplacementClaim(cn, "Open", false);
+        var (vm, svc) = NewQaVm(cn, id);
+        vm.TechnicalConclusion = "repaired";
+        await vm.CompleteRepairCommand.ExecuteAsync(null);
+        vm = NewQaVm(cn, id).Vm;
+        Assert.Equal("Ready", vm.SelectedWarranty!.Status);
+        var handoff = QaCommand(vm, "HandoffWarrantyCommand");
+        Assert.True(handoff.CanExecute(null));
+        using (var before = CreateContext(cn))
+            Assert.Equal("InWarrantyProcess", before.ProductSerials.Single(s => s.SerialNumber == "DEFECTIVE-1").CurrentStatus);
+        await handoff.ExecuteAsync(null);
+        using var db = CreateContext(cn);
+        Assert.Equal("Closed", db.WarrantyClaims.Single(c => c.Id == id).Status);
+        Assert.Equal("Sold", db.ProductSerials.Single(s => s.SerialNumber == "DEFECTIVE-1").CurrentStatus);
+        Assert.True(await svc.CreateClaimAsync("QA-NEXT", "DEFECTIVE-1", "Next problem", 4, Guid.NewGuid()) > id);
+    }
+
+    [Fact]
+    public async Task QaWarranty_StockReplacementApprovesOnlyThenIssuesStock()
+    {
+        using var cn = new SqliteConnection("Data Source=:memory:"); cn.Open();
+        var id = SeedReplacementClaim(cn, "Open", false);
+        var (vm, svc) = NewQaVm(cn, id);
+        vm.TechnicalConclusion = "must replace";
+        var approve = QaCommand(vm, "ApproveStockReplacementCommand");
+        Assert.True(approve.CanExecute(null));
+        await approve.ExecuteAsync(null);
+        vm = NewQaVm(cn, id).Vm;
+        Assert.Equal("Ready", vm.SelectedWarranty!.Status);
+        Assert.Equal("Replace", vm.SelectedWarranty.ResolutionType);
+        Assert.False(QaCommand(vm, "HandoffWarrantyCommand").CanExecute(null));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.CloseClaimAsync(id, "not exchanged", 4, vm.SelectedWarranty.RowVersion, Guid.NewGuid()));
+        using (var before = CreateContext(cn))
+        {
+            Assert.Empty(before.StockOuts);
+            Assert.Equal(1m, before.StockBalances.Single().OnHandQuantity);
+        }
+        vm.ReplacementSerialNumber = "REPLACEMENT-1";
+        await vm.ReplaceWarrantySerialCommand.ExecuteAsync(null);
+        using var db = CreateContext(cn);
+        var c = db.WarrantyClaims.Single();
+        Assert.Equal("Closed", c.Status);
+        Assert.NotNull(c.ReplacementStockOutId);
+        Assert.Single(db.StockOuts);
+        Assert.Equal(0m, db.StockBalances.Single().OnHandQuantity);
+        Assert.Equal(1, db.WarrantyCoverages.Count(w => w.CoverageStatus == "Active"));
+    }
+
+    [Fact]
+    public async Task QaWarranty_HandoffRechecksRevokedRole()
+    {
+        using var cn = new SqliteConnection("Data Source=:memory:"); cn.Open();
+        var id = SeedReplacementClaim(cn, "Ready", false, "Repair");
+        var vm = NewQaVm(cn, id).Vm;
+        Assert.False(QaCommand(NewQaVm(cn, id, 3).Vm, "HandoffWarrantyCommand").CanExecute(null));
+        var handoff = QaCommand(vm, "HandoffWarrantyCommand");
+        Assert.True(handoff.CanExecute(null));
+        using (var db = CreateContext(cn))
+        {
+            db.AppUsers.Single(u => u.Id == 4).IsActive = false;
+            db.SaveChanges();
+        }
+        await handoff.ExecuteAsync(null);
+        using var check = CreateContext(cn);
+        Assert.Equal("Ready", check.WarrantyClaims.Single().Status);
+        Assert.Null(check.WarrantyClaims.Single().ClosedDate);
+    }
+
     [Fact]
     public void WarrantyClaimTransitions_enforces_allowed_state_action_table()
     {

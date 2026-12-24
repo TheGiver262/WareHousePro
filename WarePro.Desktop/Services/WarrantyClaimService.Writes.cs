@@ -96,10 +96,12 @@ public partial class WarrantyClaimService
             (db, claim) =>
             {
                 WarrantyClaimTransitions.EnsureAllowed(claim, WarrantyClaimAction.Close);
+                var before = WarrantyReceiptAuditSnapshot(claim);
                 claim.ProcessingNote = note.Trim();
                 claim.Status = "Closed";
                 claim.ClosedDate = DateTime.Now;
                 UpdateSerialStatusOnClaimClosure(db, claim.ProductSerialId, claim.Id);
+                AddWarrantyReceiptAudit(db, claim, "HANDOFF", before, userId);
             },
             (db, token) => db.WarrantyClaims.AsNoTracking().AnyAsync(item =>
                 item.Id == claimId && item.Status == "Closed" && item.ProcessingNote == note,
@@ -266,7 +268,7 @@ public partial class WarrantyClaimService
                 claim.Status = "Ready";
                 claim.ResolutionType = "Repair";
                 claim.ApprovedBy = userId;
-                UpdateSerialStatusOnClaimClosure(db, claim.ProductSerialId, claim.Id);
+                // The shop still holds the unit until the customer collects it.
             },
             (db, token) => db.WarrantyClaims.AsNoTracking().AnyAsync(item =>
                 item.Id == claimId
@@ -343,18 +345,23 @@ public partial class WarrantyClaimService
                 WarrantyClaimTransitions.EnsureAllowed(
                     claim,
                     WarrantyClaimAction.ReceiveManufacturerRepair);
+                var before = WarrantyReceiptAuditSnapshot(claim);
                 claim.TechnicalConclusion = conclusion.Trim();
                 claim.ResolutionType = "ManufacturerRepair";
-                claim.Status = "Closed";
-                claim.ClosedDate = DateTime.Now;
+                claim.Status = "Ready";
+                claim.ClosedDate = null;
                 claim.ApprovedBy = userId;
-                UpdateSerialStatusOnClaimClosure(db, claim.ProductSerialId, claim.Id);
+                var serial = db.ProductSerials.Single(item => item.Id == claim.ProductSerialId);
+                serial.CurrentStatus = "InWarrantyProcess";
+                AddWarrantyReceiptAudit(db, claim, "RECEIVE_REPAIRED", before, userId);
             },
             (db, token) => db.WarrantyClaims.AsNoTracking().AnyAsync(item =>
                 item.Id == claimId
-                && item.Status == "Closed"
+                && item.Status == "Ready"
+                && item.ClosedDate == null
                 && item.ResolutionType == "ManufacturerRepair"
-                && item.TechnicalConclusion == conclusion
+                && item.TechnicalConclusion == conclusion.Trim()
+                && item.ProductSerial.CurrentStatus == "InWarrantyProcess"
                 && item.ApprovedBy == userId,
                 token),
             cancellationToken);
@@ -650,7 +657,8 @@ public partial class WarrantyClaimService
                 token),
             (db, claim) =>
             {
-                WarrantyClaimTransitions.EnsureMutable(claim.Status);
+                if (!WarrantyClaimTransitions.CanDelete(claim))
+                    throw new InventoryDomainException("Không thể xóa phiếu bảo hành đã xử lý hoặc đã phát sinh chứng từ.");
                 var hasRelatedStockIn = db.StockIns.Any(item =>
                     item.Notes != null && item.Notes.Contains(claim.ClaimCode));
                 var hasRelatedStockOut = db.StockOuts.Any(item =>
@@ -703,6 +711,28 @@ public partial class WarrantyClaimService
             verifySucceeded,
             entityKey: claimId.ToString(),
             cancellationToken: cancellationToken);
+    }
+
+    private static string WarrantyReceiptAuditSnapshot(WarrantyClaim claim) =>
+        System.Text.Json.JsonSerializer.Serialize(new
+        {
+            claim.Id, claim.ClaimCode, claim.ProductSerialId, claim.Status,
+            claim.ResolutionType, claim.ClosedDate, claim.ApprovedBy
+        });
+
+    private static void AddWarrantyReceiptAudit(AppDbContext db, WarrantyClaim claim,
+        string action, string before, int userId)
+    {
+        db.AuditLogs.Add(new AuditLog
+        {
+            EntityName = "WarrantyClaim",
+            EntityId = claim.Id,
+            ActionCode = action,
+            BeforeJson = before,
+            AfterJson = WarrantyReceiptAuditSnapshot(claim),
+            PerformedBy = userId,
+            PerformedAt = DateTime.Now
+        });
     }
 
     private static StockOut CreateReplacementStockOut(

@@ -112,7 +112,7 @@ namespace QuanLyHangHoa.ViewModels
         private readonly ProductService _productService;
         private readonly StockTransferService _stockTransferService;
         private readonly ProductUnitService _productUnitService;
-        private readonly IUserWarehouseScopeService _userWarehouseScopeService;
+        private readonly UserWarehouseScopeService _userWarehouseScopeService;
         private readonly AppUser _currentUser;
         private readonly Func<AppDbContext> _contextFactory;
 
@@ -264,7 +264,7 @@ namespace QuanLyHangHoa.ViewModels
 
             var isManagerOrAdmin = AuthorizationService.CanPerform(_currentUser, PermissionAction.ApproveStockTransfer);
 
-            var accessibleWarehouses = _userWarehouseScopeService.GetAccessiblePhysicalWarehousesAsync(_currentUser.Id).GetAwaiter().GetResult();
+            var accessibleWarehouses = _userWarehouseScopeService.GetAccessiblePhysicalWarehouses(_currentUser.Id);
             _userAssignedWarehouseIds = accessibleWarehouses.Select(w => w.Id).ToHashSet();
 
             var sourceWarehouses = isManagerOrAdmin

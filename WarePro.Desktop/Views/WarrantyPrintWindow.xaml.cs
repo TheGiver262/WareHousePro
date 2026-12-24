@@ -70,7 +70,15 @@ namespace QuanLyHangHoa.Views
                 var printDialog = new PrintDialog();
                 if (printDialog.ShowDialog() == true)
                 {
-                    printDialog.PrintVisual(PrintArea, "Phiếu Bảo Hành");
+                    PrintArea.UpdateLayout();
+                if (!QuanLyHangHoa.Services.SinglePagePrintGuard.Fits(PrintArea.ActualWidth, PrintArea.ActualHeight,
+                    printDialog.PrintableAreaWidth, printDialog.PrintableAreaHeight))
+                {
+                    MessageBox.Show("Phiếu vượt quá vùng in của một trang. WarePro chưa hỗ trợ in phiếu nhiều trang. Không có trang nào được gửi đến máy in.",
+                        "Không thể in đủ nội dung", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                printDialog.PrintVisual(PrintArea, "Phiếu Bảo Hành");
                 }
             }
             catch (Exception ex)

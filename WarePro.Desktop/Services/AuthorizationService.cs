@@ -84,13 +84,17 @@ namespace QuanLyHangHoa.Services
         public static AppUser RequireFreshActor(
             AppDbContext db,
             int actorId,
-            PermissionAction action)
+            PermissionAction action) =>
+            RequireFreshActor(db, actorId, action, null);
+
+        internal static AppUser RequireFreshActor(
+            AppDbContext db, int actorId, PermissionAction action, Func<Exception>? deniedExceptionFactory)
         {
             ArgumentNullException.ThrowIfNull(db);
             var actor = db.AppUsers.AsNoTracking().SingleOrDefault(user => user.Id == actorId);
             if (!CanPerform(actor, action))
             {
-                throw new InvalidOperationException("The current user is not authorized for this action.");
+                throw deniedExceptionFactory?.Invoke() ?? new InvalidOperationException("The current user is not authorized for this action.");
             }
             return actor!;
         }

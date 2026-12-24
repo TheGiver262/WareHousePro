@@ -32,13 +32,15 @@ namespace QuanLyHangHoa.Services
         // Expired được suy ra theo ngày xem báo cáo; storedStatus vẫn giữ Active để không cần job cập nhật mỗi đêm
         public static string GetEffectiveCoverageStatus(
             string storedStatus,
+            DateTime warrantyStartDate,
             DateTime warrantyEndDate,
             DateTime asOfDate)
         {
-            return string.Equals(storedStatus, "Active", StringComparison.OrdinalIgnoreCase)
-                && warrantyEndDate.Date < asOfDate.Date
-                    ? "Expired"
-                    : storedStatus;
+            if (!string.Equals(storedStatus, "Active", StringComparison.OrdinalIgnoreCase))
+                return storedStatus;
+            if (asOfDate.Date < warrantyStartDate.Date)
+                return "NotStarted";
+            return asOfDate.Date > warrantyEndDate.Date ? "Expired" : "Active";
         }
 
         // chỉnh sửa thường chỉ được đổi mô tả và ngày dự kiến; đổi status bắt buộc đi qua action hợp lệ

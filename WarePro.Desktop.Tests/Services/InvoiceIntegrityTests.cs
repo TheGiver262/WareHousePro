@@ -12,6 +12,44 @@ namespace QuanLyHangHoa.Tests.Services;
 
 public class InvoiceIntegrityTests
 {
+    [Theory]
+    [InlineData("Open", true)]
+    [InlineData("ManufacturerWait", true)]
+    [InlineData("Ready", true)]
+    [InlineData("Closed", false)]
+    [InlineData("Rejected", false)]
+    public async Task VoidSalesInvoice_only_when_warranty_custody_is_resolved(string status, bool blocked)
+    {
+        using var connection = CreateInvoiceDatabase();
+        var svc = new InvoiceService(() => DatabaseHelper.CreateContext(connection));
+        var invoice = NewLinkedSalesInvoice("SI-WARRANTY-VOID", 200, 1, 1);
+        svc.SaveSalesInvoice(invoice, 1);
+        using (var context = DatabaseHelper.CreateContext(connection))
+        {
+            var coverage = context.WarrantyCoverages.Single();
+            context.WarrantyClaims.Add(new WarrantyClaim
+            {
+                ClaimCode = "QA-WARRANTY-VOID",
+                ProductSerialId = coverage.ProductSerialId,
+                WarrantyCoverageId = coverage.Id,
+                ReceivedDate = DateTime.Now,
+                Status = status,
+                ProcessedBy = 1,
+                ClosedDate = blocked ? null : DateTime.Now
+            });
+            context.SaveChanges();
+        }
+        if (blocked)
+            await Assert.ThrowsAsync<QuanLyHangHoa.Inventory.InventoryDomainException>(() => svc.VoidSalesInvoiceAsync(
+                invoice.Id, invoice.RowVersion, "QA void", 1, Guid.NewGuid()));
+        else
+            await svc.VoidSalesInvoiceAsync(invoice.Id, invoice.RowVersion, "QA void", 1, Guid.NewGuid());
+        using var read = DatabaseHelper.CreateContext(connection);
+        Assert.Equal(blocked ? InvoiceStatus.Active : InvoiceStatus.Voided, read.SalesInvoices.Single().Status);
+        Assert.Equal(blocked ? "Active" : "Voided", read.WarrantyCoverages.Single().CoverageStatus);
+        Assert.Equal(status, read.WarrantyClaims.Single().Status);
+    }
+
     [Fact]
     public void SaveSalesInvoice_uses_canonical_partial_payment_status()
     {

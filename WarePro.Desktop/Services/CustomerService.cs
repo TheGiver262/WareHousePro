@@ -37,8 +37,7 @@ namespace QuanLyHangHoa.Services
             ArgumentNullException.ThrowIfNull(expectedRowVersion);
             // copy token và scalar trước khi vào executor để mọi lần retry dùng cùng một yêu cầu
             var rowVersion = expectedRowVersion.ToArray();
-            var code = updated.CustomerCode.Trim();
-            var name = updated.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(updated.CustomerCode, updated.DisplayName, 200);
             var phone = updated.Phone?.Trim();
             var email = updated.Email?.Trim();
             var address = updated.Address?.Trim();
@@ -86,8 +85,7 @@ namespace QuanLyHangHoa.Services
             Customer customer, int performedBy, Guid operationId,
             CancellationToken cancellationToken = default)
         {
-            var code = customer.CustomerCode.Trim();
-            var name = customer.DisplayName.Trim();
+            var (code, name) = MasterDataFields.Require(customer.CustomerCode, customer.DisplayName, 200);
             var phone = customer.Phone?.Trim();
             var email = customer.Email?.Trim();
             var address = customer.Address?.Trim();

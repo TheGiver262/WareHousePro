@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -54,6 +55,7 @@ namespace QuanLyHangHoa.Services
                 {
                     AuthorizationService.RequireFreshActor(db, userId, PermissionAction.PostStockAdjustment);
                     var freshSession = snapshot.ToEntity(userId);
+                    EnsureDistinctProducts(freshSession.Lines);
                     db.StockCountSessions.Add(freshSession);
                     // flush để lấy id phiên trước khi audit; vẫn cùng transaction nên lỗi audit sẽ rollback cả phiên.
                     await db.SaveChangesAsync(token);
@@ -63,6 +65,12 @@ namespace QuanLyHangHoa.Services
                 entityKey: snapshot.SessionCode,
                 cancellationToken: cancellationToken);
             session.Id = sessionId;
+        }
+
+        private static void EnsureDistinctProducts(IEnumerable<StockCountLine> lines)
+        {
+            if (lines.GroupBy(line => line.ProductId).Any(group => group.Skip(1).Any()))
+                throw new InventoryDomainException("Mỗi sản phẩm chỉ được xuất hiện một lần trong cùng phiên kiểm kê.");
         }
 
         private sealed record CreateSessionSnapshot(
@@ -108,7 +116,7 @@ namespace QuanLyHangHoa.Services
             int sessionId, int userId, Guid operationId,
             CancellationToken cancellationToken = default) =>
             _writeExecutor.ExecuteAsync(
-                new DatabaseWriteRequest("stock-count.process-results", operationId),
+                new DatabaseWriteRequest("stock-count.process-results", operationId, IsolationLevel.Serializable),
                 (db, token) => StageProcessResultsAsync(db, sessionId, userId, token),
                 // trạng thái hoàn thành xác nhận commit khi phản hồi commit bị mất, tránh báo lỗi dù nghiệp vụ đã lưu.
                 (db, token) => db.StockCountSessions.AnyAsync(
@@ -149,6 +157,22 @@ namespace QuanLyHangHoa.Services
                 db.StockOuts.Any(item => item.StockCountSessionId == sessionId))
             {
                 throw new InventoryDomainException("Phiên kiểm kê đã có phiếu điều chỉnh liên kết.");
+            }
+
+            EnsureDistinctProducts(session.Lines);
+            // Compare the physical count with the same stock snapshot the operator saw.
+            // Serializable also protects a missing balance (zero) from a concurrent insert.
+            var countedIds = session.Lines.Select(line => line.ProductId).Distinct().ToArray();
+            var balances = await db.StockBalances.Where(b => b.WarehouseId == session.WarehouseId
+                    && countedIds.Contains(b.ProductId))
+                .ToDictionaryAsync(b => b.ProductId, cancellationToken);
+            foreach (var countedLine in session.Lines)
+            {
+                var current = balances.TryGetValue(countedLine.ProductId, out var balance)
+                    ? balance.OnHandQuantity : 0m;
+                if (current != countedLine.SystemQuantity)
+                    throw new InventoryDomainException(
+                        $"Tồn kho của sản phẩm #{countedLine.ProductId} đã thay đổi. Hãy lập phiên mới và đếm lại trước khi điều chỉnh.");
             }
 
             var beforeJson = Serialize(session);

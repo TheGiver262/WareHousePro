@@ -19,6 +19,7 @@ public partial class InvoiceService
         if (!invoice.StockOutId.HasValue)
         {
             invoice.Lines = CloneUnlinkedSalesLines(invoice.Lines);
+            ValidateUnlinkedUnits(db, invoice.Lines.Select(line => (line.ProductId, line.UnitId)));
             CalculateSalesInvoice(invoice);
             return null;
         }
@@ -70,6 +71,7 @@ public partial class InvoiceService
         if (!invoice.StockInId.HasValue)
         {
             invoice.Lines = CloneUnlinkedPurchaseLines(invoice.Lines);
+            ValidateUnlinkedUnits(db, invoice.Lines.Select(line => (line.ProductId, line.UnitId)));
             CalculatePurchaseInvoice(invoice);
             return null;
         }
@@ -233,6 +235,21 @@ public partial class InvoiceService
     }
 
     // clone bỏ id và navigation do UI mang về, tránh EF attach nhầm entity cũ khi lưu
+    private static void ValidateUnlinkedUnits(AppDbContext db, IEnumerable<(int ProductId, int UnitId)> lines)
+    {
+        var requested = lines.Distinct().ToArray();
+        if (requested.Length == 0) return; // existing empty-invoice validation below.
+        var ids = requested.Select(pair => pair.ProductId).Distinct().ToArray();
+        var defaults = db.Products.AsNoTracking().Where(product => ids.Contains(product.Id))
+            .Select(product => new { product.Id, product.DefaultUnitId }).ToDictionary(product => product.Id, product => product.DefaultUnitId);
+        var nonBase = requested.Where(line => !defaults.TryGetValue(line.ProductId, out var unit) || unit != line.UnitId).ToArray();
+        if (nonBase.Length == 0) return;
+        var valid = db.ProductUnits.AsNoTracking().Where(unit => ids.Contains(unit.ProductId) && unit.ConversionFactor > 0)
+            .Select(unit => new { unit.ProductId, unit.UnitId }).AsEnumerable().Select(unit => (unit.ProductId, unit.UnitId)).ToHashSet();
+        if (nonBase.Any(line => !defaults.ContainsKey(line.ProductId) || !valid.Contains(line)))
+            throw new InvalidOperationException("Đơn vị tính không hợp lệ cho sản phẩm trên hóa đơn.");
+    }
+
     private static List<SalesInvoiceLine> CloneUnlinkedSalesLines(IEnumerable<SalesInvoiceLine>? lines) =>
         lines?.Select(line => new SalesInvoiceLine
         {

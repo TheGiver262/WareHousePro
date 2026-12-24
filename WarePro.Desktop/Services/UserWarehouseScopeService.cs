@@ -25,28 +25,32 @@ public class UserWarehouseScopeService : IUserWarehouseScopeService
     {
         await using var db = _contextFactory();
         var user = await db.AppUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
+        return await AuthorizedWarehouseIds(db, user).ToListAsync(ct);
+    }
+
+    // Both UI initialization and async callers use the same fail-closed warehouse scope.
+    private static IQueryable<int> AuthorizedWarehouseIds(AppDbContext db, AppUser? user)
+    {
         if (user == null || !user.IsActive)
         {
-            return Array.Empty<int>();
+            return db.Warehouses.Where(_ => false).Select(w => w.Id);
         }
 
         // Quản trị viên có quyền truy cập tất cả các kho vật lý đang hoạt động
         if (string.Equals(user.RoleCode, "Quản trị viên", StringComparison.OrdinalIgnoreCase))
         {
             var physicalKind = WarehouseKind.Physical.ToString();
-            return await db.Warehouses
+            return db.Warehouses
                 .AsNoTracking()
                 .Where(w => w.IsActive && (w.Kind == physicalKind || w.Kind == null || w.Kind == ""))
-                .Select(w => w.Id)
-                .ToListAsync(ct);
+                .Select(w => w.Id);
         }
 
         // Quản lý và các role khác dựa trên bảng phân quyền AppUserWarehouse (Fail-Closed)
-        return await db.AppUserWarehouses
+        return db.AppUserWarehouses
             .AsNoTracking()
-            .Where(uw => uw.AppUserId == userId && uw.IsActive && uw.Warehouse.IsActive)
-            .Select(uw => uw.WarehouseId)
-            .ToListAsync(ct);
+            .Where(uw => uw.AppUserId == user.Id && uw.IsActive && uw.Warehouse.IsActive)
+            .Select(uw => uw.WarehouseId);
     }
 
     public async Task<IReadOnlyList<int>> GetAssignedWarehouseIdsAsync(int userId, CancellationToken ct = default)
@@ -72,6 +76,17 @@ public class UserWarehouseScopeService : IUserWarehouseScopeService
         {
             throw new UnauthorizedAccessException($"User {userId} does not have access to warehouse {warehouseId}.");
         }
+    }
+
+    internal IReadOnlyList<Warehouse> GetAccessiblePhysicalWarehouses(int userId)
+    {
+        using var db = _contextFactory();
+        var user = db.AppUsers.AsNoTracking().FirstOrDefault(u => u.Id == userId);
+        var ids = AuthorizedWarehouseIds(db, user);
+        return db.Warehouses.AsNoTracking()
+            .Where(w => w.IsActive && ids.Contains(w.Id))
+            .OrderBy(w => w.WarehouseCode)
+            .ToList();
     }
 
     public async Task<IReadOnlyList<Warehouse>> GetAccessiblePhysicalWarehousesAsync(int userId, CancellationToken ct = default)
@@ -165,11 +180,9 @@ public class UserWarehouseScopeService : IUserWarehouseScopeService
             throw new ArgumentException("Phiên bản dữ liệu (RowVersion) của người dùng là bắt buộc để chống ghi đè dữ liệu.", nameof(expectedTargetUserRowVersion));
         }
 
-        var actor = await db.AppUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actorUserId, ct);
-        if (actor == null || !actor.IsActive || !string.Equals(actor.RoleCode, "Quản trị viên", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new UnauthorizedAccessException("Chỉ Quản trị viên mới có quyền phân công kho cho người dùng.");
-        }
+        // Use the common fresh-actor policy; retain this service's established denial exception.
+        AuthorizationService.RequireFreshActor(db, actorUserId, PermissionAction.ManageUsers,
+            () => new UnauthorizedAccessException("Chỉ Quản trị viên đã hoàn tất đổi mật khẩu mới được phân công kho."));
 
         var targetUser = await db.AppUsers.FirstOrDefaultAsync(u => u.Id == targetUserId, ct);
         if (targetUser == null)

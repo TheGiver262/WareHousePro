@@ -64,7 +64,9 @@ public static class WarrantyClaimTransitions
                 || string.Equals(
                     claim.ResolutionType,
                     "Replace",
-                    StringComparison.OrdinalIgnoreCase));
+                    StringComparison.OrdinalIgnoreCase))
+            && (action != WarrantyClaimAction.Close
+                || !string.Equals(claim.ResolutionType, "Replace", StringComparison.OrdinalIgnoreCase));
     }
 
     // service gọi EnsureAllowed trước khi sửa entity để lỗi không để lại trạng thái dở dang
@@ -97,6 +99,12 @@ public static class WarrantyClaimTransitions
                 $"Warranty claim in terminal status '{currentStatus}' is read-only.");
         }
     }
+
+    public static bool CanDelete(WarrantyClaim? claim) =>
+        claim is not null
+        && string.Equals(claim.Status, "Open", StringComparison.OrdinalIgnoreCase)
+        && claim.ReplacementSerialId is null
+        && claim.ReplacementStockOutId is null;
 
     public static bool IsTerminal(string currentStatus)
     {

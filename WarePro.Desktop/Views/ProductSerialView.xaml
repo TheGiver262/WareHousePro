@@ -37,7 +37,9 @@
             <materialDesign:Card Grid.Row="1" Margin="{StaticResource Margin.Bottom.md}" Padding="{StaticResource Spacing.md}" Style="{StaticResource AppCard}">
                 <StackPanel>
                     <!-- Main Search Row -->
-                    <Grid>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  HorizontalContentAlignment="Stretch" CanContentScroll="False">
+                        <Grid MinWidth="980">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="200"/>    <!-- Serial -->
                             <ColumnDefinition Width="*"/>      <!-- Product -->
@@ -119,6 +121,7 @@
                             </Button>
                         </StackPanel>
                     </Grid>
+                    </ScrollViewer>
 
                     <!-- Advanced Filter Row (Expandable) -->
                     <Grid Margin="0,16,0,0" Visibility="{Binding IsAdvancedFilterOpen, Converter={StaticResource BooleanToVisibilityConverter}}">

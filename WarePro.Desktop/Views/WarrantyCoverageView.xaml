@@ -80,7 +80,13 @@
                         <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                         <ComboBox Style="{StaticResource AppComboBoxStyle}" Height="40" Margin="0" VerticalContentAlignment="Center"
                                   ItemsSource="{Binding StatusFilterOptions}" 
-                                  SelectedItem="{Binding SelectedStatusFilter, UpdateSourceTrigger=PropertyChanged}"/>
+                                  SelectedItem="{Binding SelectedStatusFilter, UpdateSourceTrigger=PropertyChanged}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource StatusToTextConverter}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
 
                     <!-- Actions -->
@@ -217,6 +223,10 @@
                             <Run Text=" quyền bảo hành trong hệ thống · "/>
                             <Run Text="{Binding ActiveCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource SuccessTextBrush}"/>
                             <Run Text=" Hoạt động · "/>
+                            <Run Text="{Binding NotStartedCount, Mode=OneWay}" FontWeight="Bold"/>
+                            <Run Text=" Chưa hiệu lực · "/>
+                            <Run Text="{Binding InactiveCount, Mode=OneWay}" FontWeight="Bold"/>
+                            <Run Text=" Ngừng hiệu lực · "/>
                             <Run Text="{Binding ExpiredCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource TextDisabledBrush}"/>
                             <Run Text=" Hết hạn · "/>
                             <Run Text="{Binding VoidedCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}"/>

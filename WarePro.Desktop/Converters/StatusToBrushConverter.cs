@@ -93,6 +93,8 @@ namespace QuanLyHangHoa.Converters
                 "closed" => "Đã trả khách",
                 "rejected" => "Từ chối BH",
                 "active" => "Hiệu lực",
+                "notstarted" => "Chưa hiệu lực",
+                "inactive" => "Ngừng hiệu lực",
                 "expired" => "Hết hạn",
                 "voided" => "Vô hiệu",
                 _ => value?.ToString() ?? ""

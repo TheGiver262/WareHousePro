@@ -560,6 +560,12 @@ namespace QuanLyHangHoa.Services.DataImport
                     "Invoice amounts must be non-negative, quantity positive, and tax rate between 0 and 1.");
             }
 
+            if (quantity != Math.Round(quantity, 2) || unitPrice != Math.Round(unitPrice, 2)
+                || taxRate != Math.Round(taxRate, 4) || totalAmount != Math.Round(totalAmount, 2)
+                || taxAmount != Math.Round(taxAmount, 2) || discountAmount != Math.Round(discountAmount, 2)
+                || (paidAmountInput.HasValue && paidAmountInput.Value != Math.Round(paidAmountInput.Value, 2)))
+                throw new ArgumentException("Invoice quantity, prices and amounts allow at most 2 decimal places; tax rate allows 4.");
+
             var paymentStatus = PaymentStatus.Normalize(
                 GetMappedString(row, mappings, "PaymentStatus", required: false) ??
                 PaymentStatus.Unpaid);
@@ -1936,9 +1942,9 @@ namespace QuanLyHangHoa.Services.DataImport
                             Quantity = item.Quantity,
                             UnitPrice = item.UnitPrice,
                             TaxRate = item.TaxRate,
-                            SubTotal = item.Quantity * item.UnitPrice,
-                            TaxAmount = item.Quantity * item.UnitPrice * item.TaxRate,
-                            GrandTotal = (item.Quantity * item.UnitPrice) * (1 + item.TaxRate)
+                            SubTotal = InvoiceMoney.SubTotal(item.Quantity, item.UnitPrice),
+                            TaxAmount = InvoiceMoney.Tax(InvoiceMoney.SubTotal(item.Quantity, item.UnitPrice), item.TaxRate),
+                            GrandTotal = InvoiceMoney.LineTotal(item.Quantity, item.UnitPrice, item.TaxRate)
                         };
 
                         db.PurchaseInvoiceLines.Add(line);
@@ -2077,9 +2083,9 @@ namespace QuanLyHangHoa.Services.DataImport
                             Quantity = item.Quantity,
                             UnitPrice = item.UnitPrice,
                             TaxRate = item.TaxRate,
-                            SubTotal = item.Quantity * item.UnitPrice,
-                            TaxAmount = item.Quantity * item.UnitPrice * item.TaxRate,
-                            GrandTotal = (item.Quantity * item.UnitPrice) * (1 + item.TaxRate)
+                            SubTotal = InvoiceMoney.SubTotal(item.Quantity, item.UnitPrice),
+                            TaxAmount = InvoiceMoney.Tax(InvoiceMoney.SubTotal(item.Quantity, item.UnitPrice), item.TaxRate),
+                            GrandTotal = InvoiceMoney.LineTotal(item.Quantity, item.UnitPrice, item.TaxRate)
                         };
 
                         db.SalesInvoiceLines.Add(line);
@@ -2104,8 +2110,8 @@ namespace QuanLyHangHoa.Services.DataImport
             if (discount != 0)
                 throw new ArgumentException("Invoice discounts are not supported by the current invoice model.");
 
-            var calculatedSubTotal = lines.Sum(line => line.Quantity * line.UnitPrice);
-            var calculatedTax = lines.Sum(line => line.Quantity * line.UnitPrice * line.TaxRate);
+            var calculatedSubTotal = lines.Sum(line => InvoiceMoney.SubTotal(line.Quantity, line.UnitPrice));
+            var calculatedTax = lines.Sum(line => InvoiceMoney.Tax(InvoiceMoney.SubTotal(line.Quantity, line.UnitPrice), line.TaxRate));
             if (calculatedTax != declaredTax)
                 throw new ArgumentException("Invoice tax total does not match its detail lines.");
             if (calculatedSubTotal + calculatedTax != declaredTotal)

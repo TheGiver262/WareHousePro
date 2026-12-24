@@ -6,10 +6,12 @@ namespace QuanLyHangHoa.ViewModels
     public partial class UnitEditViewModel : ObservableObject
     {
         [ObservableProperty] private string _windowTitle = string.Empty;
-        [ObservableProperty] private string _unitCode = string.Empty;
-        [ObservableProperty] private string _displayName = string.Empty;
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(CanConfirm))] private string _unitCode = string.Empty;
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(CanConfirm))] private string _displayName = string.Empty;
         [ObservableProperty] private bool _isActive = true;
         [ObservableProperty] private bool _isEditMode;
+
+        public bool CanConfirm => QuanLyHangHoa.Services.MasterDataFields.IsValid(UnitCode, DisplayName, 100);
 
         public UnitEditViewModel(Unit? unit = null)
         {

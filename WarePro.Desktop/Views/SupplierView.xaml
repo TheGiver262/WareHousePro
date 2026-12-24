@@ -47,7 +47,9 @@
 
             <!-- Row 1: Search Row -->
             <materialDesign:Card Grid.Row="1" Style="{StaticResource AppCard}" Padding="{StaticResource Spacing.md}" Margin="{StaticResource Margin.Bottom.md}">
-                <Grid>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              HorizontalContentAlignment="Stretch" CanContentScroll="False">
+                    <Grid MinWidth="980">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="150"/>       <!-- Mã NCC -->
                         <ColumnDefinition Width="*"/>         <!-- Tên NCC -->
@@ -114,6 +116,7 @@
                         </Button>
                     </StackPanel>
                 </Grid>
+                </ScrollViewer>
             </materialDesign:Card>
 
             <!-- Row 2: Data Table -->

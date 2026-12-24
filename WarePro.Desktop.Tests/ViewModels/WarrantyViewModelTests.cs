@@ -184,7 +184,8 @@ namespace QuanLyHangHoa.Tests.ViewModels
                 
                 var serial = assertContext.ProductSerials.Find(claim.ProductSerialId);
                 Assert.NotNull(serial);
-                Assert.Equal("Sold", serial.CurrentStatus);
+                // Ready means repaired but still in the shop until the customer actually collects it.
+                Assert.Equal("InWarrantyProcess", serial.CurrentStatus);
             }
 
             Assert.Equal("Đã hoàn tất sửa bảo hành.", viewModel.StatusMessage);
@@ -369,7 +370,7 @@ namespace QuanLyHangHoa.Tests.ViewModels
             using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
             connection.Open();
             var viewModel = new WarrantyViewModel(
-                new AppUser { Id = 1 },
+                new AppUser { Id = 1, RoleCode = "Quản trị viên", IsActive = true },
                 () => DatabaseHelper.CreateContext(connection),
                 (message, title) => { });
 
@@ -391,7 +392,7 @@ namespace QuanLyHangHoa.Tests.ViewModels
             Assert.Equal(canReject, viewModel.RejectWarrantyCommand.CanExecute(null));
             Assert.Equal(canReplaceFromStock, viewModel.ReplaceWarrantySerialCommand.CanExecute(null));
             Assert.Equal(canEdit, viewModel.SaveWarrantyCommand.CanExecute(null));
-            Assert.Equal(canEdit, viewModel.DeleteWarrantyCommand.CanExecute(null));
+            Assert.Equal(status == "Open", viewModel.DeleteWarrantyCommand.CanExecute(null));
         }
 
         [Fact]

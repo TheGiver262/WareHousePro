@@ -29,6 +29,7 @@ public sealed class InventoryPostingService
         EnsureApprovedAndAuthorized(command.Status, command.PostedByUserId, "stock-in",
             allowWarrantyPermission: command.Kind == StockInKind.WarrantyReceive);
 
+        InventoryQuantityPrecision.RequireExact(command.Quantity);
         if (command.Quantity <= 0)
         {
             throw new InventoryDomainException("Stock-in quantity must be greater than zero.");
@@ -111,6 +112,7 @@ public sealed class InventoryPostingService
             throw new InventoryDomainException("Only sale, adjustment or warranty-replacement stock-out can be posted by this service.");
         }
 
+        InventoryQuantityPrecision.RequireExact(command.Quantity);
         if (command.Quantity <= 0)
         {
             throw new InventoryDomainException("Stock-out quantity must be greater than zero.");
@@ -200,6 +202,8 @@ public sealed class InventoryPostingService
     public void ReserveStockTransfer(ReserveStockTransferCommand command)
     {
         foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
+        foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) continue;
             var product = _unitOfWork.GetProduct(line.ProductId);
@@ -255,6 +259,8 @@ public sealed class InventoryPostingService
 
     public void ReleaseStockTransferReservation(ReleaseStockTransferReservationCommand command)
     {
+        foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
         foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) continue;
@@ -322,6 +328,8 @@ public sealed class InventoryPostingService
             throw new InventoryDomainException("Kho nguồn và kho trung chuyển không thể trùng nhau.");
         }
 
+        foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
         foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) throw new InventoryDomainException("Số lượng xuất chuyển kho phải lớn hơn 0.");
@@ -417,6 +425,8 @@ public sealed class InventoryPostingService
     public void PostStockTransferReceipt(PostStockTransferReceiptCommand command)
     {
         foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
+        foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) continue;
             var product = _unitOfWork.GetProduct(line.ProductId);
@@ -504,6 +514,8 @@ public sealed class InventoryPostingService
 
     public void PostStockTransferIncident(PostStockTransferIncidentCommand command)
     {
+        foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
         foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) continue;
@@ -633,6 +645,8 @@ public sealed class InventoryPostingService
 
     public void PostStockTransferReturn(PostStockTransferReturnCommand command)
     {
+        foreach (var line in command.Lines)
+            InventoryQuantityPrecision.RequireExact(line.Quantity);
         foreach (var line in command.Lines)
         {
             if (line.Quantity <= 0) continue;

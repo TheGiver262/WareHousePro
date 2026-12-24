@@ -135,13 +135,13 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     new ColumnSeries<double>
                     {
-                        Name = "Doanh thu",
+                        Name = "Hóa đơn bán",
                         Values = revenues,
                         Fill = new SolidColorPaint(SKColors.CornflowerBlue)
                     },
                     new ColumnSeries<double>
                     {
-                        Name = "Chi phí",
+                        Name = "Hóa đơn mua",
                         Values = expenses,
                         Fill = new SolidColorPaint(SKColors.Tomato)
                     }

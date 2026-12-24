@@ -30,7 +30,7 @@ namespace QuanLyHangHoa.ViewModels
         [ObservableProperty] private string _selectedStatusFilter = "Tất cả";
         [ObservableProperty] private string? _loadErrorMessage;
 
-        public ObservableCollection<string> StatusFilterOptions { get; } = new() { "Tất cả", "Active", "Expired", "Voided" };
+        public ObservableCollection<string> StatusFilterOptions { get; } = new() { "Tất cả", "NotStarted", "Active", "Expired", "Inactive", "Voided" };
 
         // Form properties for New/Edit
         [ObservableProperty] private string _serialNumber = string.Empty;
@@ -41,6 +41,8 @@ namespace QuanLyHangHoa.ViewModels
         // Footer statistics
         [ObservableProperty] private int _totalCount;
         [ObservableProperty] private int _activeCount;
+        [ObservableProperty] private int _notStartedCount;
+        [ObservableProperty] private int _inactiveCount;
         [ObservableProperty] private int _expiredCount;
         [ObservableProperty] private int _voidedCount;
 
@@ -122,6 +124,7 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     coverage.EffectiveCoverageStatus = WarrantyClaimService.GetEffectiveCoverageStatus(
                         coverage.CoverageStatus,
+                        coverage.WarrantyStartDate,
                         coverage.WarrantyEndDate,
                         today);
                 }
@@ -165,6 +168,8 @@ namespace QuanLyHangHoa.ViewModels
                 if (generation != Volatile.Read(ref _loadGeneration))
                     throw new OperationCanceledException(cancellationToken);
                 TotalCount = allCoverages.Count;
+                NotStartedCount = allCoverages.Count(coverage => coverage.EffectiveCoverageStatus == "NotStarted");
+                InactiveCount = allCoverages.Count(coverage => coverage.EffectiveCoverageStatus == "Inactive");
                 ActiveCount = allCoverages.Count(coverage => coverage.EffectiveCoverageStatus == "Active");
                 ExpiredCount = allCoverages.Count(coverage => coverage.EffectiveCoverageStatus == "Expired");
                 VoidedCount = allCoverages.Count(coverage => coverage.EffectiveCoverageStatus == "Voided");

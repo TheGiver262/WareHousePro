@@ -56,9 +56,9 @@
                                             <Border Background="#FCE7F3" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="Cash" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#EC4899"/>
                                             </Border>
-                                            <TextBlock Text="DOANH THU THÁNG" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="HÓA ĐƠN BÁN THÁNG" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.RevenueMonth, StringFormat='{}{0:N0} đ'}" Style="{DynamicResource TypographyStatNumber}" FontSize="18"/>
-                                            <TextBlock Text="Phát sinh trong tháng" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Giá trị gồm thuế trong tháng" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -70,9 +70,9 @@
                                             <Border Background="#D1FAE5" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="TrendingUp" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#10B981"/>
                                             </Border>
-                                            <TextBlock Text="DOANH THU NĂM" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="HÓA ĐƠN BÁN NĂM" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.RevenueYear, StringFormat='{}{0:N0} đ'}" Style="{DynamicResource TypographyStatNumber}" FontSize="18"/>
-                                            <TextBlock Text="Doanh thu tích lũy năm nay" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Giá trị gồm thuế trong năm" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -116,7 +116,7 @@
                                 <!-- Cột 1: Doanh thu vs Chi phí -->
                                 <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Doanh thu vs Chi phí (6 tháng qua)" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
+                                        <TextBlock Text="Giá trị hóa đơn bán và mua (6 tháng, gồm thuế)" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
                                         <Grid Height="280">
                                             <lvc:CartesianChart Series="{Binding RevenueExpenseSeries}" XAxes="{Binding RevenueExpenseXAxes}"/>
                                         </Grid>
@@ -189,7 +189,7 @@
                                                 <materialDesign:PackIcon Kind="PackageVariant" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashProductIconBrush}"/>
                                             </Border>
                                             <TextBlock Text="SẢN PHẨM TRONG KHO" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
-                                            <TextBlock Text="{Binding Stats.TotalInventoryCount, StringFormat='N0'}" Style="{DynamicResource TypographyStatNumber}"/>
+                                            <TextBlock Text="{Binding Stats.TotalInventoryCount, StringFormat='{}{0:#,##0.##}'}" Style="{DynamicResource TypographyStatNumber}"/>
                                             <TextBlock Text="Tổng sản lượng hiện tại" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>

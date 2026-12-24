@@ -203,7 +203,7 @@ CREATE TABLE dbo.StockIn
     CONSTRAINT FK_StockIn_CreatedBy FOREIGN KEY (CreatedBy) REFERENCES dbo.AppUser(Id),
     CONSTRAINT FK_StockIn_ApprovedBy FOREIGN KEY (ApprovedBy) REFERENCES dbo.AppUser(Id),
     CONSTRAINT FK_StockIn_PostedBy FOREIGN KEY (PostedBy) REFERENCES dbo.AppUser(Id),
-    CONSTRAINT CK_StockIn_PurposeCode CHECK (PurposeCode IN (N'Purchase', N'OpeningBalance'))
+    CONSTRAINT CK_StockIn_PurposeCodeV2 CHECK (PurposeCode IN (N'Purchase', N'OpeningBalance', N'Adjustment', N'WarrantyReceive'))
 );
 GO
 
@@ -247,7 +247,7 @@ CREATE TABLE dbo.StockOut
     CONSTRAINT FK_StockOut_CreatedBy FOREIGN KEY (CreatedBy) REFERENCES dbo.AppUser(Id),
     CONSTRAINT FK_StockOut_ApprovedBy FOREIGN KEY (ApprovedBy) REFERENCES dbo.AppUser(Id),
     CONSTRAINT FK_StockOut_PostedBy FOREIGN KEY (PostedBy) REFERENCES dbo.AppUser(Id),
-    CONSTRAINT CK_StockOut_PurposeCode CHECK (PurposeCode IN (N'Sale', N'WarrantyReplacement'))
+    CONSTRAINT CK_StockOut_PurposeCodeV2 CHECK (PurposeCode IN (N'Sale', N'WarrantyReplacement', N'Adjustment'))
 );
 GO
 
@@ -302,6 +302,7 @@ CREATE TABLE dbo.StockCountLine
     SystemQuantity   DECIMAL(18,2) NOT NULL,
     CountedQuantity  DECIMAL(18,2) NOT NULL,
     VarianceQuantity DECIMAL(18,2) NOT NULL,
+    SerialNumbers    NVARCHAR(MAX) NULL,
     CONSTRAINT FK_StockCountLine_Session FOREIGN KEY (SessionId) REFERENCES dbo.StockCountSession(Id),
     CONSTRAINT FK_StockCountLine_Product FOREIGN KEY (ProductId) REFERENCES dbo.Product(Id)
 );

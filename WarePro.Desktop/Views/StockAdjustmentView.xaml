@@ -134,7 +134,7 @@
                     
                     <DataGrid Grid.Row="0" ItemsSource="{Binding AdjustmentList}" AutoGenerateColumns="False" 
                               CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"
-                              Style="{StaticResource AppDataGridStyle}">
+                             >
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding DocumentCode}" Width="150" FontWeight="SemiBold">
                                 <DataGridTextColumn.Header>
@@ -334,9 +334,8 @@
 
                     <!-- Lines DataGrid -->
                     <DataGrid Grid.Row="0" ItemsSource="{Binding Lines}" AutoGenerateColumns="False" 
-                               CanUserAddRows="False" SelectionMode="Single" Style="{StaticResource AppDataGridStyle}"
-                               RowHeight="60">dRows="False" SelectionMode="Single" Style="{StaticResource AppDataGridStyle}"
-                              RowHeight="60">
+                               CanUserAddRows="False" SelectionMode="Single"
+                               RowHeight="60">
                         <DataGrid.Columns>
                             <!-- Product Selection -->
                             <DataGridTemplateColumn Header="SẢN PHẨM" Width="2*">

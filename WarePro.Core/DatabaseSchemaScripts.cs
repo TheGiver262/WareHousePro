@@ -154,6 +154,22 @@ public static class DatabaseSchemaScripts
 
         IF COL_LENGTH(N'dbo.StockAdjustmentLine', N'DraftSerials') IS NULL
             ALTER TABLE dbo.StockAdjustmentLine ADD DraftSerials NVARCHAR(4000) NULL;
+        -- Validate the wider, explicit allowlist before removing the obsolete constraint.
+        -- Never update existing documents or temporarily leave them unconstrained.
+        IF OBJECT_ID(N'dbo.CK_StockIn_PurposeCodeV2', N'C') IS NULL
+            ALTER TABLE dbo.StockIn WITH CHECK ADD CONSTRAINT CK_StockIn_PurposeCodeV2
+                CHECK (PurposeCode IN (N'Purchase', N'OpeningBalance', N'Adjustment', N'WarrantyReceive'));
+        ALTER TABLE dbo.StockIn WITH CHECK CHECK CONSTRAINT CK_StockIn_PurposeCodeV2;
+        IF EXISTS(SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.StockIn') AND name=N'CK_StockIn_PurposeCode')
+            ALTER TABLE dbo.StockIn DROP CONSTRAINT CK_StockIn_PurposeCode;
+        IF OBJECT_ID(N'dbo.CK_StockOut_PurposeCodeV2', N'C') IS NULL
+            ALTER TABLE dbo.StockOut WITH CHECK ADD CONSTRAINT CK_StockOut_PurposeCodeV2
+                CHECK (PurposeCode IN (N'Sale', N'WarrantyReplacement', N'Adjustment'));
+        ALTER TABLE dbo.StockOut WITH CHECK CHECK CONSTRAINT CK_StockOut_PurposeCodeV2;
+        IF EXISTS(SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.StockOut') AND name=N'CK_StockOut_PurposeCode')
+            ALTER TABLE dbo.StockOut DROP CONSTRAINT CK_StockOut_PurposeCode;
+        IF COL_LENGTH(N'dbo.StockCountLine', N'SerialNumbers') IS NULL
+            ALTER TABLE dbo.StockCountLine ADD SerialNumbers NVARCHAR(MAX) NULL;
         IF COL_LENGTH(N'dbo.StockIn', N'StockCountLineId') IS NULL
             ALTER TABLE dbo.StockIn ADD StockCountLineId INT NULL;
         IF COL_LENGTH(N'dbo.StockIn', N'StockCountSessionId') IS NULL
@@ -654,6 +670,7 @@ public static class DatabaseSchemaScripts
                 (N'StockLedger', N'SourceDocumentId', N'int', 4, 10, 0, 0),
                 (N'StockLedger', N'Quantity', N'decimal', 9, 18, 2, 0),
                 (N'StockAdjustmentLine', N'DraftSerials', N'nvarchar', 8000, 0, 0, 1),
+                (N'StockCountLine', N'SerialNumbers', N'nvarchar', -1, 0, 0, 1),
                 (N'StockIn', N'StockCountLineId', N'int', 4, 10, 0, 1),
                 (N'StockIn', N'StockCountSessionId', N'int', 4, 10, 0, 1),
                 (N'StockOut', N'StockCountLineId', N'int', 4, 10, 0, 1),
@@ -773,6 +790,8 @@ public static class DatabaseSchemaScripts
             SELECT expected.ConstraintName
             FROM (VALUES
                 (N'CK_Product_DefaultPrice_NonNegative'),
+                (N'CK_StockIn_PurposeCodeV2'),
+                (N'CK_StockOut_PurposeCodeV2'),
                 (N'CK_ProductUnit_ConversionFactor_Positive'),
                 (N'CK_StockBalance_OnHand_NonNegative'),
                 (N'CK_PurchaseInvoice_PaymentStatus'),

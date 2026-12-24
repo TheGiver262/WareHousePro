@@ -30,7 +30,7 @@ public sealed class StockReversalService
         CancellationToken cancellationToken = default) =>
         ReverseDocumentAsync(
             sourceType,
-            sourceId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "ID:" + sourceId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "SYSTEM-REVERSAL",
             userId,
             operationId,
@@ -197,18 +197,28 @@ public sealed class StockReversalService
         string sourceReference,
         CancellationToken cancellationToken)
     {
-        if (int.TryParse(sourceReference, out var sourceId) && sourceId > 0)
-            return sourceId;
+        bool explicitId = sourceReference.StartsWith("ID:", StringComparison.OrdinalIgnoreCase);
+        bool explicitCode = sourceReference.StartsWith("CODE:", StringComparison.OrdinalIgnoreCase);
+        var value = explicitId ? sourceReference[3..].Trim()
+            : explicitCode ? sourceReference[5..].Trim() : sourceReference;
+        var numeric = int.TryParse(value, System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out var parsed) && parsed > 0;
+        if (explicitId && !numeric || value.Length == 0)
+            throw new InventoryDomainException("Mã hoặc ID chứng từ không hợp lệ.");
 
-        sourceId = sourceType == "StockIn"
-            ? await db.StockIns.Where(item => item.DocumentCode == sourceReference)
-                .Select(item => item.Id).SingleOrDefaultAsync(cancellationToken)
-            : await db.StockOuts.Where(item => item.DocumentCode == sourceReference)
-                .Select(item => item.Id).SingleOrDefaultAsync(cancellationToken);
-
-        if (sourceId <= 0)
+        var docs = sourceType == "StockIn"
+            ? db.StockIns.Select(d => new { d.Id, d.DocumentCode })
+            : db.StockOuts.Select(d => new { d.Id, d.DocumentCode });
+        // An unqualified numeric token may identify two legitimate, different documents.
+        // Never post an irreversible movement until a unique document is identified.
+        var matches = await docs.Where(d =>
+                (!explicitId && d.DocumentCode == value) || (!explicitCode && numeric && d.Id == parsed))
+            .Select(d => d.Id).Take(2).ToListAsync(cancellationToken);
+        if (matches.Count > 1)
+            throw new InventoryDomainException("Giá trị này vừa là mã vừa là ID của hai chứng từ khác nhau. Hãy dùng CODE: hoặc ID: để chỉ rõ chứng từ.");
+        if (matches.Count == 0)
             throw new InventoryDomainException("Không tìm thấy chứng từ kho cần đảo.");
-        return sourceId;
+        return matches[0];
     }
 
     private static async Task<bool> HasCommittedReversalAsync(
@@ -441,9 +451,13 @@ public sealed class StockReversalService
         EnsureSerialCountsMatch(
             stockOutLines.Select(line => (line.ProductId, line.BaseQuantity)),
             stockOutSerials);
+        // Missing stock is marked Inactive, unlike a sale, which is marked Sold.
+        // Only accept the exact status expected from the specific original document.
+        var purpose = db.StockOuts.Where(d => d.Id == sourceId).Select(d => d.PurposeCode).Single();
+        var expectedStatus = purpose == "Adjustment" ? "Inactive" : "Sold";
         foreach (var serial in stockOutSerials)
         {
-            if (serial.CurrentStatus != "Sold" || serial.CurrentWarehouseId.HasValue)
+            if (serial.CurrentStatus != expectedStatus || serial.CurrentWarehouseId.HasValue)
             {
                 throw new InventoryDomainException(
                     $"Serial {serial.SerialNumber} đã phát sinh nghiệp vụ sau phiếu xuất.");
