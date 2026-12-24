@@ -64,8 +64,9 @@ foreach($stage in 'G0','G1','G2','G3','G4','G5'){
     }
 }
 $requiredProofs=@{
+    G0=@('g0-stage-contract.log','g0-publish-contract.log')
     G1=@('g1-unit.trx')
-    G2=@('g2-sql-schema.trx','g2-setup-helper.trx','g2-desktop-real-sql.trx')
+    G2=@('g2-sql-schema.trx','g2-setup-helper.trx','g2-sql-readiness.trx','g2-sql-permission.trx','g2-desktop-real-sql.trx')
     G3=@('g3-business-cycle.trx','g3-wpf-localization.trx','wpf-smoke.json')
     G5=@('vm-smoke.json')
 
@@ -84,7 +85,7 @@ foreach($stage in $requiredProofs.Keys){
         if($found.Count -ne 1){throw "Missing or duplicate receipt evidence: $stage $name"}
     }
 }
-foreach($entry in @{ 'g1-unit.trx'=1000; 'g2-sql-schema.trx'=25; 'g2-setup-helper.trx'=9; 'g2-desktop-real-sql.trx'=9; 'g3-business-cycle.trx'=2; 'g3-wpf-localization.trx'=1 }.GetEnumerator()){
+foreach($entry in @{ 'g1-unit.trx'=1000; 'g2-sql-schema.trx'=25; 'g2-setup-helper.trx'=9; 'g2-sql-readiness.trx'=9; 'g2-sql-permission.trx'=7; 'g2-desktop-real-sql.trx'=9; 'g3-business-cycle.trx'=2; 'g3-wpf-localization.trx'=1 }.GetEnumerator()){
     $null=Read-WareProTrx (Join-Path $run $entry.Key) $entry.Value
 }
 Assert-WareProDesktopSqlCoverage (Join-Path $run 'g2-desktop-real-sql.trx') | Out-Null
@@ -112,7 +113,7 @@ if(!$receipt.bootstrap){
     $null=Assert-WareProManifestArtifact $source (Join-Path $run 'previous-warepro-update.json') (Join-Path $run 'previous-warepro-update.json.sig') $receipt.previousRelease.version $vm.previousInstallerSha256 $previousBytes
 }
 if($receipt.vmId -notmatch '^[a-fA-F0-9-]{36}$'){throw 'Approved VM ID absent in release receipt.'}
-Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit
+Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit -EvidenceRoot $run
 $compilerProof=@($receipt.stages.G4.evidence|Where-Object {$_.PSObject.Properties['compilerVersion'] -and $_.PSObject.Properties['probeLog']})
 $compilerLog=Join-Path $run 'inno-compiler-probe.log'
 if($compilerProof.Count -ne 1 -or [version]$compilerProof[0].compilerVersion -lt [version]'6.5.0' -or $compilerProof[0].signature -cne 'Valid' -or

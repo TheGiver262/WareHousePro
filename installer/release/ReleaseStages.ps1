@@ -132,8 +132,45 @@ public static class WareProReleaseMetadata {
     }
     return [WareProReleaseMetadata]::PublisherPin((Resolve-Path -LiteralPath $Path).Path)
 }
+function Assert-WareProHistoricalFixtureEvidence {
+    param($Proof,[string]$Directory,[string]$EvidenceRoot,[string]$PreviousBaselineCommit,[string]$PreviousHash,[long]$PreviousArtifactBytes)
+    if($Proof.historicalProvisioning -cne 'verified-historical-helper-plus-actual-client'){throw 'Historical app-only fixture provenance missing.'}
+    $h=$Proof.historicalEvidence
+    $files=[ordered]@{'historical-baseline-receipt.json'=$h.receiptSha256;'historical-helper-manifest.json'=$h.manifestSha256;'historical-compile-unsigned.log'=$h.compilerLogSha256;'historical-helper.zip'=$h.archiveSha256}
+    foreach($pair in $files.GetEnumerator()){
+        $path=Join-Path $Directory $pair.Key
+        if($pair.Value -cnotmatch '^[a-f0-9]{64}$' -or !(Test-Path -LiteralPath $path -PathType Leaf) -or ((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $pair.Value){throw "Historical evidence hash invalid: $($pair.Key)"}
+    }
+    $baselinePath=Join-Path $EvidenceRoot 'bootstrap-baseline-receipt.json'
+    if((Get-FileHash -LiteralPath $baselinePath).Hash.ToLowerInvariant() -cne $h.receiptSha256){throw 'Historical receipt differs from approved baseline receipt.'}
+    $old=Get-Content -LiteralPath $baselinePath -Raw|ConvertFrom-Json
+    if($old.sourceCommit -cne $PreviousBaselineCommit -or $old.artifactSha256 -cne $PreviousHash -or $old.artifactBytes -ne $PreviousArtifactBytes -or $old.version -cne '1.2.0'){throw 'Historical fixture baseline identity mismatch.'}
+    $log=@($old.evidence | Where-Object {$_.PSObject.Properties['file'] -and $_.file -ceq 'compile-unsigned.log'})
+    if($log.Count -ne 1 -or $log[0].sha256 -cne $h.compilerLogSha256){throw 'Historical compiler log not bound to original baseline receipt.'}
+    $manifest=Get-Content -LiteralPath (Join-Path $Directory 'historical-helper-manifest.json') -Raw|ConvertFrom-Json
+    $rows=@($manifest.helper.files)
+    if($rows.Count -le 0 -or $manifest.helper.count -ne $rows.Count -or $rows.Count -ne $h.helperFileCount -or $manifest.helper.bytes -ne $h.helperBytes -or @($manifest.helper.missingCompilerInput).Count){throw 'Historical helper manifest count/bytes invalid.'}
+    $archivePath=Join-Path $Directory 'historical-helper.zip'
+    if((Get-Item -LiteralPath $archivePath).Length -ne $h.archiveBytes){throw 'Historical helper archive length differs.'}
+    $zip=[IO.Compression.ZipFile]::OpenRead($archivePath)
+    try{
+        $entries=@{};foreach($entry in $zip.Entries){if(!$entry.Name){continue};$entryName=$entry.FullName.Replace('\','/');if($entryName -match '(^/|(^|/)\.\.(/|$)|:)' -or $entries.ContainsKey($entryName)){throw 'Unsafe or duplicate historical archive path.'};$entries[$entryName]=$entry}
+        if($entries.Count -ne $rows.Count){throw 'Historical archive file count differs.'}
+        $sum=[long]0;$seen=@{};$helperFound=$false
+        foreach($row in $rows){
+            $name=([string]$row.file).Replace('\','/')
+            if(!$name -or $name -match '(^/|(^|/)\.\.(/|$)|:)' -or $seen.ContainsKey($name) -or !$entries.ContainsKey($name) -or $row.compilerLogInput -isnot [bool] -or !$row.compilerLogInput -or $row.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw 'Invalid historical manifest/archive input.'}
+            $seen[$name]=$true;$entry=$entries[$name];if($entry.Length -ne [long]$row.bytes){throw 'Historical archive entry length differs.'};$sum += $entry.Length
+            $stream=$entry.Open();try{$actual=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant()}finally{$stream.Dispose()}
+            if($actual -cne $row.sha256){throw 'Historical archive content differs.'}
+            if($name -ceq 'WarePro.SetupHelper.exe'){$helperFound=$actual -ceq $h.setupHelperSha256}
+        }
+        if(!$helperFound -or $sum -ne $h.helperBytes){throw 'Historical helper identity or size differs.'}
+    }finally{$zip.Dispose()}
+    return $h
+}
 function Assert-WareProVmEvidence {
-    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit)
+    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[Parameter(Mandatory)][string]$EvidenceRoot)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
        $Proof.artifactSha256 -cne $Hash -or $Proof.previousInstallerSha256 -cne $PreviousHash -or
        $Proof.vmId -ine $VmId -or $Proof.artifactBytes -ne $ArtifactBytes -or $Proof.previousInstallerBytes -ne $PreviousArtifactBytes -or
@@ -142,8 +179,78 @@ function Assert-WareProVmEvidence {
     }
     if($Proof.bootstrap -isnot [bool] -or $Proof.bootstrap -ne [bool]$FirstReleaseBootstrap){throw 'VM proof bootstrap mode mismatch.'}
     if($FirstReleaseBootstrap -and $Proof.previousBaselineCommit -cne $PreviousBaselineCommit){throw 'VM proof does not match approved bootstrap source commit.'}
-    foreach($name in 'freshFull','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){
+    foreach($name in 'freshFull','serverRole','standaloneRole','reboot','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){
         if($Proof.tests.$name -isnot [bool] -or !$Proof.tests.$name){throw "Missing passed Windows VM test: $name"}
+    }
+    if($Proof.additionalChecks.bootstrapLogin -isnot [bool] -or !$Proof.additionalChecks.bootstrapLogin){throw 'Actual bootstrap authentication challenge not proven.'}
+    # Every claimed lifecycle step is backed by a distinct hash-bound guest receipt.
+    if($Proof.runId -cnotmatch '^[a-f0-9]{32}$' -or $Proof.evidenceDirectory -cne ('vm-evidence-'+$Proof.runId)){throw 'Missing safe VM evidence directory.'}
+    $directory=Join-Path (Resolve-Path -LiteralPath $EvidenceRoot).Path $Proof.evidenceDirectory
+    if(!(Test-Path -LiteralPath $directory -PathType Container)){throw 'VM evidence directory missing.'}
+    if((Get-Item -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'VM evidence directory must not be a reparse point.'}
+    $historicalProof=$null
+    if($FirstReleaseBootstrap){$historicalProof=Assert-WareProHistoricalFixtureEvidence $Proof $directory $EvidenceRoot $PreviousBaselineCommit $PreviousHash $PreviousArtifactBytes}
+    $steps=@($Proof.steps)
+    $expected=[Collections.Generic.List[string]]::new()
+    function AppendSteps([string[]]$names){foreach($n in $names){$expected.Add($n)}}
+    function NextIs([string]$name){$steps.Count -gt $expected.Count -and $steps[$expected.Count].step -ceq $name}
+    AppendSteps @('Identity','FreshStandalone')
+    $hasResume=NextIs 'InteractiveReady'
+    if($hasResume){AppendSteps @('InteractiveReady','ResumeStandalone')}
+    AppendSteps @('Uninstall','Client','CaptureBoot','RebootProof','Identity','BootstrapSql')
+    if(NextIs 'SqlBootstrapAfter'){AppendSteps @('SqlBootstrapAfter')}
+    AppendSteps @('InteractiveReady','FreshServer','Identity','BootstrapSql')
+    if(NextIs 'SqlBootstrapAfter'){AppendSteps @('SqlBootstrapAfter')}
+    AppendSteps @('InteractiveReady')
+    if($FirstReleaseBootstrap){AppendSteps @('HistoricalPrepare','HistoricalClient')}else{AppendSteps @('Historical')}
+    AppendSteps @('ForceRollback','Upgrade','Uninstall','RestoredIdentity')
+    if($steps.Count -ne $expected.Count){throw 'VM lifecycle step count differs.'}
+    $actualGuid=[guid]$VmId
+    $hex=[Convert]::ToHexString($actualGuid.ToByteArray()).ToLowerInvariant()
+    $altGuid=$hex.Substring(0,8)+'-'+$hex.Substring(8,4)+'-'+$hex.Substring(12,4)+'-'+$hex.Substring(16,4)+'-'+$hex.Substring(20,12)
+    if($Proof.vmAlternativeId -ine $altGuid -or ($Proof.guestUuid -ine $VmId -and $Proof.guestUuid -ine $altGuid)){throw 'VM UUID representation differs.'}
+    $oldInstalled=$null
+    for($i=0;$i -lt $expected.Count;$i++){
+        $step=$steps[$i];$name=$expected[$i];$guestStep=if($name -ceq 'RestoredIdentity'){'Identity'}else{$name}
+        $filename='{0:D2}-{1}.json' -f ($i+1),$guestStep
+        if($step.step -cne $name -or $step.guestStep -cne $guestStep -or $step.receipt -cne $filename -or $step.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw "VM step mismatch: $name"}
+        $path=Join-Path $directory $filename
+        if(!(Test-Path -LiteralPath $path -PathType Leaf) -or ((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $step.sha256){throw "VM step digest mismatch: $name"}
+        $r=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
+        $status=if(($hasResume -and $name -ceq 'FreshStandalone') -or ($name -ceq 'BootstrapSql' -and $i+1 -lt $expected.Count -and $expected[$i+1] -ceq 'SqlBootstrapAfter')){'RestartRequired'}else{'Passed'}
+        if($r.step -cne $guestStep -or $r.status -cne $status -or $r.runId -cne $Proof.runId -or $r.commit -cne $Commit -or $r.previousInstallerSha256 -cne $PreviousHash -or $r.artifactBytes -ne $ArtifactBytes -or $r.previousInstallerBytes -ne $PreviousArtifactBytes -or $r.artifactSha256 -cne $Hash -or $r.guest -cne 'WAREPRO-QA' -or ($r.guestUuid -ine $VmId -and $r.guestUuid -ine $altGuid) -or $r.guestOs -notmatch 'Windows Server|Windows 1[01]'){throw "VM guest identity or result differs: $name"}
+        if($name -in @('FreshStandalone','ResumeStandalone','FreshServer') -and ($r.callerSecretFileUnchanged -isnot [bool] -or !$r.callerSecretFileUnchanged)){throw 'Caller-owned bootstrap input preservation not proven.'}
+        if($status -ceq 'RestartRequired'){
+            if($name -ceq 'BootstrapSql'){if($r.sqlInstallerExit -ne 3010 -or $r.sqlBootstrapRestartRequired -isnot [bool] -or !$r.sqlBootstrapRestartRequired){throw 'Missing actual offline SQL 3010 evidence.'}}
+            elseif($r.pendingFullResume -isnot [bool] -or !$r.pendingFullResume){throw 'Missing actual restart pending evidence.'}
+            continue
+        }
+        if($name -ceq 'InteractiveReady'){if($r.consoleInteractiveVerified -isnot [bool] -or !$r.consoleInteractiveVerified -or $r.interactiveUserPresent -isnot [bool] -or !$r.interactiveUserPresent){throw 'Guest interactive desktop not proven.'};continue}
+        if($name -ceq 'SqlBootstrapAfter'){if($r.rebooted -isnot [bool] -or !$r.rebooted -or $r.sqlService -cne 'Running' -or $r.sqlVersion -notmatch '^16\.' -or [datetimeoffset]$r.bootUtc -le [datetimeoffset]$r.priorBootUtc){throw 'Offline SQL 3010 reboot/ready evidence invalid.'};continue}
+        if($name -in @('Identity','RestoredIdentity')){if($r.identityVerified -isnot [bool] -or !$r.identityVerified){throw 'Clean guest identity not proven.'};continue}
+        if($name -ceq 'BootstrapSql'){if($r.sqlInstallerExit -ne 0 -or $r.sqlService -cne 'Running' -or $r.sqlVersion -notmatch '^16\.'){throw 'Actual SQL Server 2022 fixture not proven.'};continue}
+        if($r.databaseIntegrity -isnot [bool] -or !$r.databaseIntegrity){throw "Database integrity not proven: $name"}
+        if($name -in @('FreshStandalone','ResumeStandalone','FreshServer','Client','Upgrade','RebootProof')){
+            if($r.installedVersion -cne ($Version+'+'+$Commit)){throw "Installed candidate version not proven: $name"}
+        }
+        if($name -in @('FreshStandalone','ResumeStandalone','FreshServer','Historical','HistoricalPrepare','HistoricalClient')){
+            if($r.credentialsNotLeaked -isnot [bool] -or !$r.credentialsNotLeaked){throw "Synthetic credential check missing: $name"}
+        }
+        if($name -ceq 'HistoricalPrepare'){
+            if(!$historicalProof -or $r.historicalProvisioning -cne $Proof.historicalProvisioning -or $r.historicalHelperManifestSha256 -cne $historicalProof.manifestSha256 -or $r.historicalHelperArchiveSha256 -cne $historicalProof.archiveSha256 -or $r.historicalCompilerLogSha256 -cne $historicalProof.compilerLogSha256 -or $r.historicalSetupHelperSha256 -cne $historicalProof.setupHelperSha256 -or $r.historicalSchemaVersion -ne 12 -or $r.historicalAppliedByVersion -cne '1.2.0'){throw 'Historical helper provisioning evidence invalid.'}
+        }
+        if($name -ceq 'HistoricalClient'){
+            if(!$historicalProof -or $r.historicalProvisioning -cne $Proof.historicalProvisioning -or $r.historicalInstalledHelperTreeVerified -isnot [bool] -or !$r.historicalInstalledHelperTreeVerified -or $r.historicalInstalledHelperSha256 -cne $historicalProof.setupHelperSha256 -or $r.installedVersion -cne ('1.2.0+'+$PreviousBaselineCommit)){throw 'Actual historical client provenance invalid.'}
+        }
+        if($name -in @('FreshStandalone','ResumeStandalone','FreshServer') -and ($r.bootstrapAuthChallenge -isnot [bool] -or !$r.bootstrapAuthChallenge)){throw 'Installed bootstrap authentication not proven.'}
+        $expectedRole=switch($name){'FreshStandalone'{'standalone'} 'ResumeStandalone'{'standalone'} 'FreshServer'{'server'} 'Client'{'client'} 'Historical'{'historical'} 'HistoricalClient'{'historical-client'} default{$null}}
+        if($expectedRole -and $r.installerRole -cne $expectedRole){throw "Installed role mismatch: $name"}
+        if($name -in @('FreshStandalone','ResumeStandalone','FreshServer','Client','Historical','HistoricalClient','ForceRollback','Upgrade') -and ($r.windowCreated -isnot [bool] -or !$r.windowCreated)){throw "Actual WPF launch not proven: $name"}
+        if($name -in @('Historical','HistoricalClient')){$oldInstalled=$r.installedVersion;if($oldInstalled -notmatch '^\d+\.\d+\.\d+(?:\+[a-fA-F0-9]{40,64})?$' -or [version]($oldInstalled.Split('+')[0]) -ge [version]$Version){throw 'Historical installed version invalid.'}}
+        if($name -ceq 'ForceRollback' -and ($r.historicalFingerprintsRestored -isnot [bool] -or !$r.historicalFingerprintsRestored -or $r.historicalCoreSha256 -cnotmatch '^[a-f0-9]{64}$' -or $r.historicalAppSha256 -cnotmatch '^[a-f0-9]{64}$')){throw 'Historical executable fingerprint restoration not proven.'}
+        if($name -ceq 'ForceRollback' -and (($r.realRollback -isnot [bool] -or !$r.realRollback) -or $r.installedVersion -cne $oldInstalled)){throw 'Actual rollback to installed historical version not proven.'}
+        if($name -ceq 'RebootProof' -and ($r.rebooted -isnot [bool] -or !$r.rebooted)){throw 'Actual reboot not proven.'}
+        if($name -ceq 'ResumeStandalone' -and ($r.resumedFull -isnot [bool] -or !$r.resumedFull)){throw 'Actual SQL restart resume not proven.'}
     }
 }
 function New-WareProPublicationManifest {

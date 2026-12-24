@@ -26,7 +26,12 @@ param(
     [ValidatePattern('^[0-9a-f]{40}$')][string]$PreviousBaselineCommit,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$PreviousBaselineSha256,
     [string]$PreviousBaselineReceiptPath,
-    [switch]$ConfirmDisposableVm
+    [switch]$ConfirmDisposableVm,
+    [switch]$AllowQaMicrosoftSqlDownload,
+    [string]$SqlMediaPath,
+    [string]$HistoricalPayloadManifestPath,
+    [string]$HistoricalHelperDirectory,
+    [string]$HistoricalCompilerLogPath
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -164,6 +169,8 @@ $actions.G0={
     # Filename-only check, never read or reveal local secrets.
     $sensitive=@(git ls-files | Where-Object {$_ -match '(?i)(^|/)(\.env$|\.env\.(?!example$)|warepro\.settings\.json$)|\.(pfx|p12|pem|key|bak|mdf|ldf|sqlite|sqlite3)$'})
     if($sensitive.Count){throw 'Sensitive file pattern present in tracked source; review before release.'}
+    LocalCommand pwsh @('-NoProfile','-File',(Join-Path $PSScriptRoot 'Test-WareProReleaseStages.ps1')) 'g0-stage-contract'
+    LocalCommand pwsh @('-NoProfile','-File',(Join-Path $PSScriptRoot 'Test-WareProPublishGates.ps1')) 'g0-publish-contract'
     [ordered]@{commit=$receipt.sourceCommit;version=$receipt.version;locked=$receipt.nugetLocked;auditingConfigured=$receipt.nugetAuditEnabled;projects=$projects.Count;gitDirty=$receipt.dirty}
 }
 $actions.G1={
@@ -196,7 +203,9 @@ $actions.G1={
 $actions.G2={
     Start-OwnedSql
     TestSuite 'WarePro.SqlServer.Tests/WarePro.SqlServer.Tests.csproj' 'g2-sql-schema' '' 25
-    TestSuite 'WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj' 'g2-setup-helper' '' 9
+    TestSuite 'WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj' 'g2-setup-helper' 'FullyQualifiedName~MaintenanceLifecycleTests' 9
+    TestSuite 'WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj' 'g2-sql-readiness' 'FullyQualifiedName~SqlReadinessPolicyTests' 9
+    TestSuite 'WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj' 'g2-sql-permission' 'FullyQualifiedName~SqlCreateDatabasePermissionTests' 7
     TestSuite 'WarePro.Desktop.Tests/WarePro.Desktop.Tests.csproj' 'g2-desktop-real-sql' 'Category=SqlServerConcurrency' 9
     Assert-WareProDesktopSqlCoverage (Join-Path $run 'g2-desktop-real-sql.trx')
 }
@@ -339,13 +348,15 @@ $actions.G5={
         $receipt.previousRelease=[ordered]@{version=$oldManifest.version;sha256=$oldHash;bytes=(Get-Item -LiteralPath $oldInstaller).Length}
     }
     if(Test-Path -LiteralPath (Join-Path $run 'vm-smoke.json')){throw 'Refusing stale VM proof.'}
-    # Credentials are PSCredential in process; never serialize them to receipt or CLI.
+    # Credentials are PSCredential in this process; the isolated VMware VIX guest runner uses its synthetic QA account transiently in vmrun arguments. Never serialize credentials to receipts or use real accounts.
     $oldSize=(Get-Item -LiteralPath $oldInstaller).Length
     $receipt.vmId=([guid]$VmId).ToString()
-    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit | Out-Null
+    $historicalArgs=@{}
+    if($FirstReleaseBootstrap){$historicalArgs=@{HistoricalBaselineReceiptPath=$PreviousBaselineReceiptPath;HistoricalPayloadManifestPath=$HistoricalPayloadManifestPath;HistoricalHelperDirectory=$HistoricalHelperDirectory;HistoricalCompilerLogPath=$HistoricalCompilerLogPath}}
+    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowQaMicrosoftSqlDownload:$AllowQaMicrosoftSqlDownload -SqlMediaPath $SqlMediaPath @historicalArgs | Out-Null
     $vmEvidence=Join-Path $run 'vm-smoke.json'
     $proof=Get-Content -LiteralPath $vmEvidence -Raw|ConvertFrom-Json
-    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit
+    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -EvidenceRoot $run
     if((Get-FileHash -LiteralPath $state.installer).Hash.ToLowerInvariant() -cne $hash){throw 'Installer changed during VM rehearsal.'}
     [ordered]@{vmEvidence='vm-smoke.json';sha256=(Get-FileHash -LiteralPath $vmEvidence).Hash.ToLowerInvariant()}
 }

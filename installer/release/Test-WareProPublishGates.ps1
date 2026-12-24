@@ -25,27 +25,83 @@ $bad=Copy-Object $r;$bad.stages.G5.status='Blocked';Reject {Assert-WareProPublis
 $bad=Copy-Object $r;$bad.artifact.devOnly=$true;Reject {Assert-WareProPublishReceipt $bad $commit '1.2.1' $pin $hash 123} 'QA artifact'
 Reject {Assert-WareProPublishReceipt $r ('0'*40) '1.2.1' $pin $hash 123} 'mismatched commit'
 Reject {Assert-WareProPublishReceipt $r $commit '1.2.1' $pin ('0'*64) 123} 'mismatched bytes'
-$tests=[ordered]@{}; foreach($name in 'freshFull','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){$tests[$name]=$true}
+$tests=[ordered]@{}; foreach($name in 'freshFull','serverRole','standaloneRole','reboot','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){$tests[$name]=$true}
 $vmId=[guid]::NewGuid().ToString()
 $oldHash='c'*64
-$vm=[pscustomobject]@{status='Passed';commit=$commit;version='1.2.1';artifactSha256=$hash;previousInstallerSha256=$oldHash;vmId=$vmId;artifactBytes=123;previousInstallerBytes=99;installerAuthenticode='NotSigned';actualWindowsGuest=$true;checkpointRestored=$true;bootstrap=$false;previousBaselineCommit='' ;tests=[pscustomobject]$tests}
-Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned
-$bad=Copy-Object $vm;$bad.tests.forcedUpgradeRollback=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned} 'rollback absent'
-$bad=Copy-Object $vm;$bad.checkpointRestored=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned} 'checkpoint not restored'
+$vm=[pscustomobject]@{status='Passed';commit=$commit;version='1.2.1';artifactSha256=$hash;previousInstallerSha256=$oldHash;vmId=$vmId;artifactBytes=123;previousInstallerBytes=99;installerAuthenticode='NotSigned';actualWindowsGuest=$true;checkpointRestored=$true;bootstrap=$false;previousBaselineCommit='' ;tests=[pscustomobject]$tests;additionalChecks=[pscustomobject]@{bootstrapLogin=$true}}
+# Synthetic validation-only receipts are isolated from the release output directory.
+$vmFixture=Join-Path $env:TEMP ('warepro-vm-fixture-'+[guid]::NewGuid().ToString('N'))
+$vm|Add-Member -NotePropertyName runId -NotePropertyValue ([guid]::NewGuid().ToString('N'))
+$vm|Add-Member -NotePropertyName evidenceDirectory -NotePropertyValue ('vm-evidence-'+$vm.runId)
+$guidHex=[Convert]::ToHexString(([guid]$vmId).ToByteArray()).ToLowerInvariant()
+$alternate=$guidHex.Substring(0,8)+'-'+$guidHex.Substring(8,4)+'-'+$guidHex.Substring(12,4)+'-'+$guidHex.Substring(16,4)+'-'+$guidHex.Substring(20,12)
+$vm|Add-Member -NotePropertyName vmAlternativeId -NotePropertyValue $alternate
+$vm|Add-Member -NotePropertyName guestUuid -NotePropertyValue $vmId
+$vm|Add-Member -NotePropertyName steps -NotePropertyValue @()
+$vmEvidence=Join-Path $vmFixture $vm.evidenceDirectory
+$null=[IO.Directory]::CreateDirectory($vmEvidence)
+function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames){
+    $fixture.steps=@()
+    for($i=0;$i -lt $stepNames.Count;$i++){
+        $name=$stepNames[$i];$guestStep=if($name -eq 'RestoredIdentity'){'Identity'}else{$name}
+        $guestVersion=if($name -in @('Historical','HistoricalClient','ForceRollback')){'1.2.0+'+$commit}else{'1.2.1+'+$commit}
+        $role=switch($name){'FreshStandalone'{'standalone'} 'ResumeStandalone'{'standalone'} 'FreshServer'{'server'} 'Client'{'client'} 'Historical'{'historical'} 'HistoricalClient'{'historical-client'} default{''}}
+        $restart=($i+1 -lt $stepNames.Count -and (($name -eq 'FreshStandalone' -and $stepNames[$i+1] -eq 'InteractiveReady') -or ($name -eq 'BootstrapSql' -and $stepNames[$i+1] -eq 'SqlBootstrapAfter')))
+        $status=if($restart){'RestartRequired'}else{'Passed'};$sqlExit=if($restart -and $name -eq 'BootstrapSql'){3010}else{0}
+        $receipt=[ordered]@{runId=$fixture.runId;commit=$commit;previousInstallerSha256=$oldHash;artifactBytes=123;previousInstallerBytes=99;installerRole=$role;status=$status;step=$guestStep;guest='WAREPRO-QA';guestUuid=$vmId;guestOs='Windows Server 2022';artifactSha256=$hash;databaseIntegrity=$true;installedVersion=$guestVersion;credentialsNotLeaked=$true;bootstrapAuthChallenge=$true;callerSecretFileUnchanged=$true;windowCreated=$true;identityVerified=$true;sqlVersion='16.0.1000.6';sqlService='Running';sqlInstallerExit=$sqlExit;sqlBootstrapRestartRequired=$restart;pendingFullResume=$restart;resumedFull=$true;consoleInteractiveVerified=$true;interactiveUserPresent=$true;priorBootUtc='2026-12-24T01:00:00Z';bootUtc='2026-12-24T01:01:00Z';rebooted=$true;realRollback=$true;historicalFingerprintsRestored=$true;historicalAppSha256=('d'*64);historicalCoreSha256=('e'*64)}
+        if($name -in @('HistoricalPrepare','HistoricalClient')){
+            $h=$fixture.historicalEvidence;$receipt.historicalProvisioning=$fixture.historicalProvisioning
+            $receipt.historicalHelperManifestSha256=$h.manifestSha256;$receipt.historicalHelperArchiveSha256=$h.archiveSha256;$receipt.historicalCompilerLogSha256=$h.compilerLogSha256;$receipt.historicalSetupHelperSha256=$h.setupHelperSha256;$receipt.historicalSchemaVersion=12;$receipt.historicalAppliedByVersion='1.2.0';$receipt.historicalInstalledHelperTreeVerified=$true;$receipt.historicalInstalledHelperSha256=$h.setupHelperSha256
+        }
+        $filename='{0:D2}-{1}.json' -f ($i+1),$guestStep;$path=Join-Path $directory $filename
+        $receipt|ConvertTo-Json|Set-Content -LiteralPath $path -Encoding utf8
+        $fixture.steps+=@([pscustomobject]@{step=$name;guestStep=$guestStep;receipt=$filename;sha256=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()})
+    }
+}
+$stepNames=@('Identity','FreshStandalone','Uninstall','Client','CaptureBoot','RebootProof','Identity','BootstrapSql','InteractiveReady','FreshServer','Identity','BootstrapSql','InteractiveReady','Historical','ForceRollback','Upgrade','Uninstall','RestoredIdentity')
+Write-SyntheticVmSteps $vm $vmEvidence $stepNames
+Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture
+$bad=Copy-Object $vm;$bad.tests.forcedUpgradeRollback=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'rollback absent'
+$bad=Copy-Object $vm;$bad.checkpointRestored=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'checkpoint not restored'
 Reject {& "$PSScriptRoot/Publish-WareProRelease.ps1" -ReceiptPath 'does-not-exist' -ExpectedGitHubLogin qa -ConfirmRepository 'TheGiver262/WareHousePro'} 'publication not approved'
 $baseline=[pscustomobject]@{kind='UnsignedBootstrapBaseline';status='Passed';sourceCommit=$commit;sourceClean=$true;version='1.2.0';artifactSha256=$oldHash;devOnly=$true;published=$false;artifactBytes=99;artifactFile='WarePro-Setup-BOOTSTRAP-QA-1.2.0.exe';compilerVersion='6.5.4';sdkVersion='8.0.419';locks=@('WarePro.Core.packages.lock.json','WarePro.Desktop.packages.lock.json','WarePro.SetupHelper.packages.lock.json'|ForEach-Object{[pscustomobject]@{file=$_;sha256=('e'*64)}})}
 Assert-WareProBootstrapBaseline $baseline $commit $oldHash $oldHash '1.2.0'
 Reject {Assert-WareProBootstrapBaseline $baseline $commit $oldHash ('d'*64) '1.2.0'} 'bootstrap baseline hash mismatch'
 $boot=Copy-Object $vm;$boot.bootstrap=$true;$boot.previousBaselineCommit=$commit
-Assert-WareProVmEvidence $boot $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -FirstReleaseBootstrap -PreviousBaselineCommit $commit
-Reject {Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -FirstReleaseBootstrap -PreviousBaselineCommit $commit} 'standard proof cannot count as bootstrap'
+$boot.runId=[guid]::NewGuid().ToString('N');$boot.evidenceDirectory='vm-evidence-'+$boot.runId;$boot.steps=@()
+$bootEvidence=Join-Path $vmFixture $boot.evidenceDirectory;$null=[IO.Directory]::CreateDirectory($bootEvidence)
+$fixturePayload=Join-Path $vmFixture 'synthetic-helper-input';$null=[IO.Directory]::CreateDirectory($fixturePayload)
+$fakeHelper=Join-Path $fixturePayload 'WarePro.SetupHelper.exe';[IO.File]::WriteAllText($fakeHelper,'Synthetic data, never executable')
+$fakeHash=(Get-FileHash -LiteralPath $fakeHelper).Hash.ToLowerInvariant();$fakeSize=(Get-Item -LiteralPath $fakeHelper).Length
+$compiler=Join-Path $bootEvidence 'historical-compile-unsigned.log';'Synthetic compile log for gate unit test only'|Set-Content -LiteralPath $compiler
+$compilerHash=(Get-FileHash -LiteralPath $compiler).Hash.ToLowerInvariant();$baseline|Add-Member -NotePropertyName evidence -NotePropertyValue @([pscustomobject]@{file='compile-unsigned.log';sha256=$compilerHash})
+$baselinePath=Join-Path $vmFixture 'bootstrap-baseline-receipt.json';$baseline|ConvertTo-Json -Depth 9|Set-Content -LiteralPath $baselinePath
+Copy-Item -LiteralPath $baselinePath -Destination (Join-Path $bootEvidence 'historical-baseline-receipt.json')
+$fakeManifest=Join-Path $bootEvidence 'historical-helper-manifest.json';[ordered]@{helper=@{count=1;bytes=$fakeSize;missingCompilerInput=@();files=@(@{file='WarePro.SetupHelper.exe';bytes=$fakeSize;sha256=$fakeHash;compilerLogInput=$true})}}|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $fakeManifest
+$fakeZip=Join-Path $bootEvidence 'historical-helper.zip';[IO.Compression.ZipFile]::CreateFromDirectory($fixturePayload,$fakeZip)
+$boot|Add-Member -NotePropertyName historicalProvisioning -NotePropertyValue 'verified-historical-helper-plus-actual-client'
+$boot|Add-Member -NotePropertyName historicalEvidence -NotePropertyValue ([pscustomobject]@{receiptSha256=(Get-FileHash $baselinePath).Hash.ToLowerInvariant();manifestSha256=(Get-FileHash $fakeManifest).Hash.ToLowerInvariant();compilerLogSha256=$compilerHash;archiveSha256=(Get-FileHash $fakeZip).Hash.ToLowerInvariant();archiveBytes=(Get-Item $fakeZip).Length;helperFileCount=1;helperBytes=$fakeSize;setupHelperSha256=$fakeHash})
+$bootNames=@('Identity','FreshStandalone','InteractiveReady','ResumeStandalone','Uninstall','Client','CaptureBoot','RebootProof','Identity','BootstrapSql','SqlBootstrapAfter','InteractiveReady','FreshServer','Identity','BootstrapSql','SqlBootstrapAfter','InteractiveReady','HistoricalPrepare','HistoricalClient','ForceRollback','Upgrade','Uninstall','RestoredIdentity')
+Write-SyntheticVmSteps $boot $bootEvidence $bootNames
+Assert-WareProVmEvidence $boot $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit
+$bad=Copy-Object $boot;$bad.historicalEvidence.archiveSha256='0'*64;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit} 'historical archive digest mismatch'
+Reject {Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit} 'standard proof cannot count as bootstrap'
 Assert-WareProFeedVersion @() '1.2.1' -FirstReleaseBootstrap
 Reject {Assert-WareProFeedVersion @([pscustomobject]@{tagName='v1.2.0';isDraft=$false;isPrerelease=$false}) '1.2.1' -FirstReleaseBootstrap} 'public feed prohibits bootstrap'
 $bad=Copy-Object $r;$bad.manifestSigningRequired=$false;Reject {Assert-WareProPublishReceipt $bad $commit '1.2.1' $pin $hash 123} 'manifest signature policy absent'
 $bad=Copy-Object $r;$bad.manifestPublicKeySha256='0'*64;Reject {Assert-WareProPublishReceipt $bad $commit '1.2.1' $pin $hash 123} 'wrong embedded pin'
 $bad=Copy-Object $r;$bad.artifact.signed=$true;Reject {Assert-WareProPublishReceipt $bad $commit '1.2.1' $pin $hash 123} 'unsigned EXE falsely marked signed'
-$bad=Copy-Object $vm;$bad.installerAuthenticode='Valid';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned} 'false VM Authenticode claim'
-$bad=Copy-Object $vm;$bad.artifactBytes=122;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned} 'VM artifact byte mismatch'
+$bad=Copy-Object $vm;$bad.installerAuthenticode='Valid';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'false VM Authenticode claim'
+$bad=Copy-Object $vm;$bad.artifactBytes=122;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'VM artifact byte mismatch'
+# Alter a synthetic guest receipt while updating its digest; typed caller evidence must still be rejected.
+$bad=Copy-Object $vm;$step=$bad.steps[1];$path=Join-Path $vmEvidence $step.receipt;$original=[IO.File]::ReadAllText($path)
+try{$v=$original|ConvertFrom-Json;$v.callerSecretFileUnchanged='true';$v|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $path;$step.sha256=(Get-FileHash $path).Hash.ToLowerInvariant();Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'nonboolean caller input preservation'}finally{[IO.File]::WriteAllText($path,$original,[Text.UTF8Encoding]::new($false))}
+$bad=Copy-Object $vm;$bad.additionalChecks.bootstrapLogin=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'bootstrap actual login absent'
+$bad=Copy-Object $vm;$bad.steps[3].sha256='0'*64;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'tampered guest step hash'
+$bad=Copy-Object $vm;$bad.steps[1].step='Historical';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'VM step sequence mismatch'
+$bad=Copy-Object $vm;$bad.evidenceDirectory='..';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'VM evidence path escape'
+$resolvedFixture=(Resolve-Path -LiteralPath $vmFixture).Path
+if([IO.Path]::GetFileName($resolvedFixture) -match '^warepro-vm-fixture-[a-f0-9]{32}$' -and $resolvedFixture.StartsWith([IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){Remove-Item -LiteralPath $resolvedFixture -Recurse -Force}
 $optional=Copy-Object $r;$optional.artifact.signed=$true;$optional.artifact.authenticode='Valid';$optional.artifact.publisherThumbprint='C'*40;$optional.artifact.timestampThumbprint='D'*40
 Assert-WareProPublishReceipt $optional $commit '1.2.1' ('C'*40) $hash 123
 Reject {Assert-WareProPublishReceipt $r $commit '1.2.1' ('C'*40) $hash 123} 'optional Authenticode requested but absent'
