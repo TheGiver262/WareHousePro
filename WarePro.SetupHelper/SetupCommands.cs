@@ -187,7 +187,7 @@ public sealed class SetupCommands
             var result = await _probe.DetectSqlAsync(instance, cancellationToken);
             return FromProbe(result);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             return Result(
                 SetupExitCode.SqlServiceUnavailable,
@@ -403,7 +403,7 @@ public sealed class SetupCommands
                 cancellationToken);
             return FromProbe(result);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             return Result(
                 SetupExitCode.ConnectionFailed,
@@ -531,10 +531,43 @@ public sealed class SqlSetupProbe : ISetupProbe
     private const string InstanceRegistryPath =
         @"SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL";
 
+    // A cold local Express instance can take several seconds to finish the login handshake.
+    // Keep this a single bounded attempt; do not retry authentication failures or change transport.
+    private const int LocalFullLoginSeconds = 15;
+
+    internal static SqlConnectionStringBuilder CreateDetectionTarget(string instance) => new()
+    {
+        DataSource = instance,
+        InitialCatalog = "master",
+        IntegratedSecurity = true,
+        TrustServerCertificate = true,
+        Encrypt = SqlConnectionEncryptOption.Optional,
+        ConnectTimeout = LocalFullLoginSeconds,
+        ConnectRetryCount = 0
+    };
+
+    internal static SqlConnectionStringBuilder CreateConnectionTestTarget(string connectionString, SetupMode mode)
+    {
+        var target = new SqlConnectionStringBuilder(connectionString);
+        if (mode == SetupMode.Full && IsLocalInstance(target.DataSource, out _))
+        {
+            target.ConnectTimeout = LocalFullLoginSeconds;
+            target.ConnectRetryCount = 0;
+        }
+        else
+        {
+            // Preserve the existing timeout and retry settings for other install modes/targets.
+            target.ConnectTimeout = 5;
+        }
+
+        return target;
+    }
+
     public async Task<SetupProbeResult> DetectSqlAsync(
         string instance,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         // chỉ nhận instance local và kiểm tra registry trước để không chờ timeout cho tên máy chủ tùy ý.
         if (!IsLocalInstance(instance, out var instanceName)
             || !InstanceExists(instanceName))
@@ -548,15 +581,7 @@ public sealed class SqlSetupProbe : ISetupProbe
         try
         {
             // detect dùng Windows authentication tới master vì bước này chạy trước khi app có credential riêng.
-            var builder = new SqlConnectionStringBuilder
-            {
-                DataSource = instance,
-                InitialCatalog = "master",
-                IntegratedSecurity = true,
-                TrustServerCertificate = true,
-                Encrypt = SqlConnectionEncryptOption.Optional,
-                ConnectTimeout = 3
-            };
+            var builder = CreateDetectionTarget(instance);
             await using var connection = new SqlConnection(builder.ConnectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = new SqlCommand(
@@ -583,7 +608,7 @@ public sealed class SqlSetupProbe : ISetupProbe
                 "SQL instance is ready.",
                 instance);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             return new SetupProbeResult(
                 SetupExitCode.SqlServiceUnavailable,
@@ -713,6 +738,7 @@ public sealed class SqlSetupProbe : ISetupProbe
         SetupMode mode,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         try
         {
             // test dùng chính file vừa ghi và cùng ConnectionStringFactory như ứng dụng thật.
@@ -722,10 +748,7 @@ public sealed class SqlSetupProbe : ISetupProbe
                 new SqlCredentialStore(),
                 () => null,
                 () => settings);
-            var targetBuilder = new SqlConnectionStringBuilder(factory.Resolve(settings))
-            {
-                ConnectTimeout = 5
-            };
+            var targetBuilder = CreateConnectionTestTarget(factory.Resolve(settings), mode);
             var databaseName = targetBuilder.InitialCatalog;
             var masterBuilder = new SqlConnectionStringBuilder(targetBuilder.ConnectionString)
             {
@@ -777,7 +800,7 @@ public sealed class SqlSetupProbe : ISetupProbe
                 "The database account has insufficient permission.",
                 TechnicalDetail: ex.Message);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             return new SetupProbeResult(
                 SetupExitCode.ConnectionFailed,
