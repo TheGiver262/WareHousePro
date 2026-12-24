@@ -79,9 +79,10 @@ foreach($stage in $requiredProofs.Keys){
         if($found.Count -ne 1){throw "Missing or duplicate receipt evidence: $stage $name"}
     }
 }
-foreach($entry in @{ 'g1-unit.trx'=1000; 'g2-sql-schema.trx'=25; 'g2-setup-helper.trx'=9; 'g2-desktop-real-sql.trx'=10; 'g3-business-cycle.trx'=2; 'g3-wpf-localization.trx'=1 }.GetEnumerator()){
+foreach($entry in @{ 'g1-unit.trx'=1000; 'g2-sql-schema.trx'=25; 'g2-setup-helper.trx'=9; 'g2-desktop-real-sql.trx'=9; 'g3-business-cycle.trx'=2; 'g3-wpf-localization.trx'=1 }.GetEnumerator()){
     $null=Read-WareProTrx (Join-Path $run $entry.Key) $entry.Value
 }
+Assert-WareProDesktopSqlCoverage (Join-Path $run 'g2-desktop-real-sql.trx') | Out-Null
 $wpf=Get-Content -LiteralPath (Join-Path $run 'wpf-smoke.json') -Raw|ConvertFrom-Json
 if($wpf.status -cne 'Passed' -or $wpf.commit -cne $head -or $wpf.version -cne $version -or $wpf.actualWpf -ne $true -or $wpf.languageSwitchVerified -ne $true -or $wpf.routeCount -ne 24){throw 'Full WPF smoke proof missing.'}
 $vm=Get-Content -LiteralPath (Join-Path $run 'vm-smoke.json') -Raw|ConvertFrom-Json

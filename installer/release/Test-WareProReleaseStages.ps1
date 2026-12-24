@@ -36,6 +36,18 @@ try{
         $rejected=$false;try {Read-WareProTrx $trx 1|Out-Null} catch {$rejected=$true}
         Assert-True $rejected 'TRX failed/skipped not counted as success'
     }
+    $required=@(Get-WareProRequiredDesktopSqlTests)
+    function Save-CoverageTrx([string[]]$Names){
+        $rows=($Names|ForEach-Object {'<UnitTestResult testName="'+[Security.SecurityElement]::Escape($_)+'" outcome="Passed"/>'}) -join ''
+        ('<TestRun><ResultSummary><Counters total="9" passed="9" failed="0"/></ResultSummary><Results>'+$rows+'</Results></TestRun>')|Set-Content -LiteralPath $trx
+    }
+    Save-CoverageTrx $required
+    $passed=Assert-WareProDesktopSqlCoverage $trx
+    Assert-True ($passed.requiredDesktopSqlTests -eq 9) 'all required SQL coverage accepted'
+    $bad=@($required);$bad[0]='UnrelatedPassingTest'
+    Save-CoverageTrx $bad
+    $rejected=$false;try{Assert-WareProDesktopSqlCoverage $trx|Out-Null}catch{$rejected=$true}
+    Assert-True $rejected 'nine unrelated passes must not replace required SQL coverage'
     Write-Output 'TRX checks passed; no publish path invoked.'
 }finally{
     # Delete only the fresh known simulation directory.

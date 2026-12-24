@@ -29,7 +29,7 @@ pwsh -NoProfile -File installer/release/Invoke-WareProRelease.ps1 -Mode Qa -Thro
 |---|---|---|
 | G0 | commit, checkout sạch, version desktop/helper, schema policy, tracked secret filenames, dependency lockfiles và audit mode | ReleasePrep từ chối khi không có lockfile, pin nhà phát hành hay timestamp service đã duyệt |
 | G1 | restore, build bản Release và unit suite desktop, TRX đủ số tối thiểu; không chấp nhận test bị bỏ qua | fail stop |
-| G2 | SQL Server 2022 ephemeral: schema/upgrade, SetupHelper, desktop real SQL, quota tối thiểu 25/9/10; toàn bộ TRX phải pass không skip | fail stop; thiếu image/tool đánh dấu blocked |
+| G2 | SQL Server 2022 ephemeral: schema/upgrade, SetupHelper, desktop real SQL, quota tối thiểu 25/9/9; toàn bộ TRX phải pass không skip | fail stop; thiếu image/tool đánh dấu blocked |
 | G3 | business cycle SQL: purchase→transfer→sale→payment→warranty/repair/replacement và kiểm kê âm/dương cùng ca âm tính; smoke runner WPF thực tế xác nhận commit, version và đổi ngôn ngữ | thiếu runner hoặc evidence không khẳng định được thì blocked, không xem SQL test là GUI test |
 | G4 | build hai payload self-contained win-x64, kiểm version/hash và đọc trực tiếp metadata pin từ WarePro.dll, Inno Setup **6.5+**; nếu compiler chưa có, giữ receipt payload nhưng đánh dấu Blocked. QA package mang hậu tố QA, không đủ điều kiện phát hành. ReleasePrep ký pin chính thức, SHA256 và timestamp RFC3161 | không tự cài Inno Setup/signing tool, không tạo chứng thư giả |
 | G5 | kiểm chữ ký độc lập, hash, sau đó thử installer đầy đủ trên Windows VM tách biệt | fail-closed khi không có VM đã được duyệt và evidence install/upgrade/rollback. Không chạy installer trên máy developer. |

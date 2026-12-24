@@ -31,7 +31,7 @@ Use `-AllowDirtyQa` only in a disposable development checkout while preparing a 
 | --- | --- | --- |
 | G0 | Commit, clean checkout, client/helper versions, schema policy, tracked filenames that may contain secrets, dependency lockfiles and audit mode | ReleasePrep refuses missing lockfiles, publisher pin or approved timestamp service |
 | G1 | Restore, Release build, desktop unit suite and minimum TRX counts; skipped tests are not accepted | Stop on failure |
-| G2 | Ephemeral SQL Server 2022: schema/upgrade, SetupHelper, desktop real-SQL tests; minimum suites of 25/9/10 respectively, all pass with no skips | Stop on failure; missing image/tools are blocked |
+| G2 | Ephemeral SQL Server 2022: schema/upgrade, SetupHelper, desktop real-SQL tests; minimum suites of 25/9/9 respectively, all pass with no skips | Stop on failure; missing image/tools are blocked |
 | G3 | SQL business cycle: purchasing → transfer → sales → payment → warranty/repair/replacement and positive/negative stock counts, including negative cases; real WPF smoke runner confirms commit, version and language switching | Blocked without the runner or valid evidence. SQL tests are not a substitute for GUI verification |
 | G4 | Publish both self-contained win-x64 applications, build with Inno Setup **6.5+**, confirm executable version and digest. QA packages are not releasable; ReleasePrep requires the official signing pin, SHA-256 and RFC 3161 timestamping | Do not automatically install tools or create a substitute certificate |
 | G5 | Independently verify signature/hash, then test the installer on an isolated Windows VM | Fail closed unless an approved VM and install/upgrade/rollback evidence are available; never install on the development workstation |

@@ -179,7 +179,8 @@ $actions.G2={
     Start-OwnedSql
     TestSuite 'WarePro.SqlServer.Tests/WarePro.SqlServer.Tests.csproj' 'g2-sql-schema' '' 25
     TestSuite 'WarePro.SetupHelper.SqlRegressionTests/WarePro.SetupHelper.SqlRegressionTests.csproj' 'g2-setup-helper' '' 9
-    TestSuite 'WarePro.Desktop.Tests/WarePro.Desktop.Tests.csproj' 'g2-desktop-real-sql' 'Category=SqlServerConcurrency' 10
+    TestSuite 'WarePro.Desktop.Tests/WarePro.Desktop.Tests.csproj' 'g2-desktop-real-sql' 'Category=SqlServerConcurrency' 9
+    Assert-WareProDesktopSqlCoverage (Join-Path $run 'g2-desktop-real-sql.trx')
 }
 $actions.G3={
     TestSuite 'WarePro.Desktop.Tests/WarePro.Desktop.Tests.csproj' 'g3-business-cycle' 'FullyQualifiedName~SqlServerBusinessCycleTests' 2

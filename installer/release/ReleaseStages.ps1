@@ -153,3 +153,29 @@ function Assert-WareProFeedVersion {
         if(!$r.isDraft -and !$r.isPrerelease -and $r.tagName -match '^v?(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -ge [version]$Version){throw 'Release must be newer than every current stable feed version.'}
     }
 }
+function Get-WareProRequiredDesktopSqlTests {
+    $prefix='QuanLyHangHoa.Tests.Infrastructure.'
+    foreach($name in @(
+        'SqlServerTestDatabaseTests.InitializeAsync_CreatesUniqueDatabaseThatAcceptsConnections',
+        'SqlServerSchema6Tests.Schema_6_runs_twice_and_validates_database_state',
+        'SqlServerModelSchemaParityTests.Replaying_upgrade_on_v12_restores_missing_optional_serial_list_and_all_EF_columns_exist',
+        'SqlServerDemoSeedTests.Fresh_migrated_database_accepts_full_sanitized_workbook',
+        'SqlServerAuthenticationSecurityTests.Authenticate_rejects_sql_injection_payloads_on_sql_server',
+        'FinanceAuditSqlTests.Persisted_invoice_money_balances_and_dashboard_respects_periods_and_fractional_units',
+        'InvoiceImportMoneySqlTests.Rounded_line_totals_and_paid_amount_remain_consistent_for_excel_sales_and_purchase_import',
+        'SqlServerBusinessCycleTests.Stock_count_accepts_real_positive_and_negative_corrections_once_and_rejects_unknown_purposes',
+        'SqlServerBusinessCycleTests.Purchase_transfer_sell_collect_and_warranty_reconcile_to_the_same_serial'
+    )){"$prefix$name"}
+}
+function Assert-WareProDesktopSqlCoverage {
+    param([string]$Path)
+    $null=Read-WareProTrx $Path 9
+    [xml]$doc=Get-Content -LiteralPath $Path -Raw
+    $results=@($doc.TestRun.Results.UnitTestResult)
+    $required=@(Get-WareProRequiredDesktopSqlTests)
+    foreach($name in $required){
+        $matches=@($results|Where-Object { $_.testName -ceq $name -and $_.outcome -ceq 'Passed' })
+        if($matches.Count -ne 1){throw "Required SQL Server coverage missing, failed or duplicated: $name"}
+    }
+    [ordered]@{requiredDesktopSqlTests=$required.Count;coverage='Passed'}
+}
