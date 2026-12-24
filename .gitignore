@@ -70,4 +70,9 @@ GEMINI.md
 !/docs/DATABASE_CONCURRENCY.md
 !/docs/user-guides/
 /docs/user-guides/*
-!/docs/user-guides/WAREPRO_HUONG_DAN_CAI_DAT_WINDOWS.md
+!/docs/user-guides/windows-installation.vi.md
+
+# Public application screenshots captured using synthetic demo data
+!/docs/screenshots/
+/docs/screenshots/*
+!/docs/screenshots/*.png

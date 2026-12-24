@@ -8,6 +8,17 @@ public static class DatabaseSchemaScripts
     private static readonly Lazy<IReadOnlyDictionary<string, string>> Sections = new(ReadSections);
 
     private const string LegacyShapeRepairSql = """
+        -- Nullable warranty workflow fields used by the desktop model.
+        -- Replay safely on both fresh and already-stamped schema 12 databases.
+        IF COL_LENGTH(N'dbo.WarrantyClaim', N'ExpectedReturnDate') IS NULL
+            ALTER TABLE dbo.WarrantyClaim ADD ExpectedReturnDate DATETIME2(0) NULL;
+        IF COL_LENGTH(N'dbo.WarrantyClaim', N'ManufacturerExpectedReturnDate') IS NULL
+            ALTER TABLE dbo.WarrantyClaim ADD ManufacturerExpectedReturnDate DATETIME2(0) NULL;
+        IF COL_LENGTH(N'dbo.WarrantyClaim', N'ManufacturerName') IS NULL
+            ALTER TABLE dbo.WarrantyClaim ADD ManufacturerName NVARCHAR(200) NULL;
+        IF COL_LENGTH(N'dbo.WarrantyClaim', N'ManufacturerTrackingCode') IS NULL
+            ALTER TABLE dbo.WarrantyClaim ADD ManufacturerTrackingCode NVARCHAR(100) NULL;
+
         IF OBJECT_ID(N'dbo.__WareProDatabaseIdentity', N'U') IS NULL
         BEGIN
             CREATE TABLE dbo.__WareProDatabaseIdentity
@@ -661,7 +672,11 @@ public static class DatabaseSchemaScripts
                 (N'SalesInvoice', N'PaymentStatus', N'nvarchar', 100, 0, 0, 0),
                 (N'SalesInvoice', N'Status', N'nvarchar', 40, 0, 0, 0),
                 (N'SalesInvoice', N'CreatedBy', N'int', 4, 10, 0, 0),
-                (N'WarrantyClaim', N'OpenProductSerialId', N'int', 4, 10, 0, 1)
+                (N'WarrantyClaim', N'OpenProductSerialId', N'int', 4, 10, 0, 1),
+                (N'WarrantyClaim', N'ExpectedReturnDate', N'datetime2', 6, 19, 0, 1),
+                (N'WarrantyClaim', N'ManufacturerExpectedReturnDate', N'datetime2', 6, 19, 0, 1),
+                (N'WarrantyClaim', N'ManufacturerName', N'nvarchar', 400, 0, 0, 1),
+                (N'WarrantyClaim', N'ManufacturerTrackingCode', N'nvarchar', 200, 0, 0, 1)
             ) AS expected(TableName, ColumnName, TypeName, MaxLength, Precision, Scale, IsNullable)
             EXCEPT
             SELECT OBJECT_NAME(columns.object_id), columns.name, TYPE_NAME(columns.system_type_id),

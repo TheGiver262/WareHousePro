@@ -30,7 +30,7 @@ public sealed class SqlServerCiContractTests
     [Fact]
     public void Solution_and_workflow_execute_the_cross_platform_sql_tests()
     {
-        var solution = File.ReadAllText(Path.Combine(Root, "QuanLyHangHoa", "QuanLyHangHoa.sln"));
+        var solution = File.ReadAllText(Path.Combine(Root, "WarePro.sln"));
         Assert.Contains("WarePro.SqlServer.Tests", solution, StringComparison.Ordinal);
 
         var workflow = File.ReadAllText(Path.Combine(Root, ".github", "workflows", "warepro-sqlserver.yml"));

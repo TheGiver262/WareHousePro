@@ -80,6 +80,31 @@ await database.ApplyUpgradeAsync();
 
     [SqlServerFact]
     [Trait("Category", "RealDatabase")]
+    public async Task Already_stamped_schema_12_repairs_missing_warranty_workflow_columns()
+    {
+        await using var database = await SqlServerTestDatabase.CreateMigratedAsync();
+        await using (var connection = await database.OpenConnectionAsync())
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                ALTER TABLE dbo.WarrantyClaim DROP COLUMN ExpectedReturnDate, ManufacturerExpectedReturnDate, ManufacturerName, ManufacturerTrackingCode;
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+        await database.ApplyUpgradeAsync();
+        await database.ApplyUpgradeAsync();
+        await using var verified = await database.OpenConnectionAsync();
+        await using var check = verified.CreateCommand();
+        check.CommandText = """
+            SELECT COUNT(*) FROM sys.columns
+            WHERE object_id = OBJECT_ID(N'dbo.WarrantyClaim') AND is_nullable = 1
+              AND name IN (N'ExpectedReturnDate', N'ManufacturerExpectedReturnDate', N'ManufacturerName', N'ManufacturerTrackingCode');
+            """;
+        Assert.Equal(4, Convert.ToInt32(await check.ExecuteScalarAsync()));
+    }
+
+    [SqlServerFact]
+    [Trait("Category", "RealDatabase")]
     public async Task Login_failure_audit_allows_no_authenticated_performer()
     {
         await using var database = await SqlServerTestDatabase.CreateAsync();

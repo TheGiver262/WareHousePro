@@ -22,42 +22,42 @@ Every attempt is atomic: document state, balance, serial, ledger and audit eithe
 
 No directory is exempt. The boundary contract scans all production projects and permits `SaveChanges`, `SaveChangesAsync`, `BeginTransaction` and `BeginTransactionAsync` only in these individually reviewed files:
 
-- `QuanLyHangHoa/Data/DatabaseWriteExecutor.cs` — common transaction, retry, conflict and uncertain-commit executor.
+- `WarePro.Desktop/Data/DatabaseWriteExecutor.cs` — common transaction, retry, conflict and uncertain-commit executor.
 - `WarePro.SetupHelper/SetupCommands.cs` — installer-owned migration, maintenance and backup infrastructure.
-- `QuanLyHangHoa/Inventory/EfInventoryUnitOfWork.cs` — executor-internal aggregate commit infrastructure; every production construction site is executor-wrapped.
-- `QuanLyHangHoa/Services/AppUserService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/BrandService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/CategoryService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/CustomerService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/InvoiceService.Integrity.cs` — generated document keys during integrity repair.
-- `QuanLyHangHoa/Services/OpeningBalanceImportService.cs` — generated import document keys before dependent rows.
-- `QuanLyHangHoa/Services/ProductSerialImportService.cs` — generated stock-in key before posting imported serials and ledger rows.
-- `QuanLyHangHoa/Services/ProductService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/StockAdjustmentService.cs` — generated adjustment key before posting rows.
-- `QuanLyHangHoa/Services/StockCountService.cs` — generated count and adjustment keys before posting rows.
-- `QuanLyHangHoa/Services/StockInService.cs` — generated stock-in key before posting rows.
-- `QuanLyHangHoa/Services/StockOutService.cs` — generated stock-out key before posting rows.
-- `QuanLyHangHoa/Services/StockReversalService.cs` — generated reversal key before posting rows.
-- `QuanLyHangHoa/Services/StockTransferService.DraftAndApproval.cs` — generated transfer key before posting rows; draft, approval, rejection, cancel and delete lifecycle.
-- `QuanLyHangHoa/Services/StockTransferService.HandoverAndCarrier.cs` — source handover confirm/withdraw and carrier dispatch posting via InventoryPostingService.
-- `QuanLyHangHoa/Services/StockTransferService.Receipt.cs` — receipt at destination warehouse and partial receipt posting via InventoryPostingService.
-- `QuanLyHangHoa/Services/StockTransferService.Incident.cs` — incident recording, approval and rejection posting via InventoryPostingService.
-- `QuanLyHangHoa/Services/StockTransferService.Return.cs` — return initiation and return receipt posting via InventoryPostingService.
-- `QuanLyHangHoa/Services/SupplierService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/UnitService.cs` — generated identity before audit write.
-- `QuanLyHangHoa/Services/WarrantyClaimService.Writes.cs` — generated claim and replacement keys before dependent rows.
-- `QuanLyHangHoa/Services/DataImport/DatabaseSeeder.cs` — generated seed keys before dependent seed rows.
-- `QuanLyHangHoa/Services/DataImport/DynamicImportService.cs` — generated import keys before dependent import rows.
+- `WarePro.Desktop/Inventory/EfInventoryUnitOfWork.cs` — executor-internal aggregate commit infrastructure; every production construction site is executor-wrapped.
+- `WarePro.Desktop/Services/AppUserService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/BrandService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/CategoryService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/CustomerService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/InvoiceService.Integrity.cs` — generated document keys during integrity repair.
+- `WarePro.Desktop/Services/OpeningBalanceImportService.cs` — generated import document keys before dependent rows.
+- `WarePro.Desktop/Services/ProductSerialImportService.cs` — generated stock-in key before posting imported serials and ledger rows.
+- `WarePro.Desktop/Services/ProductService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/StockAdjustmentService.cs` — generated adjustment key before posting rows.
+- `WarePro.Desktop/Services/StockCountService.cs` — generated count and adjustment keys before posting rows.
+- `WarePro.Desktop/Services/StockInService.cs` — generated stock-in key before posting rows.
+- `WarePro.Desktop/Services/StockOutService.cs` — generated stock-out key before posting rows.
+- `WarePro.Desktop/Services/StockReversalService.cs` — generated reversal key before posting rows.
+- `WarePro.Desktop/Services/StockTransferService.DraftAndApproval.cs` — generated transfer key before posting rows; draft, approval, rejection, cancel and delete lifecycle.
+- `WarePro.Desktop/Services/StockTransferService.HandoverAndCarrier.cs` — source handover confirm/withdraw and carrier dispatch posting via InventoryPostingService.
+- `WarePro.Desktop/Services/StockTransferService.Receipt.cs` — receipt at destination warehouse and partial receipt posting via InventoryPostingService.
+- `WarePro.Desktop/Services/StockTransferService.Incident.cs` — incident recording, approval and rejection posting via InventoryPostingService.
+- `WarePro.Desktop/Services/StockTransferService.Return.cs` — return initiation and return receipt posting via InventoryPostingService.
+- `WarePro.Desktop/Services/SupplierService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/UnitService.cs` — generated identity before audit write.
+- `WarePro.Desktop/Services/WarrantyClaimService.Writes.cs` — generated claim and replacement keys before dependent rows.
+- `WarePro.Desktop/Services/DataImport/DatabaseSeeder.cs` — generated seed keys before dependent seed rows.
+- `WarePro.Desktop/Services/DataImport/DynamicImportService.cs` — generated import keys before dependent import rows.
 
 ### Reviewed raw DML infrastructure
 
 The same Roslyn contract also scans `ExecuteNonQuery` and `ExecuteNonQueryAsync`, including conditional access. These eight calls are exact, method-scoped exceptions; any other raw DML call fails the boundary test.
 
-- `QuanLyHangHoa/Startup/FirstInstallDemoSeeder.cs`: `AcquireSeedLockAsync` acquires the SQL Server session lock before rechecking and writing first-install demo data.
+- `WarePro.Desktop/Startup/FirstInstallDemoSeeder.cs`: `AcquireSeedLockAsync` acquires the SQL Server session lock before rechecking and writing first-install demo data.
 - `WarePro.SetupHelper/SetupCommands.cs`: `OpenConnectionWithCreationAsync` creates the target database once; two `ExecuteAsync` overload calls run installer-owned schema/maintenance commands.
-- `QuanLyHangHoa/Services/ClientSessionLease.cs`: `ExecuteAsync` is session-lease infrastructure only.
-- `QuanLyHangHoa/Services/DatabaseBackupService.cs`: `BackupWithChecksum` and `VerifyWithChecksum` are explicit SQL Server backup/verification infrastructure.
-- `QuanLyHangHoa/Services/SchemaUpgradeLock.cs`: `Dispose` releases the SQL Server schema-maintenance lock.
+- `WarePro.Desktop/Services/ClientSessionLease.cs`: `ExecuteAsync` is session-lease infrastructure only.
+- `WarePro.Desktop/Services/DatabaseBackupService.cs`: `BackupWithChecksum` and `VerifyWithChecksum` are explicit SQL Server backup/verification infrastructure.
+- `WarePro.Desktop/Services/SchemaUpgradeLock.cs`: `Dispose` releases the SQL Server schema-maintenance lock.
 
 No production `ExecuteSqlRaw` or `ExecuteSqlInterpolated` calls are permitted or present.
 ## Schema, startup and operations

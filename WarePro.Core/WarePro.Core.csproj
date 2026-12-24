@@ -15,12 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\QuanLyHangHoa\Configuration\WareProPaths.cs" Link="Configuration\WareProPaths.cs" />
-    <Compile Include="..\QuanLyHangHoa\Configuration\WareProSettings.cs" Link="Configuration\WareProSettings.cs" />
-    <Compile Include="..\QuanLyHangHoa\Configuration\WareProSettingsStore.cs" Link="Configuration\WareProSettingsStore.cs" />
-    <Compile Include="..\QuanLyHangHoa\Configuration\SqlCredentialStore.cs" Link="Configuration\SqlCredentialStore.cs" />
-    <Compile Include="..\QuanLyHangHoa\Configuration\ConnectionStringFactory.cs" Link="Configuration\ConnectionStringFactory.cs" />
-    <Compile Include="..\QuanLyHangHoa\Configuration\FirstRunCredentialCoordinator.cs" Link="Configuration\FirstRunCredentialCoordinator.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\WareProPaths.cs" Link="Configuration\WareProPaths.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\WareProSettings.cs" Link="Configuration\WareProSettings.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\WareProSettingsStore.cs" Link="Configuration\WareProSettingsStore.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\SqlCredentialStore.cs" Link="Configuration\SqlCredentialStore.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\ConnectionStringFactory.cs" Link="Configuration\ConnectionStringFactory.cs" />
+    <Compile Include="..\WarePro.Desktop\Configuration\FirstRunCredentialCoordinator.cs" Link="Configuration\FirstRunCredentialCoordinator.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\WarePro.SetupHelper\Resources\WarePro.Migrations.sql" Link="Resources\WarePro.Migrations.sql" LogicalName="WarePro.Core.Resources.WarePro.Migrations.sql" />
