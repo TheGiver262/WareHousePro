@@ -76,3 +76,8 @@ GEMINI.md
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/*.png
+
+# Public README branding
+!/docs/branding/
+/docs/branding/*
+!/docs/branding/warepro-icon.png

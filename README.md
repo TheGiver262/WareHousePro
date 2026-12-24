@@ -1,45 +1,84 @@
-# WarePro — Inventory & Warranty Management
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4.svg)](#getting-started)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4.svg)](#technology)
-[![Source version](https://img.shields.io/badge/source-v1.2.0-green.svg)](#project-status)
+<img src="docs/branding/warepro-icon.png" width="88" height="88" alt="WarePro application icon" />
 
-WarePro is an open-source Windows desktop application for small and medium-sized businesses that need to manage inventory, sales, serial-number traceability, and after-sales warranty service in one place. Multiple workstations can share a central SQL Server database over a trusted network.
+# WarePro
 
-**Current edition:** Vietnamese-language desktop UI, English repository documentation, MIT-licensed source. A signed, tested downloadable installer has not yet been published.
+**Inventory & warranty management for Windows**
 
-## What you can do
+A practical open-source workspace for products, warehouse operations, sales invoices, serial traceability and after-sales service.
 
-| Area | Implemented capabilities |
-| --- | --- |
-| Product catalog | Products, categories, brands, units of measure, suppliers and customers |
-| Warehouse operations | Stock receipts and issues, stock transfers with handover and receipt, stock counts, adjustments, reversals and inventory balances |
-| Serial tracking | Serial-number history, warehouse location, movement and warranty traceability |
-| Purchasing & sales | Purchase and sales invoices, payments, invoice history and linked stock documents |
-| Warranty | Coverage records, claim intake, manufacturer handling, replacement, rejection and closure |
-| Reporting & documents | Dashboard, inventory and transaction reports, document printing and exports |
-| Imports | Excel/CSV imports and opt-in synthetic demonstration data |
-| Administration | Application accounts, role-based permissions, warehouse assignments and audit history |
-| Maintenance | Database schema migrations, backups, upgrade/rollback logic and signed update verification |
+[![MIT License](https://img.shields.io/badge/License-MIT-4F46E5?style=flat-square)](LICENSE)
+[![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#getting-started)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#technology)
+[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#architecture)
+[![Source v1.2.0](https://img.shields.io/badge/Source-v1.2.0-198754?style=flat-square)](#project-status)
 
-## Screenshots
+[Explore the app](#product-tour) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Roadmap](#project-status) &nbsp;·&nbsp; [Security](SECURITY.md)
 
-Actual WPF screens rendered from the running application views and view models using the sanitized demo workbook in a disposable SQL Server database. Figures and customer records are illustrative, not real business data.
+<img src="docs/screenshots/products.png" alt="WarePro desktop product catalog, with filters, prices and stock-tracking information" width="1040" />
 
-### Dashboard
+<sub>Real WPF application interface · 1440 × 900 · Synthetic demo data</sub>
 
-![WarePro dashboard with demo revenue and invoice summaries](docs/screenshots/dashboard.png)
+</div>
 
-### Operational screens
+---
 
-| Product catalog | Inventory report |
-| --- | --- |
-| ![WarePro product catalog showing synthetic products](docs/screenshots/products.png) | ![WarePro inventory report showing initial demo stock balances](docs/screenshots/inventory.png) |
-| **Sales invoices** | **Warranty claims** |
-| ![WarePro sales invoices with payment status](docs/screenshots/sales.png) | ![WarePro warranty management with synthetic claims](docs/screenshots/warranty.png) |
+> **Source available now:** MIT-licensed Windows application with a Vietnamese UI. Build from source; an official signed Windows installer is not yet published.
 
-Click any image to inspect the full-resolution 1440 × 900 capture. The current demo import does not post opening balances or reconstruct the stock ledger, so initial stock is zero; some historical demo warranty status labels also still need normalization.
+## Features
+
+WarePro is built for small and medium-sized businesses. Workstations share a central SQL Server database over a trusted local network, keeping purchasing, selling and after-sales activity together.
+
+### Inventory and warehouse
+
+- Product catalog, categories, brands, units of measure, customers and suppliers.
+- Stock receipts/issues, two-stage transfers, stock counts, adjustments and reversals.
+- Serial-number traceability, warehouse location and inventory history.
+
+### Sales and after-sales
+
+- Purchase and sales invoices, payment tracking and linked stock documents.
+- Warranty coverage, claim intake, manufacturer handling and replacement or closure.
+- Business dashboard, inventory reports, printable documents and Excel/CSV imports/exports.
+
+### Administration and maintenance
+
+- Role-based application permissions, warehouse assignments and audit history.
+- Transactional database writes, schema migrations, backup and upgrade/rollback logic.
+- Temporary-password change enforcement and signed-update verification.
+
+## Product tour
+
+The following are actual WPF screens rendered with the sanitized demo workbook on a disposable SQL Server instance. They show illustrative records rather than real customer or business information.
+
+### 01 · Business dashboard
+
+Review revenue, purchasing and payment summaries, alongside charts and top-selling products.
+
+<img src="docs/screenshots/dashboard.png" alt="Business dashboard with demo revenue charts and payment summaries" width="1040" />
+
+### 02 · Inventory report
+
+Search by product, category or stock status; review balances and export the report.
+
+<img src="docs/screenshots/inventory.png" alt="Inventory report listing synthetic products and initial stock balances" width="1040" />
+
+### 03 · Sales invoices
+
+Manage sales documents, amounts, invoice status, payment history and printable records.
+
+<img src="docs/screenshots/sales.png" alt="Sales invoices showing synthetic transactions and payment status" width="1040" />
+
+### 04 · Warranty claims
+
+Find claims by serial number, customer and status; follow warranty processing from intake to resolution.
+
+<img src="docs/screenshots/warranty.png" alt="Warranty claim management with demo claim records" width="1040" />
+
+<sub>Demo limitation: the current import does not post opening balances or reconstruct the stock ledger, so initial balances are zero. Some historical warranty status labels need normalization.</sub>
+
+---
 
 ## Project status
 
