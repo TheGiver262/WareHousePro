@@ -1,7 +1,8 @@
 <Window x:Class="QuanLyHangHoa.Views.WarrantyPrintWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Phiếu Bảo Hành" Height="1123" Width="794"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
+        Title="{loc:Tr Key=warranty.8cb18b56c463}" Height="1123" Width="794"
         WindowStartupLocation="CenterScreen" Background="White">
     
     <Grid x:Name="PrintArea" Margin="60,40">
@@ -26,17 +27,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <TextBlock x:Name="CompanyNameText" Text="CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ" 
+                <TextBlock x:Name="CompanyNameText" Text="{loc:Tr Key=warranty.cd814008c892}"
                            FontSize="16" FontWeight="Bold" Foreground="#1A237E"/>
                 <TextBlock x:Name="CompanyBrandText" Text="WarePro" 
                            FontSize="12" Foreground="#5C6BC0"/>
-                <TextBlock x:Name="CompanyAddressText" Text="Địa chỉ: ..." 
+                <TextBlock x:Name="CompanyAddressText" Text="{loc:Tr Key=warranty.986acdbc207a}"
                            FontSize="10" Foreground="#666"/>
-                <TextBlock x:Name="CompanyPhoneText" Text="Điện thoại: ... | Email: ..." 
+                <TextBlock x:Name="CompanyPhoneText" Text="{loc:Tr Key=warranty.f4025638b6bf}"
                            FontSize="10" Foreground="#666"/>
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <TextBlock Text="Số phiếu:" FontSize="10" Foreground="#666" HorizontalAlignment="Right"/>
+                <TextBlock Text="{loc:Tr Key=warranty.80d327fef558}" FontSize="10" Foreground="#666" HorizontalAlignment="Right"/>
                 <TextBlock x:Name="ClaimCodeText" FontSize="14" FontWeight="Bold" Foreground="#1A237E" HorizontalAlignment="Right"/>
             </StackPanel>
         </Grid>
@@ -45,7 +46,7 @@
         <Border Grid.Row="1" BorderBrush="#1A237E" BorderThickness="0,0,0,2" Margin="0,4,0,12"/>
 
         <!-- Row 2: Title -->
-        <TextBlock Grid.Row="2" Text="PHIẾU TIẾP NHẬN BẢO HÀNH" 
+        <TextBlock Grid.Row="2" Text="{loc:Tr Key=warranty.29f3cd9ae567}"
                    FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" 
                    Foreground="#1A237E" Margin="0,0,0,16"/>
 
@@ -62,27 +63,27 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="THÔNG TIN KHÁCH HÀNG" 
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:Tr Key=warranty.1c29fd45603c}"
                            FontSize="11" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Khách hàng: "/><Run x:Name="CustomerNameRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.4ef3254103b4}"/><Run x:Name="CustomerNameRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Điện thoại: "/><Run x:Name="CustomerPhoneRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.2cce62a6ba32}"/><Run x:Name="CustomerPhoneRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Ngày nhận: "/><Run x:Name="ReceivedDateRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.ecf4ff87e574}"/><Run x:Name="ReceivedDateRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Hẹn trả: "/><Run x:Name="ExpectedReturnDateRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.461443151867}"/><Run x:Name="ExpectedReturnDateRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
             </Grid>
@@ -101,27 +102,27 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="THÔNG TIN SẢN PHẨM" 
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:Tr Key=warranty.27419e7eed71}"
                            FontSize="11" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Sản phẩm: "/><Run x:Name="ProductNameRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.fc0c8ef5ffcb}"/><Run x:Name="ProductNameRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Serial/IMEI: "/><Run x:Name="SerialNumberRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.6fef19ce3bda}"/><Run x:Name="SerialNumberRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Bảo hành đến: "/><Run x:Name="WarrantyEndDateRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.3e42566a7b2f}"/><Run x:Name="WarrantyEndDateRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,6">
                     <TextBlock FontSize="10" Foreground="#666">
-                        <Run Text="Trạng thái: "/><Run x:Name="StatusRun" FontWeight="SemiBold" Foreground="#333"/>
+                        <Run Text="{loc:Tr Key=warranty.ab552534d768}"/><Run x:Name="StatusRun" FontWeight="SemiBold" Foreground="#333"/>
                     </TextBlock>
                 </StackPanel>
             </Grid>
@@ -130,7 +131,7 @@
         <!-- Row 5: Problem Description -->
         <Border Grid.Row="5" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="16" Margin="0,0,0,12">
             <StackPanel>
-                <TextBlock Text="MÔ TẢ TÌNH TRẠNG / HIỆN TƯỢNG LỖI" 
+                <TextBlock Text="{loc:Tr Key=warranty.081fc3498029}"
                            FontSize="11" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
                 <TextBlock x:Name="ProblemText" TextWrapping="Wrap" FontSize="10" Foreground="#333"
                            MinHeight="40"/>
@@ -141,7 +142,7 @@
         <Border Grid.Row="6" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="16" Margin="0,0,0,12"
                 x:Name="ResolutionSection">
             <StackPanel>
-                <TextBlock Text="KẾT LUẬN KỸ THUẬT / PHƯƠNG ÁN XỬ LÝ" 
+                <TextBlock Text="{loc:Tr Key=warranty.ff4fac8a9df5}"
                            FontSize="11" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
                 <TextBlock x:Name="ConclusionText" TextWrapping="Wrap" FontSize="10" Foreground="#333"
                            MinHeight="30"/>
@@ -151,17 +152,17 @@
         <!-- Row 7: Terms & Conditions -->
         <Border Grid.Row="7" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="16" Margin="0,0,0,12" Background="#FAFAFA">
             <StackPanel>
-                <TextBlock Text="ĐIỀU KHOẢN BẢO HÀNH" 
+                <TextBlock Text="{loc:Tr Key=warranty.2fafc253f009}"
                            FontSize="11" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
                 <TextBlock TextWrapping="Wrap" FontSize="9" Foreground="#555" LineHeight="16">
-                    <Run Text="1. Thời gian bảo hành được tính từ ngày mua hàng ghi trên hóa đơn."/><LineBreak/>
-                    <Run Text="2. Sản phẩm được bảo hành miễn phí khi bị lỗi kỹ thuật do nhà sản xuất."/><LineBreak/>
-                    <Run Text="3. KHÔNG bảo hành các trường hợp: hư hỏng do va đập, rơi vỡ, vào nước; tự ý tháo lắp, sửa chữa bởi bên thứ ba; sử dụng sai hướng dẫn; hết thời hạn bảo hành."/><LineBreak/>
-                    <Run Text="4. Thời gian xử lý bảo hành tối đa 15 ngày làm việc kể từ ngày tiếp nhận. Trường hợp phải gửi hãng sản xuất, thời gian có thể kéo dài và sẽ thông báo cho khách hàng."/><LineBreak/>
-                    <Run Text="5. Khách hàng vui lòng mang theo phiếu bảo hành này khi đến nhận sản phẩm."/><LineBreak/>
-                    <Run Text="6. Cửa hàng không chịu trách nhiệm về dữ liệu cá nhân trên thiết bị bảo hành. Khách hàng vui lòng sao lưu dữ liệu trước khi gửi bảo hành."/><LineBreak/>
-                    <Run Text="7. Nếu sản phẩm không thể sửa chữa, cửa hàng sẽ trao đổi với khách hàng về phương án đổi mới hoặc hoàn tiền theo chính sách hiện hành."/><LineBreak/>
-                    <Run Text="8. Phiếu bảo hành này chỉ có giá trị khi có chữ ký của kỹ thuật viên và khách hàng."/>
+                    <Run Text="{loc:Tr Key=warranty.b600a791e363}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.3c84a0ccce5d}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.bb11a3ac957e}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.f7bf90e839ec}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.514a3448ec9d}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.6528f3cb768b}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.6d137230b934}"/><LineBreak/>
+                    <Run Text="{loc:Tr Key=warranty.bf0e7fc91c41}"/>
                 </TextBlock>
             </StackPanel>
         </Border>
@@ -176,16 +177,16 @@
 
             <!-- Technician Signature -->
             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                <TextBlock Text="KỸ THUẬT VIÊN" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#333"/>
-                <TextBlock Text="(Ký và ghi rõ họ tên)" FontSize="9" Foreground="#999" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Tr Key=warranty.8d0d5656738e}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#333"/>
+                <TextBlock Text="{loc:Tr Key=warranty.81627f118020}" FontSize="9" Foreground="#999" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 <Border Height="60" Margin="0,8,0,0"/>
                 <TextBlock x:Name="TechnicianNameText" FontSize="10" HorizontalAlignment="Center" Foreground="#333"/>
             </StackPanel>
 
             <!-- Customer Signature -->
             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                <TextBlock Text="KHÁCH HÀNG" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#333"/>
-                <TextBlock Text="(Ký và ghi rõ họ tên)" FontSize="9" Foreground="#999" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock Text="{loc:Tr Key=warranty.6ccd74861a1a}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#333"/>
+                <TextBlock Text="{loc:Tr Key=warranty.81627f118020}" FontSize="9" Foreground="#999" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 <Border Height="60" Margin="0,8,0,0"/>
                 <TextBlock x:Name="CustomerSignNameText" FontSize="10" HorizontalAlignment="Center" Foreground="#333"/>
             </StackPanel>
@@ -193,7 +194,7 @@
 
         <!-- Row 10: Print Button (hidden when printing) -->
         <StackPanel Grid.Row="10" x:Name="ButtonPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-            <Button Content="🖨 IN PHIẾU" Click="PrintButton_Click" 
+            <Button Content="{loc:Tr Key=warranty.85e3a8d25560}" Click="PrintButton_Click"
                     Padding="24,10" FontSize="13" FontWeight="Bold"
                     Background="#1A237E" Foreground="White" BorderThickness="0" Cursor="Hand">
                 <Button.Template>
@@ -204,7 +205,7 @@
                     </ControlTemplate>
                 </Button.Template>
             </Button>
-            <Button Content="ĐÓNG" Click="CloseButton_Click" Margin="12,0,0,0"
+            <Button Content="{loc:Tr Key=warranty.e8ecf5f597e3}" Click="CloseButton_Click" Margin="12,0,0,0"
                     Padding="24,10" FontSize="13" 
                     Background="#E0E0E0" Foreground="#333" BorderThickness="0" Cursor="Hand">
                 <Button.Template>

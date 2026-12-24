@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -110,7 +111,7 @@ namespace QuanLyHangHoa.ViewModels
                 value => IsWriting = value,
                 value => WriteStatus = value,
                 RefreshData,
-                message => MessageBox.Show(message, "Lỗi"),
+                message => MessageBox.Show(Loc.Message(message), Loc.T("Lỗi")),
                 cancellationToken);
 
         public StockCountViewModel(AppUser currentUser, Func<AppDbContext>? contextFactory = null)
@@ -244,14 +245,14 @@ namespace QuanLyHangHoa.ViewModels
 
             if (!line.CountedQuantity.HasValue)
             {
-                MessageBox.Show("Vui lòng nhập số lượng thực tế trước khi cấu hình serial.", "Thông báo");
+                MessageBox.Show(Loc.T("Vui lòng nhập số lượng thực tế trước khi cấu hình serial."), Loc.T("Thông báo"));
                 return;
             }
 
             decimal variance = line.CountedQuantity.Value - line.SystemQuantity;
             if (variance == 0)
             {
-                MessageBox.Show("Không có chênh lệch để nhập serial.", "Thông báo");
+                MessageBox.Show(Loc.T("Không có chênh lệch để nhập serial."), Loc.T("Thông báo"));
                 return;
             }
 
@@ -271,7 +272,7 @@ namespace QuanLyHangHoa.ViewModels
                 var expectedCount = (int)Math.Abs(variance);
                 if (sns.Count != expectedCount)
                 {
-                    MessageBox.Show($"Số lượng serial nhập vào ({sns.Count}) không khớp với số lượng chênh lệch ({expectedCount}).", "Lỗi nhập serial");
+                    MessageBox.Show(Loc.Format("Số lượng serial nhập vào ({0}) không khớp với số lượng chênh lệch ({1}).", sns.Count, expectedCount), Loc.T("Lỗi nhập serial"));
                     return;
                 }
                 line.SerialNumbers = string.Join(",", sns);
@@ -286,7 +287,7 @@ namespace QuanLyHangHoa.ViewModels
             decimal variance = line.CountedQuantity - line.SystemQuantity;
             if (variance == 0)
             {
-                MessageBox.Show("Không có chênh lệch để nhập/xem serial.", "Thông báo");
+                MessageBox.Show(Loc.T("Không có chênh lệch để nhập/xem serial."), Loc.T("Thông báo"));
                 return;
             }
 
@@ -308,7 +309,7 @@ namespace QuanLyHangHoa.ViewModels
                     var expectedCount = (int)Math.Abs(variance);
                     if (sns.Count != expectedCount)
                     {
-                        MessageBox.Show($"Số lượng serial nhập vào ({sns.Count}) không khớp với số lượng chênh lệch ({expectedCount}).", "Lỗi nhập serial");
+                        MessageBox.Show(Loc.Format("Số lượng serial nhập vào ({0}) không khớp với số lượng chênh lệch ({1}).", sns.Count, expectedCount), Loc.T("Lỗi nhập serial"));
                         return;
                     }
                     line.SerialNumbers = string.Join(",", sns);
@@ -327,7 +328,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (string.IsNullOrWhiteSpace(SessionCode) || !Lines.Any())
             {
-                MessageBox.Show("Vui lòng nhập mã phiên và ít nhất 1 dòng kiểm kê.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Vui lòng nhập mã phiên và ít nhất 1 dòng kiểm kê."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -361,7 +362,7 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ => await _stockCountService.CreateAsync(session, _currentUser.Id, operationId, cancellationToken),
                     cancellationToken)) return;
-                MessageBox.Show("Đã lưu phiên kiểm kê ở dạng Nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã lưu phiên kiểm kê ở dạng Nháp."), Loc.T("Thông báo"));
                 
                 Lines.Clear();
                 SelectedCategory = null;
@@ -372,7 +373,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -383,7 +384,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (string.IsNullOrWhiteSpace(SessionCode) || !Lines.Any())
             {
-                MessageBox.Show("Vui lòng nhập mã phiên và ít nhất 1 dòng kiểm kê.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Vui lòng nhập mã phiên và ít nhất 1 dòng kiểm kê."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -392,13 +393,13 @@ namespace QuanLyHangHoa.ViewModels
             {
                 if (l.SelectedProduct == null)
                 {
-                    MessageBox.Show("Vui lòng chọn sản phẩm cho tất cả các dòng.", "Lỗi chốt kiểm kê");
+                    MessageBox.Show(Loc.T("Vui lòng chọn sản phẩm cho tất cả các dòng."), Loc.T("Lỗi chốt kiểm kê"));
                     return;
                 }
 
                 if (!l.CountedQuantity.HasValue || l.CountedQuantity.Value < 0)
                 {
-                    MessageBox.Show($"Vui lòng nhập số lượng thực tế hợp lệ cho sản phẩm {l.SelectedProduct.DisplayName}.", "Lỗi chốt kiểm kê");
+                    MessageBox.Show(Loc.Format("Vui lòng nhập số lượng thực tế hợp lệ cho sản phẩm {0}.", l.SelectedProduct.DisplayName), Loc.T("Lỗi chốt kiểm kê"));
                     return;
                 }
 
@@ -409,7 +410,7 @@ namespace QuanLyHangHoa.ViewModels
                     var expected = (int)Math.Abs(variance);
                     if (sns.Count != expected)
                     {
-                        MessageBox.Show($"Sản phẩm {l.SelectedProduct.DisplayName} yêu cầu {expected} serial do chênh lệch, nhưng hiện có {sns.Count} serial.", "Lỗi chốt kiểm kê");
+                        MessageBox.Show(Loc.Format("Sản phẩm {0} yêu cầu {1} serial do chênh lệch, nhưng hiện có {2} serial.", l.SelectedProduct.DisplayName, expected, sns.Count), Loc.T("Lỗi chốt kiểm kê"));
                         return;
                     }
                 }
@@ -445,7 +446,7 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ => await _stockCountService.CreateAsync(session, _currentUser.Id, operationId, cancellationToken),
                     cancellationToken)) return;
-                MessageBox.Show("Đã chốt phiên kiểm kê.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã chốt phiên kiểm kê."), Loc.T("Thông báo"));
                 
                 Lines.Clear();
                 SelectedCategory = null;
@@ -456,7 +457,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -474,7 +475,7 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ => await _stockCountService.UpdateDraftAsync(SelectedSession.Id, SelectedSessionLines, _currentUser.Id, operationId, cancellationToken),
                     cancellationToken)) return;
-                MessageBox.Show("Đã lưu các thay đổi của phiên kiểm kê.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã lưu các thay đổi của phiên kiểm kê."), Loc.T("Thông báo"));
                 
                 var currentId = SelectedSession.Id;
                 SelectedSession = null;
@@ -485,7 +486,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -502,7 +503,7 @@ namespace QuanLyHangHoa.ViewModels
             {
                 if (line.CountedQuantity < 0)
                 {
-                    MessageBox.Show($"Sản phẩm {line.Product?.DisplayName ?? line.ProductId.ToString()} chưa được nhập số lượng thực tế.", "Lỗi chốt kiểm kê");
+                    MessageBox.Show(Loc.Format("Sản phẩm {0} chưa được nhập số lượng thực tế.", line.Product?.DisplayName ?? line.ProductId.ToString()), Loc.T("Lỗi chốt kiểm kê"));
                     return;
                 }
 
@@ -513,7 +514,7 @@ namespace QuanLyHangHoa.ViewModels
                     var expected = (int)Math.Abs(variance);
                     if (sns.Count != expected)
                     {
-                        MessageBox.Show($"Sản phẩm {line.Product.DisplayName} yêu cầu {expected} serial do chênh lệch, nhưng hiện có {sns.Count} serial.", "Lỗi chốt kiểm kê");
+                        MessageBox.Show(Loc.Format("Sản phẩm {0} yêu cầu {1} serial do chênh lệch, nhưng hiện có {2} serial.", line.Product.DisplayName, expected, sns.Count), Loc.T("Lỗi chốt kiểm kê"));
                         return;
                     }
                 }
@@ -524,14 +525,14 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ => await _stockCountService.CommitSessionAsync(currentId, SelectedSessionLines, _currentUser.Id, operationId, cancellationToken),
                     cancellationToken)) return;
-                MessageBox.Show("Đã chốt phiên kiểm kê thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã chốt phiên kiểm kê thành công."), Loc.T("Thông báo"));
                 
                 LoadPastSessions();
                 SelectedSession = PastSessions.FirstOrDefault(s => s.Id == currentId);
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -555,7 +556,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -582,7 +583,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -594,18 +595,18 @@ namespace QuanLyHangHoa.ViewModels
             if (session == null) return;
             if (session.Status != "đã kiểm kê")
             {
-                MessageBox.Show("Chỉ có thể xử lý các phiên có trạng thái 'đã kiểm kê'.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Chỉ có thể xử lý các phiên có trạng thái 'đã kiểm kê'."), Loc.T("Cảnh báo"));
                 return;
             }
 
             if (!AuthorizationService.CanPerform(_currentUser, PermissionAction.ApproveStock))
             {
-                MessageBox.Show("Bạn không có quyền duyệt và xử lý chênh lệch kiểm kê.", "Thông báo");
+                MessageBox.Show(Loc.T("Bạn không có quyền duyệt và xử lý chênh lệch kiểm kê."), Loc.T("Thông báo"));
                 return;
             }
 
-            var confirm = MessageBox.Show($"Bạn có muốn thực hiện xử lý chênh lệch cho phiên kiểm kê {session.SessionCode} không?", 
-                "Xác nhận xử lý", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.Format("Bạn có muốn thực hiện xử lý chênh lệch cho phiên kiểm kê {0} không?", session.SessionCode),
+                Loc.T("Xác nhận xử lý"), MessageBoxButton.YesNo, MessageBoxImage.Question);
 
             if (confirm != MessageBoxResult.Yes) return;
 
@@ -614,7 +615,7 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ => await _stockCountService.ProcessResultsAsync(session.Id, _currentUser.Id, operationId, cancellationToken),
                     cancellationToken)) return;
-                MessageBox.Show("Xử lý chênh lệch thành công. Phiếu nhập/xuất điều chỉnh đã được ghi sổ.", "Thông báo");
+                MessageBox.Show(Loc.T("Xử lý chênh lệch thành công. Phiếu nhập/xuất điều chỉnh đã được ghi sổ."), Loc.T("Thông báo"));
                 
                 LoadPastSessions();
                 
@@ -627,7 +628,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 

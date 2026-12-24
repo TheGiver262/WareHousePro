@@ -1,7 +1,7 @@
 <Window x:Class="QuanLyHangHoa.Views.DocumentPrintWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Xem trước bản in" Width="794" Height="950" MaxHeight="1050"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
+        Title="{loc:Tr Key=finance.e05086bc2f8c}" Width="794" Height="950" MaxHeight="1050"
         WindowStartupLocation="CenterOwner" Background="#ECEFF1">
     <Window.Resources>
         <Style x:Key="PrintHeaderText" TargetType="TextBlock">
@@ -48,22 +48,22 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="WarePro" FontSize="17" FontWeight="Bold" Foreground="#1A237E"/>
-                            <TextBlock Text="PHẦN MỀM QUẢN LÝ HÀNG HÓA &amp; BẢO HÀNH"
+                            <TextBlock Text="{loc:Tr Key=finance.89871d59ed4b}"
                                        FontSize="10" Foreground="#5C6BC0"/>
-                            <TextBlock Text="Địa chỉ: ........................................................"
+                            <TextBlock Text="{loc:Tr Key=finance.7d528936c31a}"
                                        FontSize="9" Foreground="#666" Margin="0,4,0,0"/>
-                            <TextBlock Text="Điện thoại: ........................  Email: ........................"
+                            <TextBlock Text="{loc:Tr Key=finance.db1d750dfcdf}"
                                        FontSize="9" Foreground="#666"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                            <TextBlock Text="Số chứng từ" FontSize="9" Foreground="#666" HorizontalAlignment="Right"/>
+                            <TextBlock Text="{loc:Tr Key=finance.c0ef935b7b88}" FontSize="9" Foreground="#666" HorizontalAlignment="Right"/>
                             <TextBlock Text="{Binding Code}" FontSize="13" FontWeight="Bold"
                                        Foreground="#1A237E" HorizontalAlignment="Right"/>
                         </StackPanel>
                     </Grid>
 
                     <Border BorderBrush="#1A237E" BorderThickness="0,0,0,2" Margin="0,4,0,14"/>
-                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold"
+                    <TextBlock Text="{loc:Display Path=Title}" FontSize="22" FontWeight="Bold"
                                HorizontalAlignment="Center" Foreground="#1A237E" Margin="0,0,0,16"/>
 
                     <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4"
@@ -79,23 +79,23 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="THÔNG TIN CHỨNG TỪ"
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:Tr Key=finance.764b28ec5a19}"
                                        FontSize="10" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="1" Grid.Column="0" FontSize="9" Foreground="#666">
-                                <Run Text="{Binding DateLabel}"/><Run Text=": "/>
+                                <Run Text="{loc:Display Path=DateLabel}"/><Run Text=": "/>
                                 <Run Text="{Binding DocumentDate, StringFormat=dd/MM/yyyy}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="1" Grid.Column="1" FontSize="9" Foreground="#666">
                                 <Run Text="Kho: "/><Run Text="{Binding WarehouseName}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="2" Grid.Column="0" FontSize="9" Foreground="#666" Margin="0,5,0,0">
-                                <Run Text="Chứng từ liên kết: "/><Run Text="{Binding LinkedDocumentCode}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.8ff33b040d15}"/><Run Text="{Binding LinkedDocumentCode}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="2" Grid.Column="1" FontSize="9" Foreground="#666" Margin="0,5,0,0">
-                                <Run Text="Người lập: "/><Run Text="{Binding CreatedByName}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.5abf04ea4951}"/><Run Text="{Binding CreatedByName}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="3" Grid.Column="0" FontSize="9" Foreground="#666" Margin="0,5,0,0">
-                                <Run Text="Trạng thái: "/><Run Text="{Binding StatusText}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.ab552534d768}"/><Run Text="{loc:Display Path=StatusText}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                         </Grid>
                     </Border>
@@ -113,19 +113,19 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PartnerLabel, StringFormat=THÔNG TIN {0}}"
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:Tr Key=finance.c63dddbeec3f}"
                                        FontSize="10" FontWeight="Bold" Foreground="#1A237E" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="1" Grid.Column="0" FontSize="9" Foreground="#666">
-                                <Run Text="Tên: "/><Run Text="{Binding PartnerName}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.63737f07a400}"/><Run Text="{Binding PartnerName}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="1" Grid.Column="1" FontSize="9" Foreground="#666">
-                                <Run Text="Mã: "/><Run Text="{Binding PartnerCode}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.c77a1b45cd38}"/><Run Text="{Binding PartnerCode}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="2" Grid.Column="0" FontSize="9" Foreground="#666" Margin="0,5,0,0">
-                                <Run Text="Điện thoại: "/><Run Text="{Binding PartnerPhone}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.2cce62a6ba32}"/><Run Text="{Binding PartnerPhone}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                             <TextBlock Grid.Row="3" Grid.ColumnSpan="2" FontSize="9" Foreground="#666" Margin="0,5,0,0" TextWrapping="Wrap">
-                                <Run Text="Địa chỉ: "/><Run Text="{Binding PartnerAddress}" FontWeight="SemiBold" Foreground="#333"/>
+                                <Run Text="{loc:Tr Key=finance.9945f0f412bf}"/><Run Text="{Binding PartnerAddress}" FontWeight="SemiBold" Foreground="#333"/>
                             </TextBlock>
                         </Grid>
                     </Border>
@@ -144,13 +144,13 @@
                                     <ColumnDefinition Width="96"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="STT" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="1" Text="MÃ SP" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="2" Text="TÊN SẢN PHẨM" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="3" Text="ĐVT" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="4" Text="SL" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="5" Text="ĐƠN GIÁ" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="6" Text="THUẾ" Style="{StaticResource PrintHeaderText}"/>
-                                <TextBlock Grid.Column="7" Text="THÀNH TIỀN" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="1" Text="{loc:Tr Key=finance.c2f4e704c9ef}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="2" Text="{loc:Tr Key=finance.764a8e490aea}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="3" Text="{loc:Tr Key=finance.ad3e867c0f34}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="4" Text="{loc:Tr Key=finance.fabdf4b0dd17}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="5" Text="{loc:Tr Key=finance.610b96d64a26}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="6" Text="{loc:Tr Key=finance.9d49216343ea}" Style="{StaticResource PrintHeaderText}"/>
+                                <TextBlock Grid.Column="7" Text="{loc:Tr Key=finance.974c726693e8}" Style="{StaticResource PrintHeaderText}"/>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Lines}">
                                 <ItemsControl.ItemTemplate>
@@ -191,7 +191,7 @@
                             <ColumnDefinition Width="260"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Margin="0,0,20,0">
-                            <TextBlock Text="GHI CHÚ" FontSize="9" FontWeight="Bold" Foreground="#1A237E"/>
+                            <TextBlock Text="{loc:Tr Key=finance.6eec1f363b89}" FontSize="9" FontWeight="Bold" Foreground="#1A237E"/>
                             <TextBlock Text="{Binding Notes}" FontSize="9" Foreground="#444"
                                        TextWrapping="Wrap" Margin="0,5,0,0"/>
                         </StackPanel>
@@ -207,17 +207,17 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Cộng tiền hàng:" Style="{StaticResource PrintTotalLabel}"/>
+                            <TextBlock Grid.Row="0" Text="{loc:Tr Key=finance.5b192594e717}" Style="{StaticResource PrintTotalLabel}"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SubTotal, StringFormat=N0}" Style="{StaticResource PrintTotalValue}"/>
-                            <TextBlock Grid.Row="1" Text="Tiền thuế:" Style="{StaticResource PrintTotalLabel}"/>
+                            <TextBlock Grid.Row="1" Text="{loc:Tr Key=finance.73402f208905}" Style="{StaticResource PrintTotalLabel}"/>
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TaxAmount, StringFormat=N0}" Style="{StaticResource PrintTotalValue}"/>
-                            <TextBlock Grid.Row="2" Text="TỔNG CỘNG:" Style="{StaticResource PrintTotalLabel}" FontWeight="Bold"/>
+                            <TextBlock Grid.Row="2" Text="{loc:Tr Key=finance.2470dc2fedd2}" Style="{StaticResource PrintTotalLabel}" FontWeight="Bold"/>
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GrandTotal, StringFormat=N0}" Style="{StaticResource PrintTotalValue}" FontWeight="Bold"/>
-                            <TextBlock Grid.Row="3" Text="Đã thanh toán:" Style="{StaticResource PrintTotalLabel}"
+                            <TextBlock Grid.Row="3" Text="{loc:Tr Key=finance.d35fdb039804}" Style="{StaticResource PrintTotalLabel}"
                                        Visibility="{Binding ShowPaymentSummary, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PaidAmount, StringFormat=N0}" Style="{StaticResource PrintTotalValue}"
                                        Visibility="{Binding ShowPaymentSummary, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                            <TextBlock Grid.Row="4" Text="Còn lại:" Style="{StaticResource PrintTotalLabel}" FontWeight="Bold"
+                            <TextBlock Grid.Row="4" Text="{loc:Tr Key=finance.25b35f3912fe}" Style="{StaticResource PrintTotalLabel}" FontWeight="Bold"
                                        Visibility="{Binding ShowPaymentSummary, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding RemainingAmount, StringFormat=N0}" Style="{StaticResource PrintTotalValue}" FontWeight="Bold"
                                        Visibility="{Binding ShowPaymentSummary, Converter={StaticResource BooleanToVisibilityConverter}}"/>
@@ -231,14 +231,14 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding LeftSignatureTitle}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Text="(Ký và ghi rõ họ tên)" FontSize="8" Foreground="#888" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Display Path=LeftSignatureTitle}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Key=finance.81627f118020}" FontSize="8" Foreground="#888" HorizontalAlignment="Center"/>
                             <Border Height="58"/>
                             <TextBlock Text="{Binding CreatedByName}" FontSize="9" HorizontalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding RightSignatureTitle}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Text="(Ký và ghi rõ họ tên)" FontSize="8" Foreground="#888" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Display Path=RightSignatureTitle}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Key=finance.81627f118020}" FontSize="8" Foreground="#888" HorizontalAlignment="Center"/>
                             <Border Height="58"/>
                             <TextBlock Text="{Binding PartnerName}" FontSize="9" HorizontalAlignment="Center"/>
                         </StackPanel>
@@ -249,9 +249,9 @@
 
         <Border Grid.Row="1" Background="White" BorderBrush="#CFD8DC" BorderThickness="0,1,0,0" Padding="16">
             <StackPanel x:Name="ButtonPanel" Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Content="IN CHỨNG TỪ" Click="PrintButton_Click" Padding="24,10"
+                <Button Content="{loc:Tr Key=finance.d30bda2c7281}" Click="PrintButton_Click" Padding="24,10"
                         FontSize="12" FontWeight="Bold" Background="#1A237E" Foreground="White"/>
-                <Button Content="ĐÓNG" Click="CloseButton_Click" Margin="12,0,0,0"
+                <Button Content="{loc:Tr Key=finance.e8ecf5f597e3}" Click="CloseButton_Click" Margin="12,0,0,0"
                         Padding="24,10" FontSize="12"/>
             </StackPanel>
         </Border>

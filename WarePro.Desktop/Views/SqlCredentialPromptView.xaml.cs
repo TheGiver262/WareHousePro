@@ -20,14 +20,14 @@ public partial class SqlCredentialPromptView : Window
         var userName = UserNameInput.Text.Trim();
         if (string.IsNullOrWhiteSpace(userName))
         {
-            ErrorText.Text = "Nhập tên đăng nhập SQL Server.";
+            ErrorText.Tag = "Nhập tên đăng nhập SQL Server.";
             UserNameInput.Focus();
             return;
         }
 
         if (PasswordInput.SecurePassword.Length == 0)
         {
-            ErrorText.Text = "Nhập mật khẩu SQL Server.";
+            ErrorText.Tag = "Nhập mật khẩu SQL Server.";
             PasswordInput.Focus();
             return;
         }

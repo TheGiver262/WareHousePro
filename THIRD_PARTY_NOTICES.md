@@ -4,6 +4,8 @@ This source repository references third-party packages via NuGet. Their own lice
 
 Sql Server Express and Inno Setup are separate products subject to their own license terms. This source snapshot does not bundle Microsoft SQL Server installation media, application binaries, NuGet packages, or a signed installer. Retain all applicable notices and license files when producing a binary distribution.
 
+The installer includes the upstream Inno Setup Vietnamese language resource, with original attribution and a separate license. See [installer/languages/README.md](installer/languages/README.md) and [Inno Setup license](installer/languages/INNO-SETUP-LICENSE.txt). The translation is not part of the WarePro MIT-licensed original code.
+
 The project icon is an application asset, not a third-party library; the owner must confirm its provenance before public release.
 
 | Package/version | Declared license or license reference |

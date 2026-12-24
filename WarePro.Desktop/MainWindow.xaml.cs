@@ -12,6 +12,7 @@ namespace QuanLyHangHoa
             InitializeComponent();
             DataContext = new MainViewModel(user, contextFactory);
             ContentRendered += OnContentRendered;
+            Closed += (_, _) => (DataContext as MainViewModel)?.StopAutomaticUpdates();
         }
 
         // chạy một lần sau khi cửa sổ đã render: chờ dashboard đầu tiên, còn kiểm tra update chạy nền không chặn UI

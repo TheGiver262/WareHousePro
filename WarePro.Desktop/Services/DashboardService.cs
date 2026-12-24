@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using Microsoft.EntityFrameworkCore;
 using QuanLyHangHoa.Data;
 using QuanLyHangHoa.Inventory;
@@ -8,8 +9,29 @@ using System.Threading.Tasks;
 
 namespace QuanLyHangHoa.Services
 {
-    public class RecentActivity
+    public class RecentActivity : System.ComponentModel.INotifyPropertyChanged
     {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public RecentActivity() => Loc.ObserveLanguage(OnLanguageChanged);
+        private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(DisplayTitle)));
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(DisplayTimeAgo)));
+        }
+        public string DisplayTitle => DocumentCode is null ? Title ?? string.Empty : Loc.T(IsInbound ? "Nhập kho: " : "Xuất kho: ") + DocumentCode;
+        public string DisplayTimeAgo => OccurredAt is DateTime date ? FormatRelativeTime(date) : TimeAgo ?? string.Empty;
+        public bool IsInbound { get; init; }
+        public string? DocumentCode { get; init; }
+        public DateTime? OccurredAt { get; init; }
+        private static string FormatRelativeTime(DateTime date)
+        {
+            var ts = DateTime.Now - date;
+            if (ts.TotalMinutes < 1) return Loc.T("Vừa xong");
+            if (ts.TotalMinutes < 60) return Loc.Format("{0} phút trước", (int)ts.TotalMinutes);
+            if (ts.TotalHours < 24) return Loc.Format("{0} giờ trước", (int)ts.TotalHours);
+            return date.ToString("dd/MM/yyyy");
+        }
+
         public string? Title { get; set; }
         public string? TimeAgo { get; set; }
         public string? IconKind { get; set; }
@@ -156,6 +178,7 @@ namespace QuanLyHangHoa.Services
                 {
                     Title = (a.Type == "In" ? "Nhập kho: " : "Xuất kho: ") + a.DocumentCode,
                     TimeAgo = GetRelativeTime(a.CreatedAt),
+                    DocumentCode = a.DocumentCode, IsInbound = a.Type == "In", OccurredAt = a.CreatedAt,
                     IconKind = a.Type == "In" ? "ArrowDown" : "ArrowUp",
                     IconColor = a.Type == "In" ? "#10B981" : "#3B82F6"
                 })

@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Threading.Tasks;
 using System.Windows;
@@ -73,7 +74,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi khi lưu dữ liệu: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Format("Lỗi khi lưu dữ liệu: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

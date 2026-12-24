@@ -1,0 +1,1742 @@
+{
+  "finance.531354cb72ce": {
+    "vi": "Cập nhật thông tin khách hàng",
+    "en": "Update customer information"
+  },
+  "finance.be5da4243b3d": {
+    "vi": "Mã khách hàng",
+    "en": "Customer code"
+  },
+  "finance.0da65abac051": {
+    "vi": "Nhập mã (ví dụ: CUS001)",
+    "en": "Enter code (e.g. CUS001)"
+  },
+  "finance.90b8824c4509": {
+    "vi": "Tên khách hàng",
+    "en": "Customer name"
+  },
+  "finance.0eec62e870d3": {
+    "vi": "Nhập tên hiển thị",
+    "en": "Enter display name"
+  },
+  "finance.5f382a957510": {
+    "vi": "Số điện thoại",
+    "en": "Phone number"
+  },
+  "finance.8cdf58bb2c4f": {
+    "vi": "Nhập số điện thoại",
+    "en": "Enter phone number"
+  },
+  "finance.249de6f53e5b": {
+    "vi": "Địa chỉ",
+    "en": "Address"
+  },
+  "finance.4a2647696d0f": {
+    "vi": "Nhập địa chỉ",
+    "en": "Enter address"
+  },
+  "finance.28086b8189bb": {
+    "vi": "Hoạt động",
+    "en": "Active"
+  },
+  "finance.bb745c3d0261": {
+    "vi": "HUỶ BỎ",
+    "en": "CANCEL"
+  },
+  "finance.17c2f4c5ee1f": {
+    "vi": "XÁC NHẬN",
+    "en": "CONFIRM"
+  },
+  "finance.6ccd74861a1a": {
+    "vi": "KHÁCH HÀNG",
+    "en": "CUSTOMERS"
+  },
+  "finance.b5cd2bdc79a3": {
+    "vi": "Quản lý thông tin khách hàng",
+    "en": "Manage customer information"
+  },
+  "finance.d33ab5f6bd8f": {
+    "vi": "THÊM MỚI",
+    "en": "ADD NEW"
+  },
+  "finance.4be13f1339f2": {
+    "vi": "MÃ KHÁCH HÀNG",
+    "en": "CUSTOMER CODE"
+  },
+  "finance.7477b0202367": {
+    "vi": "Mã...",
+    "en": "Code..."
+  },
+  "finance.77d0f429a1fb": {
+    "vi": "TÊN KHÁCH HÀNG",
+    "en": "CUSTOMER NAME"
+  },
+  "finance.3280ef20247b": {
+    "vi": "Nhập tên khách hàng...",
+    "en": "Enter customer name..."
+  },
+  "finance.0e98d0be5174": {
+    "vi": "SỐ ĐIỆN THOẠI",
+    "en": "PHONE NUMBER"
+  },
+  "finance.bee2a95f2fb1": {
+    "vi": "Tìm theo SĐT...",
+    "en": "Search phone..."
+  },
+  "finance.d6af7aa36b70": {
+    "vi": "Tìm theo email...",
+    "en": "Search email..."
+  },
+  "finance.090049da4179": {
+    "vi": "TRẠNG THÁI",
+    "en": "STATUS"
+  },
+  "finance.33cfb6b11d27": {
+    "vi": "Làm mới bộ lọc",
+    "en": "Reset filters"
+  },
+  "finance.f99d5203a37a": {
+    "vi": "XUẤT EXCEL",
+    "en": "EXPORT EXCEL"
+  },
+  "finance.6f1491626e56": {
+    "vi": "MÃ KH",
+    "en": "CUSTOMER CODE"
+  },
+  "finance.f3c5baf715fc": {
+    "vi": "ĐIỆN THOẠI",
+    "en": "PHONE"
+  },
+  "finance.94990912fc25": {
+    "vi": "THAO TÁC",
+    "en": "ACTIONS"
+  },
+  "finance.7a77d7612e12": {
+    "vi": "Chỉnh sửa",
+    "en": "Edit"
+  },
+  "finance.365a32a92df7": {
+    "vi": "Xoá khách hàng",
+    "en": "Delete customer"
+  },
+  "finance.f333ac2ea630": {
+    "vi": "Hiện có ",
+    "en": "Showing "
+  },
+  "finance.1d657a204072": {
+    "vi": " khách hàng trong hệ thống · ",
+    "en": " customers in the system · "
+  },
+  "finance.2903b33eb31b": {
+    "vi": " Hoạt động · ",
+    "en": " Active · "
+  },
+  "finance.e66333704ba6": {
+    "vi": " Dừng",
+    "en": " Inactive"
+  },
+  "finance.a2c715b7e8c6": {
+    "vi": "Phân tích số liệu và quản trị kho hàng thời gian thực",
+    "en": "Real-time analytics and warehouse management"
+  },
+  "finance.d81e230a414c": {
+    "vi": "QUẢN LÝ KINH DOANH",
+    "en": "BUSINESS MANAGEMENT"
+  },
+  "finance.fa1a445c6294": {
+    "vi": "HÓA ĐƠN BÁN THÁNG",
+    "en": "MONTHLY SALES INVOICES"
+  },
+  "finance.407dcd8b82f0": {
+    "vi": "Giá trị gồm thuế trong tháng",
+    "en": "Invoice value including tax this month"
+  },
+  "finance.87668c084f78": {
+    "vi": "HÓA ĐƠN BÁN NĂM",
+    "en": "YEARLY SALES INVOICES"
+  },
+  "finance.2ade1cb21365": {
+    "vi": "Giá trị gồm thuế trong năm",
+    "en": "Invoice value including tax this year"
+  },
+  "finance.ba7edb4841e7": {
+    "vi": "HĐ BÁN NỢ",
+    "en": "UNPAID SALES INVOICES"
+  },
+  "finance.c9a927dd7391": {
+    "vi": "Khách hàng chưa thanh toán",
+    "en": "Outstanding customer payments"
+  },
+  "finance.9af49a7e268f": {
+    "vi": "HĐ MUA NỢ",
+    "en": "UNPAID PURCHASE INVOICES"
+  },
+  "finance.a2eaf88eba0e": {
+    "vi": "Công nợ cần trả NCC",
+    "en": "Amounts owed to suppliers"
+  },
+  "finance.0263eeb048b7": {
+    "vi": "Giá trị hóa đơn bán và mua (6 tháng, gồm thuế)",
+    "en": "Sales and purchase invoice values (6 months, including tax)"
+  },
+  "finance.9c51e01f6383": {
+    "vi": "Cơ cấu tồn kho theo danh mục",
+    "en": "Inventory structure by category"
+  },
+  "finance.35f4f22d9b61": {
+    "vi": "Top 5 sản phẩm bán chạy nhất",
+    "en": "Top 5 bestselling products"
+  },
+  "finance.d516b38c8ad2": {
+    "vi": "VẬN HÀNH & KHO HÀNG",
+    "en": "OPERATIONS & WAREHOUSE"
+  },
+  "finance.6ab592a85c39": {
+    "vi": "SẢN PHẨM TRONG KHO",
+    "en": "PRODUCTS IN STOCK"
+  },
+  "finance.7856118cfaab": {
+    "vi": "Tổng sản lượng hiện tại",
+    "en": "Current total stock quantity"
+  },
+  "finance.2a727e5cacfe": {
+    "vi": "PHIẾU NHẬP",
+    "en": "STOCK RECEIPTS"
+  },
+  "finance.280151a20835": {
+    "vi": "Nhập kho tháng này",
+    "en": "Stock receipts this month"
+  },
+  "finance.33975969c8c8": {
+    "vi": "PHIẾU XUẤT",
+    "en": "STOCK ISSUES"
+  },
+  "finance.cbcbeef478aa": {
+    "vi": "Xuất kho tháng này",
+    "en": "Stock issues this month"
+  },
+  "finance.3e78dbe2c09f": {
+    "vi": "YÊU CẦU BẢO HÀNH",
+    "en": "WARRANTY CLAIMS"
+  },
+  "finance.aa3813aaa69a": {
+    "vi": "Đang xử lý / Tiếp nhận",
+    "en": "In progress / Received"
+  },
+  "finance.df5eba2e1e02": {
+    "vi": "Xu hướng dịch chuyển kho (7 ngày qua)",
+    "en": "Stock movement trend (last 7 days)"
+  },
+  "finance.55c28e821182": {
+    "vi": "Hoạt động gần đây",
+    "en": "Recent activity"
+  },
+  "finance.e05086bc2f8c": {
+    "vi": "Xem trước bản in",
+    "en": "Print preview"
+  },
+  "finance.89871d59ed4b": {
+    "vi": "PHẦN MỀM QUẢN LÝ HÀNG HÓA & BẢO HÀNH",
+    "en": "INVENTORY & WARRANTY MANAGEMENT SOFTWARE"
+  },
+  "finance.7d528936c31a": {
+    "vi": "Địa chỉ: ........................................................",
+    "en": "Address: ........................................................"
+  },
+  "finance.db1d750dfcdf": {
+    "vi": "Điện thoại: ........................  Email: ........................",
+    "en": "Phone: ........................  Email: ........................"
+  },
+  "finance.c0ef935b7b88": {
+    "vi": "Số chứng từ",
+    "en": "Document number"
+  },
+  "finance.764b28ec5a19": {
+    "vi": "THÔNG TIN CHỨNG TỪ",
+    "en": "DOCUMENT DETAILS"
+  },
+  "finance.8ff33b040d15": {
+    "vi": "Chứng từ liên kết: ",
+    "en": "Linked document: "
+  },
+  "finance.5abf04ea4951": {
+    "vi": "Người lập: ",
+    "en": "Created by: "
+  },
+  "finance.ab552534d768": {
+    "vi": "Trạng thái: ",
+    "en": "Status: "
+  },
+  "finance.63737f07a400": {
+    "vi": "Tên: ",
+    "en": "Name: "
+  },
+  "finance.c77a1b45cd38": {
+    "vi": "Mã: ",
+    "en": "Code: "
+  },
+  "finance.2cce62a6ba32": {
+    "vi": "Điện thoại: ",
+    "en": "Phone: "
+  },
+  "finance.9945f0f412bf": {
+    "vi": "Địa chỉ: ",
+    "en": "Address: "
+  },
+  "finance.c2f4e704c9ef": {
+    "vi": "MÃ SP",
+    "en": "PRODUCT CODE"
+  },
+  "finance.764a8e490aea": {
+    "vi": "TÊN SẢN PHẨM",
+    "en": "PRODUCT NAME"
+  },
+  "finance.ad3e867c0f34": {
+    "vi": "ĐVT",
+    "en": "UNIT"
+  },
+  "finance.610b96d64a26": {
+    "vi": "ĐƠN GIÁ",
+    "en": "UNIT PRICE"
+  },
+  "finance.9d49216343ea": {
+    "vi": "THUẾ",
+    "en": "TAX"
+  },
+  "finance.974c726693e8": {
+    "vi": "THÀNH TIỀN",
+    "en": "AMOUNT"
+  },
+  "finance.6eec1f363b89": {
+    "vi": "GHI CHÚ",
+    "en": "NOTES"
+  },
+  "finance.5b192594e717": {
+    "vi": "Cộng tiền hàng:",
+    "en": "Subtotal:"
+  },
+  "finance.73402f208905": {
+    "vi": "Tiền thuế:",
+    "en": "Tax:"
+  },
+  "finance.2470dc2fedd2": {
+    "vi": "TỔNG CỘNG:",
+    "en": "TOTAL:"
+  },
+  "finance.d35fdb039804": {
+    "vi": "Đã thanh toán:",
+    "en": "Paid:"
+  },
+  "finance.25b35f3912fe": {
+    "vi": "Còn lại:",
+    "en": "Outstanding:"
+  },
+  "finance.81627f118020": {
+    "vi": "(Ký và ghi rõ họ tên)",
+    "en": "(Signature and full name)"
+  },
+  "finance.d30bda2c7281": {
+    "vi": "IN CHỨNG TỪ",
+    "en": "PRINT DOCUMENT"
+  },
+  "finance.e8ecf5f597e3": {
+    "vi": "ĐÓNG",
+    "en": "CLOSE"
+  },
+  "finance.3f4c51c02268": {
+    "vi": "HƯỚNG DẪN NHẬP TỒN ĐẦU KỲ",
+    "en": "OPENING STOCK IMPORT GUIDE"
+  },
+  "finance.0ce4453dea38": {
+    "vi": "Thứ tự nhập dữ liệu, các bước thực hiện và hướng dẫn khắc phục lỗi",
+    "en": "Import order, steps and troubleshooting"
+  },
+  "finance.52e4e87bc2ec": {
+    "vi": "1. Quy trình nhập dữ liệu (4 bước)",
+    "en": "1. Data import workflow (4 steps)"
+  },
+  "finance.162131f0409b": {
+    "vi": "Chọn File: Tải file Excel (.xlsx, .xls) hoặc CSV. Hệ thống sẽ tự động quét tiêu đề cột để đoán loại dữ liệu (Sản phẩm, Hóa đơn, Số Serial...).",
+    "en": "Select file: Load an Excel (.xlsx, .xls) or CSV file. The system scans column headers to identify the data type (products, invoices, serial numbers...)."
+  },
+  "finance.42a0dd96e248": {
+    "vi": "Ánh xạ cột: So khớp các trường trong Cơ sở dữ liệu với tiêu đề cột trong file của bạn (sử dụng tính năng so khớp mờ gợi ý tự động).",
+    "en": "Column mapping: Match database fields with headers in your file (automatic fuzzy matching provides suggestions)."
+  },
+  "finance.f80f6bae72fa": {
+    "vi": "Xem trước: Hệ thống hiển thị 5 dòng đầu tiên dưới dạng lưới để bạn kiểm tra tính chính xác của dữ liệu sau khi ánh xạ.",
+    "en": "Preview: Review the first five rows in a grid to check the data after mapping."
+  },
+  "finance.beef2ea8594f": {
+    "vi": "Xác nhận & Lưu: Thực thi quá trình ghi dữ liệu dạng Transaction (lỗi 1 dòng sẽ hủy bỏ toàn bộ tệp để tránh rác cơ sở dữ liệu).",
+    "en": "Confirm & save: Data is written in a transaction (an invalid row cancels the import to prevent inconsistent data)."
+  },
+  "finance.1255c91b326b": {
+    "vi": "2. Thứ tự nhập dữ liệu bắt buộc",
+    "en": "2. Required import order"
+  },
+  "finance.42b154aa5233": {
+    "vi": "Để tránh lỗi vi phạm khóa ngoại (foreign key) như lỗi 'Không tìm thấy sản phẩm', bạn bắt buộc phải nhập dữ liệu theo đúng trình tự sau:",
+    "en": "To prevent foreign key errors such as 'Product not found', import the data in this order:"
+  },
+  "finance.49f3577619fd": {
+    "vi": "ƯU TIÊN 1:",
+    "en": "PRIORITY 1:"
+  },
+  "finance.6f4f2b971c82": {
+    "vi": "Nhập danh mục sản phẩm (hoặc Nhóm sản phẩm) trước tiên. Sản phẩm gốc phải tồn tại trong cơ sở dữ liệu thì mới nhập được phiếu kho/hóa đơn.",
+    "en": "Import product categories (or product groups) first. Products must exist in the database before stock documents or invoices can be imported."
+  },
+  "finance.fb9e18575539": {
+    "vi": "ƯU TIÊN 2:",
+    "en": "PRIORITY 2:"
+  },
+  "finance.234d784385a3": {
+    "vi": "Nhập Phiếu nhập kho hoặc Danh sách số Serial có sẵn. Đây là bước nạp lượng tồn kho và đăng ký số Serial ở trạng thái 'Trong kho' (InStock).",
+    "en": "Import stock receipts or available serial lists. This establishes stock quantities and registers serials as InStock."
+  },
+  "finance.46bfd78bbbb0": {
+    "vi": "ƯU TIÊN 3:",
+    "en": "PRIORITY 3:"
+  },
+  "finance.3e8cb61398d3": {
+    "vi": "Nhập Phiếu xuất kho hoặc Hóa đơn bán hàng. Các số Serial cần bán/xuất phải có sẵn từ Bước 2 mới có thể xuất thành công.",
+    "en": "Import stock issues or sales invoices. The serial numbers issued or sold must be available from step 2."
+  },
+  "finance.b0f3136c9fb8": {
+    "vi": "3. Các lỗi thường gặp và cách xử lý",
+    "en": "3. Common errors and solutions"
+  },
+  "finance.ee761a02df59": {
+    "vi": "• Lỗi không tìm thấy sản phẩm '[Mã]' khi nhập phiếu/hóa đơn:",
+    "en": "• Product '[Code]' not found when importing a stock document or invoice:"
+  },
+  "finance.08b92e8ff175": {
+    "vi": "  => Nguyên nhân: Mã sản phẩm trong file hóa đơn/phiếu nhập chưa tồn tại trong danh mục sản phẩm của hệ thống.",
+    "en": "  => Cause: The product code in the invoice or receipt does not exist in the product catalogue."
+  },
+  "finance.3027f5c82058": {
+    "vi": "  => Khắc phục: Tiến hành import danh mục sản phẩm chứa mã sản phẩm này trước.",
+    "en": "  => Solution: Import the product list containing that code first."
+  },
+  "finance.9aa27ac980ff": {
+    "vi": "• Lỗi trùng lặp khóa hoặc giá trị đã tồn tại (Unique Constraint):",
+    "en": "• Duplicate key or existing value (Unique Constraint):"
+  },
+  "finance.e5d40d5b1698": {
+    "vi": "  => Nguyên nhân: Bạn cố gắng nhập một mã hóa đơn, mã phiếu nhập/xuất đã được ghi sổ trước đó trong hệ thống.",
+    "en": "  => Cause: The invoice, receipt or issue code has already been posted."
+  },
+  "finance.3ed2ff4e36dd": {
+    "vi": "  => Khắc phục: Đổi mã phiếu/hóa đơn trong file Excel thành mã mới chưa từng sử dụng.",
+    "en": "  => Solution: Use a new, unused document or invoice code in the Excel file."
+  },
+  "finance.d6545be21bf1": {
+    "vi": "• Lỗi sai định dạng số hoặc ngày tháng:",
+    "en": "• Invalid number or date format:"
+  },
+  "finance.0d7afb4ead11": {
+    "vi": "  => Nguyên nhân: Định dạng cột Số lượng, Đơn giá chứa chữ cái hoặc dùng sai dấu phân cách thập phân. Cột Ngày tháng bị nhập sai định dạng.",
+    "en": "  => Cause: Quantity or price contains letters or an incorrect decimal separator, or the date format is invalid."
+  },
+  "finance.da10755ba461": {
+    "vi": "  => Khắc phục: Định dạng cột Excel dưới dạng số chuẩn (Number) và cột ngày tháng theo dạng dd/MM/yyyy hoặc yyyy-MM-dd.",
+    "en": "  => Solution: Format Excel numeric columns as Number and dates as dd/MM/yyyy or yyyy-MM-dd."
+  },
+  "finance.df5fc4c77aa9": {
+    "vi": "• Lỗi số Serial không có sẵn trong kho khi xuất kho:",
+    "en": "• Serial number is not available when issuing stock:"
+  },
+  "finance.56edc01152e8": {
+    "vi": "  => Nguyên nhân: Các số Serial khai báo trong file xuất kho chưa được nhập kho hoặc đã bị bán, bảo hành.",
+    "en": "  => Cause: The serials have not been received or are already sold or undergoing warranty service."
+  },
+  "finance.515a40fded20": {
+    "vi": "  => Khắc phục: Nhập kho (tăng tồn) cho các số Serial đó trước thông qua tệp nhập kho hoặc nhập danh sách serial có sẵn trước.",
+    "en": "  => Solution: Receive those serials via a stock receipt or import an available serial list first."
+  },
+  "finance.f7ff56acff4e": {
+    "vi": "ĐÓNG HƯỚNG DẪN",
+    "en": "CLOSE GUIDE"
+  },
+  "finance.b18e9dcd3c7c": {
+    "vi": "Kết quả Import",
+    "en": "Import results"
+  },
+  "finance.043b0a14a4aa": {
+    "vi": "KẾT QUẢ IMPORT DỮ LIỆU",
+    "en": "DATA IMPORT RESULTS"
+  },
+  "finance.de078654cc88": {
+    "vi": "Thành công: 0",
+    "en": "Succeeded: 0"
+  },
+  "finance.7fb4e0a2c532": {
+    "vi": "Thất bại: 0",
+    "en": "Failed: 0"
+  },
+  "finance.b7557dec2c36": {
+    "vi": "DANH SÁCH CHI TIẾT LỖI",
+    "en": "ERROR DETAILS"
+  },
+  "finance.a18a9d01c1e1": {
+    "vi": "DÒNG",
+    "en": "ROW"
+  },
+  "finance.7d1eb9493a8e": {
+    "vi": "DỮ LIỆU GỐC",
+    "en": "ORIGINAL DATA"
+  },
+  "finance.acc7bd4a4402": {
+    "vi": "CHI TIẾT LỖI",
+    "en": "ERROR DETAILS"
+  },
+  "finance.6fecd4fe00eb": {
+    "vi": "ĐÓNG CỬA SỔ",
+    "en": "CLOSE WINDOW"
+  },
+  "finance.fd3a94001941": {
+    "vi": "HÓA ĐƠN NHẬP HÀNG",
+    "en": "PURCHASE INVOICES"
+  },
+  "finance.33c6392e3b6e": {
+    "vi": "Quản lý và theo dõi các hóa đơn nhập hàng",
+    "en": "Manage and track purchase invoices"
+  },
+  "finance.50f19ed7dbe0": {
+    "vi": "TẠO TỪ PHIẾU NHẬP",
+    "en": "CREATE FROM RECEIPT"
+  },
+  "finance.98999af55c92": {
+    "vi": "TẠO MỚI",
+    "en": "CREATE NEW"
+  },
+  "finance.684aeb34b7a4": {
+    "vi": "SỐ HOÁ ĐƠN",
+    "en": "INVOICE NUMBER"
+  },
+  "finance.2309bb848dbf": {
+    "vi": "Mã hoá đơn...",
+    "en": "Invoice code..."
+  },
+  "finance.8d2c6ab4caf8": {
+    "vi": "NHÀ CUNG CẤP",
+    "en": "SUPPLIER"
+  },
+  "finance.142f947a08f9": {
+    "vi": "Tìm nhà cung cấp...",
+    "en": "Find supplier..."
+  },
+  "finance.c218d19f886a": {
+    "vi": "Bộ lọc nâng cao",
+    "en": "Advanced filters"
+  },
+  "finance.97c58175dd22": {
+    "vi": "BỘ LỌC NÂNG CAO",
+    "en": "ADVANCED FILTERS"
+  },
+  "finance.8edd6c378b19": {
+    "vi": "TỪ NGÀY",
+    "en": "FROM DATE"
+  },
+  "finance.6a6942429cc9": {
+    "vi": "Từ ngày...",
+    "en": "From date..."
+  },
+  "finance.e93163102d45": {
+    "vi": "ĐẾN NGÀY",
+    "en": "TO DATE"
+  },
+  "finance.5d4f1ac0524e": {
+    "vi": "Đến ngày...",
+    "en": "To date..."
+  },
+  "finance.84fe3baa1439": {
+    "vi": "KHOẢNG GIÁ",
+    "en": "PRICE RANGE"
+  },
+  "finance.f90910650743": {
+    "vi": "Giá từ...",
+    "en": "Minimum price..."
+  },
+  "finance.9314239e6c80": {
+    "vi": "Giá đến...",
+    "en": "Maximum price..."
+  },
+  "finance.e72308477beb": {
+    "vi": "TRẠNG THÁI THANH TOÁN",
+    "en": "PAYMENT STATUS"
+  },
+  "finance.6238875ca7ae": {
+    "vi": "SỐ HĐ",
+    "en": "INVOICE NO."
+  },
+  "finance.2ae1edcb474c": {
+    "vi": "NGÀY NHẬP",
+    "en": "RECEIPT DATE"
+  },
+  "finance.06f46541d274": {
+    "vi": "TRƯỚC THUẾ",
+    "en": "BEFORE TAX"
+  },
+  "finance.8d59f5a916d6": {
+    "vi": "TỔNG TIỀN",
+    "en": "TOTAL"
+  },
+  "finance.2477d39b51f5": {
+    "vi": "TRẠNG THÁI TT",
+    "en": "PAYMENT STATUS"
+  },
+  "finance.3597cbce0388": {
+    "vi": "HIỆU LỰC",
+    "en": "VALIDITY"
+  },
+  "finance.b7872d7ca23f": {
+    "vi": "Hiệu lực",
+    "en": "Active"
+  },
+  "finance.2f777a90af0f": {
+    "vi": "Đã hủy",
+    "en": "Voided"
+  },
+  "finance.f6f88b0f5fb9": {
+    "vi": "Xem chi tiết",
+    "en": "View details"
+  },
+  "finance.e31081d948d1": {
+    "vi": "In hóa đơn",
+    "en": "Print invoice"
+  },
+  "finance.f60f07a36463": {
+    "vi": "Hủy hóa đơn",
+    "en": "Void invoice"
+  },
+  "finance.0cdbcddcef3b": {
+    "vi": " hoá đơn · ",
+    "en": " invoices · "
+  },
+  "finance.c19e9f1aed86": {
+    "vi": " Đã thanh toán · ",
+    "en": " Paid · "
+  },
+  "finance.ff62187f97f5": {
+    "vi": " TT 1 phần · ",
+    "en": " Partially paid · "
+  },
+  "finance.94c8919e80d3": {
+    "vi": " Chưa TT · ",
+    "en": " Unpaid · "
+  },
+  "finance.3a3c2b7d23c8": {
+    "vi": " Quá hạn",
+    "en": " Overdue"
+  },
+  "finance.03bcdbfee6e2": {
+    "vi": "TẠO MỚI HÓA ĐƠN NHẬP",
+    "en": "NEW PURCHASE INVOICE"
+  },
+  "finance.f5d54b9165e9": {
+    "vi": "CHI TIẾT HÓA ĐƠN NHẬP",
+    "en": "PURCHASE INVOICE DETAILS"
+  },
+  "finance.d4bbcb6cbfd9": {
+    "vi": "CHỈNH SỬA HÓA ĐƠN NHẬP",
+    "en": "EDIT PURCHASE INVOICE"
+  },
+  "finance.0ef1075c8663": {
+    "vi": "Nhập thông tin chi tiết hàng hóa và thanh toán",
+    "en": "Enter product and payment details"
+  },
+  "finance.c5d8bb2c84d2": {
+    "vi": "TRỞ LẠI DANH SÁCH",
+    "en": "BACK TO LIST"
+  },
+  "finance.8bf0e1735bc9": {
+    "vi": "LƯU HOÁ ĐƠN",
+    "en": "SAVE INVOICE"
+  },
+  "finance.560cd09be4d4": {
+    "vi": "CẬP NHẬT",
+    "en": "UPDATE"
+  },
+  "finance.5e20bb413a98": {
+    "vi": "PHIẾU NHẬP KHO",
+    "en": "STOCK RECEIPT"
+  },
+  "finance.cedd5da8a656": {
+    "vi": "NGÀY LẬP HOÁ ĐƠN",
+    "en": "INVOICE DATE"
+  },
+  "finance.e1458de41b69": {
+    "vi": "HẠN THANH TOÁN",
+    "en": "PAYMENT DUE DATE"
+  },
+  "finance.9e9b9307e154": {
+    "vi": "Nhập nội dung ghi chú hoá đơn...",
+    "en": "Enter invoice notes..."
+  },
+  "finance.fd1ff8395829": {
+    "vi": "THÊM DÒNG SẢN PHẨM",
+    "en": "ADD PRODUCT LINE"
+  },
+  "finance.f1ec73b3ccdf": {
+    "vi": "SẢN PHẨM",
+    "en": "PRODUCT"
+  },
+  "finance.a2081bf21059": {
+    "vi": "SỐ LƯỢNG",
+    "en": "QUANTITY"
+  },
+  "finance.790697213a42": {
+    "vi": "THÔNG TIN NHẬP HÀNG",
+    "en": "PURCHASE INFORMATION"
+  },
+  "finance.ec9a4141fe12": {
+    "vi": "• Hóa đơn nhập ghi nhận giá trị mua và công nợ nhà cung cấp; tồn kho thay đổi qua phiếu nhập kho.",
+    "en": "• Purchase invoices record purchase values and supplier balances; stock is updated via stock receipts."
+  },
+  "finance.e38f52423a83": {
+    "vi": "• Kiểm tra đối chiếu chứng từ gốc trước khi lưu hệ thống.",
+    "en": "• Check against the original documents before saving."
+  },
+  "finance.d0413930004e": {
+    "vi": "Tổng tiền hàng (chưa thuế)",
+    "en": "Subtotal (before tax)"
+  },
+  "finance.8428c323a8e0": {
+    "vi": "Thuế giá trị gia tăng (VAT)",
+    "en": "Value-added tax (VAT)"
+  },
+  "finance.300b16c9c20d": {
+    "vi": "TỔNG CỘNG THANH TOÁN",
+    "en": "INVOICE TOTAL"
+  },
+  "finance.2cac905912a5": {
+    "vi": "SỐ TIỀN ĐÃ THANH TOÁN",
+    "en": "AMOUNT PAID"
+  },
+  "finance.ff98b4cf2e6f": {
+    "vi": "CÒN LẠI (CÔNG NỢ NCC)",
+    "en": "OUTSTANDING (PAYABLE TO SUPPLIER)"
+  },
+  "finance.218a55b63bb1": {
+    "vi": "BÁO CÁO PHÂN TÍCH KHO & TÀI CHÍNH",
+    "en": "INVENTORY & FINANCIAL ANALYSIS"
+  },
+  "finance.0b2bcad567a5": {
+    "vi": "Hệ thống báo cáo đa chiều: Doanh số, Xuất-Nhập-Tồn, Sổ kho chi tiết và Truy vết sản phẩm",
+    "en": "Reports: sales, stock movements, detailed stock ledger and product traceability"
+  },
+  "finance.695f892aecf7": {
+    "vi": "Từ ngày",
+    "en": "From date"
+  },
+  "finance.d650a93468b8": {
+    "vi": "Đến ngày",
+    "en": "To date"
+  },
+  "finance.bcc941fbb180": {
+    "vi": "TẢI LẠI",
+    "en": "REFRESH"
+  },
+  "finance.434780c21587": {
+    "vi": "GIÁ TRỊ HÓA ĐƠN",
+    "en": "INVOICE VALUES"
+  },
+  "finance.517a373967f0": {
+    "vi": "TỔNG HÓA ĐƠN BÁN",
+    "en": "TOTAL SALES INVOICES"
+  },
+  "finance.4e1517a5847e": {
+    "vi": "Hóa đơn bán trong kỳ, gồm thuế",
+    "en": "Sales invoices in period, including tax"
+  },
+  "finance.91f113f11900": {
+    "vi": "CHÊNH LỆCH GIÁ TRỊ HÓA ĐƠN",
+    "en": "INVOICE VALUE DIFFERENCE"
+  },
+  "finance.5a67ced095f7": {
+    "vi": "Hóa đơn bán trừ hóa đơn mua, gồm thuế",
+    "en": "Sales minus purchase invoices, including tax"
+  },
+  "finance.daaebe7b8c6f": {
+    "vi": "TỔNG HÓA ĐƠN MUA",
+    "en": "TOTAL PURCHASE INVOICES"
+  },
+  "finance.d396947f5cd0": {
+    "vi": "Hóa đơn mua trong kỳ, gồm thuế",
+    "en": "Purchase invoices in period, including tax"
+  },
+  "finance.c98d8842c451": {
+    "vi": "Giá trị hóa đơn bán và mua (gồm thuế)",
+    "en": "Sales and purchase invoice values (including tax)"
+  },
+  "finance.fac82bd6c2a7": {
+    "vi": "Chi tiết giá trị hóa đơn theo ngày",
+    "en": "Daily invoice value details"
+  },
+  "finance.f65e64cc6f48": {
+    "vi": "NGÀY",
+    "en": "DATE"
+  },
+  "finance.98d382a71167": {
+    "vi": "HÓA ĐƠN BÁN",
+    "en": "SALES INVOICES"
+  },
+  "finance.ce367a8e3d6f": {
+    "vi": "HÓA ĐƠN MUA",
+    "en": "PURCHASE INVOICES"
+  },
+  "finance.36fa798a3232": {
+    "vi": "CHÊNH LỆCH",
+    "en": "DIFFERENCE"
+  },
+  "finance.2aeef563e15e": {
+    "vi": "Trị giá ước tính theo giá danh mục hiện tại, không phải giá vốn lịch sử.",
+    "en": "Estimated at current catalogue prices, not historical cost."
+  },
+  "finance.be1c62c0c63b": {
+    "vi": "BÁO CÁO XUẤT - NHẬP - TỒN",
+    "en": "STOCK MOVEMENT REPORT"
+  },
+  "finance.aa484f479e85": {
+    "vi": "Tìm sản phẩm theo tên hoặc mã...",
+    "en": "Find product by name or code..."
+  },
+  "finance.15f988b05e70": {
+    "vi": "Lọc theo danh mục...",
+    "en": "Filter by category..."
+  },
+  "finance.f6dff092a7c9": {
+    "vi": "LỌC HÀNG HÓA",
+    "en": "FILTER PRODUCTS"
+  },
+  "finance.860cb5fcc99c": {
+    "vi": "MÃ SẢN PHẨM",
+    "en": "PRODUCT CODE"
+  },
+  "finance.a77c6ef6a3bf": {
+    "vi": "SL ĐẦU",
+    "en": "OPENING QTY"
+  },
+  "finance.601255e84b8e": {
+    "vi": "TRỊ GIÁ ĐẦU",
+    "en": "OPENING VALUE"
+  },
+  "finance.3c1dd6c096bc": {
+    "vi": "SL NHẬP",
+    "en": "RECEIVED QTY"
+  },
+  "finance.4032f9e93575": {
+    "vi": "TRỊ GIÁ NHẬP",
+    "en": "RECEIVED VALUE"
+  },
+  "finance.6476abfecc3d": {
+    "vi": "SL XUẤT",
+    "en": "ISSUED QTY"
+  },
+  "finance.ec4401b25855": {
+    "vi": "TRỊ GIÁ XUẤT",
+    "en": "ISSUED VALUE"
+  },
+  "finance.f5cde5fab557": {
+    "vi": "SL CUỐI",
+    "en": "CLOSING QTY"
+  },
+  "finance.7abed55eb719": {
+    "vi": "TRỊ GIÁ CUỐI",
+    "en": "CLOSING VALUE"
+  },
+  "finance.eef3fe1c2af1": {
+    "vi": "NHẬT KÝ KHO",
+    "en": "STOCK LEDGER"
+  },
+  "finance.f354308d6f94": {
+    "vi": "Chọn sản phẩm xem thẻ kho...",
+    "en": "Select product to view ledger..."
+  },
+  "finance.f5c41e87d217": {
+    "vi": "XEM SỔ KHO",
+    "en": "VIEW LEDGER"
+  },
+  "finance.a125c75beffd": {
+    "vi": "TỒN ĐẦU KỲ",
+    "en": "OPENING STOCK"
+  },
+  "finance.a7bb9df21758": {
+    "vi": "TỒN CUỐI KỲ",
+    "en": "CLOSING STOCK"
+  },
+  "finance.e38a6c674329": {
+    "vi": "Nhật ký biến động chi tiết (Sắp xếp mới nhất trước)",
+    "en": "Detailed movement history (newest first)"
+  },
+  "finance.17fd6dbc04f5": {
+    "vi": "THỜI GIAN",
+    "en": "TIME"
+  },
+  "finance.0f77aa6f89ef": {
+    "vi": "SỐ CHỨNG TỪ",
+    "en": "DOCUMENT NO."
+  },
+  "finance.3b265af2f0bd": {
+    "vi": "LOẠI GIAO DỊCH",
+    "en": "TRANSACTION TYPE"
+  },
+  "finance.21e5eb081476": {
+    "vi": "ĐỐI TÁC",
+    "en": "PARTNER"
+  },
+  "finance.feef6409fe10": {
+    "vi": "NGƯỜI GHI",
+    "en": "RECORDED BY"
+  },
+  "finance.11cafe0de236": {
+    "vi": "SỐ LƯỢNG NHẬP",
+    "en": "RECEIVED QTY"
+  },
+  "finance.916fb90ed6e4": {
+    "vi": "SỐ LƯỢNG XUẤT",
+    "en": "ISSUED QTY"
+  },
+  "finance.703e3221d2a6": {
+    "vi": "TỒN LŨY KẾ",
+    "en": "RUNNING BALANCE"
+  },
+  "finance.56b3f43fe99c": {
+    "vi": "TRUY VẾT LỊCH SỬ SERIAL",
+    "en": "SERIAL HISTORY TRACE"
+  },
+  "finance.5a5651122f9b": {
+    "vi": "Nhập số Serial để tìm kiếm vòng đời...",
+    "en": "Enter serial number to trace lifecycle..."
+  },
+  "finance.7f64279aae5a": {
+    "vi": "TRUY VẾT SERIAL",
+    "en": "TRACE SERIAL"
+  },
+  "finance.fdaff10645d5": {
+    "vi": "KHO HIỆN TẠI",
+    "en": "CURRENT WAREHOUSE"
+  },
+  "finance.faf8fc91fb78": {
+    "vi": "HÓA ĐƠN BÁN HÀNG",
+    "en": "SALES INVOICES"
+  },
+  "finance.eb3fda4be0b6": {
+    "vi": "Quản lý và theo dõi các hóa đơn bán hàng",
+    "en": "Manage and track sales invoices"
+  },
+  "finance.b69ce9368566": {
+    "vi": "TẠO TỪ PHIẾU XUẤT",
+    "en": "CREATE FROM ISSUE"
+  },
+  "finance.69dc63d5e6c3": {
+    "vi": "Tìm khách hàng...",
+    "en": "Find customer..."
+  },
+  "finance.1082f48fd944": {
+    "vi": "NGÀY BÁN",
+    "en": "SALE DATE"
+  },
+  "finance.60d3379e763c": {
+    "vi": "TẠO MỚI HÓA ĐƠN BÁN",
+    "en": "NEW SALES INVOICE"
+  },
+  "finance.e37f6411dff1": {
+    "vi": "CHI TIẾT HÓA ĐƠN BÁN",
+    "en": "SALES INVOICE DETAILS"
+  },
+  "finance.618bf7e2977f": {
+    "vi": "CHỈNH SỬA HÓA ĐƠN BÁN",
+    "en": "EDIT SALES INVOICE"
+  },
+  "finance.32b81142ac96": {
+    "vi": "Nhập thông tin chi tiết hàng hóa và thanh toán khách hàng",
+    "en": "Enter product and customer payment details"
+  },
+  "finance.d1d5be6164c3": {
+    "vi": "PHIẾU XUẤT KHO",
+    "en": "STOCK ISSUE"
+  },
+  "finance.67481dce4391": {
+    "vi": "THÔNG TIN BỔ SUNG",
+    "en": "ADDITIONAL INFORMATION"
+  },
+  "finance.95d0f1cc4b28": {
+    "vi": "• Hoá đơn này sẽ được lưu vào hệ thống và cập nhật công nợ khách hàng.",
+    "en": "• This invoice will be saved and update the customer's balance."
+  },
+  "finance.a034110ebae8": {
+    "vi": "• Vui lòng kiểm tra kỹ số lượng và đơn giá trước khi xác nhận.",
+    "en": "• Check quantities and prices carefully before confirming."
+  },
+  "finance.35988574c66d": {
+    "vi": "Tổng tiền chưa thuế",
+    "en": "Subtotal before tax"
+  },
+  "finance.6ad1f64ac728": {
+    "vi": "KHÁCH ĐÃ THANH TOÁN",
+    "en": "CUSTOMER PAYMENT"
+  },
+  "finance.410a78acbdd6": {
+    "vi": "CÒN LẠI (CÔNG NỢ)",
+    "en": "OUTSTANDING BALANCE"
+  },
+  "finance.9d02ae9d268b": {
+    "vi": "Chi tiết truy vết serial",
+    "en": "Serial trace details"
+  },
+  "finance.76839f78efa6": {
+    "vi": "CHI TIẾT TRUY VẾT SERIAL",
+    "en": "SERIAL TRACE DETAILS"
+  },
+  "finance.f85fdbf81393": {
+    "vi": "TỔNG QUAN",
+    "en": "OVERVIEW"
+  },
+  "finance.265cf127ffff": {
+    "vi": "THÔNG TIN NHẬP",
+    "en": "RECEIPT DETAILS"
+  },
+  "finance.97d10e014f48": {
+    "vi": "NHÀ CUNG CẤP / KHO NHẬP",
+    "en": "SUPPLIER / RECEIVING WAREHOUSE"
+  },
+  "finance.105d046056ed": {
+    "vi": "THÔNG TIN XUẤT",
+    "en": "ISSUE DETAILS"
+  },
+  "finance.d5064dc33f01": {
+    "vi": "PHIẾU XUẤT / HÓA ĐƠN",
+    "en": "STOCK ISSUE / INVOICE"
+  },
+  "finance.7c0b5c871cee": {
+    "vi": "NGÀY XUẤT / GIÁ BÁN",
+    "en": "ISSUE DATE / SALE PRICE"
+  },
+  "finance.201331376b3a": {
+    "vi": "KHÁCH HÀNG / KHO XUẤT",
+    "en": "CUSTOMER / ISSUING WAREHOUSE"
+  },
+  "finance.600923006205": {
+    "vi": "THÔNG TIN BẢO HÀNH",
+    "en": "WARRANTY DETAILS"
+  },
+  "finance.de1c5a90fc10": {
+    "vi": "THỜI HẠN",
+    "en": "VALIDITY PERIOD"
+  },
+  "finance.19abe6940f59": {
+    "vi": "KHÁCH BẢO HÀNH",
+    "en": "WARRANTY CUSTOMER"
+  },
+  "finance.82146e7b44b6": {
+    "vi": "Cập nhật thông tin đối tác cung cấp hàng",
+    "en": "Update supplier information"
+  },
+  "finance.e05858d14d95": {
+    "vi": "Mã nhà cung cấp",
+    "en": "Supplier code"
+  },
+  "finance.1f5b19db1b1f": {
+    "vi": "Nhập mã (ví dụ: SUP001)",
+    "en": "Enter code (e.g. SUP001)"
+  },
+  "finance.672e827781ac": {
+    "vi": "Tên nhà cung cấp",
+    "en": "Supplier name"
+  },
+  "finance.64a7b0b1ac4c": {
+    "vi": "Quản lý thông tin đối tác cung ứng hàng hóa",
+    "en": "Manage supplier information"
+  },
+  "finance.0206c235a252": {
+    "vi": "MÃ NHÀ CUNG CẤP",
+    "en": "SUPPLIER CODE"
+  },
+  "finance.cd1193db58c3": {
+    "vi": "TÊN NHÀ CUNG CẤP",
+    "en": "SUPPLIER NAME"
+  },
+  "finance.402b73295adf": {
+    "vi": "Nhập tên nhà cung cấp...",
+    "en": "Enter supplier name..."
+  },
+  "finance.39beba0e6368": {
+    "vi": "MÃ NCC",
+    "en": "SUPPLIER CODE"
+  },
+  "finance.f47083a45907": {
+    "vi": "Xoá nhà cung cấp",
+    "en": "Delete supplier"
+  },
+  "finance.2a620ace418a": {
+    "vi": " nhà cung cấp trong hệ thống · ",
+    "en": " suppliers in the system · "
+  },
+  "finance.306359986853": {
+    "vi": "Chưa lưu",
+    "en": "Not saved"
+  },
+  "finance.3e25e3c8b4aa": {
+    "vi": "Không thể xoá khách hàng '{0}' vì đang có dữ liệu liên quan (Hóa đơn bán, Phiếu xuất kho hoặc Bảo hành).\n\nVui lòng chuyển trạng thái khách hàng sang 'Dừng' nếu không còn sử dụng.",
+    "en": "Customer '{0}' cannot be deleted because there are related sales invoices, stock issues or warranty records.\n\nSet the customer to Inactive if no longer needed."
+  },
+  "finance.45b7f1b835f8": {
+    "vi": "Không thể xoá",
+    "en": "Cannot delete"
+  },
+  "finance.ec35af6fc80d": {
+    "vi": "Khách hàng '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn khách hàng này?",
+    "en": "Customer '{0}' has no related data. Are you sure you want to delete this customer permanently?"
+  },
+  "finance.848b8a9cd38c": {
+    "vi": "Xác nhận xoá",
+    "en": "Confirm deletion"
+  },
+  "finance.e68991b78542": {
+    "vi": "Lỗi",
+    "en": "Error"
+  },
+  "finance.2f678f4578f3": {
+    "vi": "Mã Khách Hàng",
+    "en": "Customer code"
+  },
+  "finance.31c862450d3a": {
+    "vi": "Tên Khách Hàng",
+    "en": "Customer name"
+  },
+  "finance.a821c6c97eb9": {
+    "vi": "Số Điện Thoại",
+    "en": "Phone number"
+  },
+  "finance.3447c2065f39": {
+    "vi": "Địa Chỉ",
+    "en": "Address"
+  },
+  "finance.5d6e6f799dd4": {
+    "vi": "Trạng Thái",
+    "en": "Status"
+  },
+  "finance.11554138c040": {
+    "vi": "Dừng",
+    "en": "Inactive"
+  },
+  "finance.2ad5f3eaa57d": {
+    "vi": "Xuất file Excel thành công!",
+    "en": "Excel export succeeded!"
+  },
+  "finance.a9b656f50b4e": {
+    "vi": "Thông báo",
+    "en": "Notice"
+  },
+  "finance.97934397a15a": {
+    "vi": "Không thể xoá nhà cung cấp '{0}' vì đang có dữ liệu liên quan (Hóa đơn mua hoặc Phiếu nhập kho).\n\nVui lòng chuyển trạng thái nhà cung cấp sang 'Dừng' nếu không còn sử dụng.",
+    "en": "Supplier '{0}' cannot be deleted because there are related purchase invoices or stock receipts.\n\nSet the supplier to Inactive if no longer needed."
+  },
+  "finance.718702c821e2": {
+    "vi": "Nhà cung cấp '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn nhà cung cấp này?",
+    "en": "Supplier '{0}' has no related data. Are you sure you want to delete this supplier permanently?"
+  },
+  "finance.cf45c00ba187": {
+    "vi": "Mã Nhà Cung Cấp",
+    "en": "Supplier code"
+  },
+  "finance.b063d52abed5": {
+    "vi": "Tên Nhà Cung Cấp",
+    "en": "Supplier name"
+  },
+  "finance.92083e754a7d": {
+    "vi": "Đã hủy hóa đơn. Bản ghi và các dòng hóa đơn vẫn được giữ lại.",
+    "en": "Invoice voided. The record and invoice lines are retained."
+  },
+  "finance.6600ccf14c05": {
+    "vi": "Hóa đơn đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.",
+    "en": "The invoice was changed on another computer. The latest data will be reloaded."
+  },
+  "finance.67e2ab0922fa": {
+    "vi": "Dữ liệu đã thay đổi",
+    "en": "Data has changed"
+  },
+  "finance.694de009752e": {
+    "vi": "Không thể hủy hóa đơn",
+    "en": "Cannot void the invoice"
+  },
+  "finance.c0389ed1d30d": {
+    "vi": "Vui lòng chọn khách hàng!",
+    "en": "Please select a customer."
+  },
+  "finance.2bcc4a8f9743": {
+    "vi": "Vui lòng thêm ít nhất một mặt hàng hợp lệ!",
+    "en": "Please add at least one valid item."
+  },
+  "finance.cb59f8cf1c1a": {
+    "vi": "Lưu hoá đơn thành công!",
+    "en": "Invoice saved successfully!"
+  },
+  "finance.c0d70e987be9": {
+    "vi": "Chưa TT",
+    "en": "Unpaid"
+  },
+  "finance.215c6671f5e3": {
+    "vi": "TT 1 phần",
+    "en": "Partially paid"
+  },
+  "finance.516a1c827b23": {
+    "vi": "Đã TT",
+    "en": "Paid"
+  },
+  "finance.fe9a7c359f57": {
+    "vi": "Quá hạn",
+    "en": "Overdue"
+  },
+  "finance.272c183f6be7": {
+    "vi": "Đã xuất {0} hóa đơn khớp bộ lọc.",
+    "en": "Exported {0} invoices matching the filters."
+  },
+  "finance.37e221b61110": {
+    "vi": "Lỗi khi xuất Excel: ",
+    "en": "Excel export error: "
+  },
+  "finance.77c72ae8ecb1": {
+    "vi": "Không thể mở bản in hóa đơn: {0}",
+    "en": "Cannot open invoice print preview: {0}"
+  },
+  "finance.329f653818ec": {
+    "vi": "Vui lòng chọn nhà cung cấp!",
+    "en": "Please select a supplier."
+  },
+  "finance.9cde739cbe06": {
+    "vi": "Vui lòng thêm ít nhất một sản phẩm!",
+    "en": "Please add at least one product."
+  },
+  "finance.7ee634356b0a": {
+    "vi": "Phiếu vượt quá vùng in của một trang. WarePro chưa hỗ trợ in phiếu nhiều trang. Không có trang nào được gửi đến máy in.",
+    "en": "This document exceeds the single-page print area. WarePro does not yet support multi-page printing. No pages were sent to the printer."
+  },
+  "finance.183a4ae7fe61": {
+    "vi": "Không thể in đủ nội dung",
+    "en": "The full document cannot be printed"
+  },
+  "finance.3881e40e988e": {
+    "vi": "Lỗi khi in: {0}",
+    "en": "Print error: {0}"
+  },
+  "finance.d41994715689": {
+    "vi": "Thành công: {0}",
+    "en": "Succeeded: {0}"
+  },
+  "finance.fd586f2e9c14": {
+    "vi": "Thất bại: {0}",
+    "en": "Failed: {0}"
+  },
+  "finance.2ef289c5e35f": {
+    "vi": "XÁC NHẬN HỦY HÓA ĐƠN",
+    "en": "CONFIRM INVOICE VOID"
+  },
+  "finance.0854226bd070": {
+    "vi": "Hóa đơn {0} sẽ được giữ lại và đánh dấu Đã hủy. Vui lòng nhập lý do:",
+    "en": "Invoice {0} will be retained and marked Voided. Enter a reason:"
+  },
+  "finance.5d54c2a1a341": {
+    "vi": "Đóng",
+    "en": "Close"
+  },
+  "finance.f24bec87602c": {
+    "vi": "Lý do hủy không được để trống.",
+    "en": "A void reason is required."
+  },
+  "finance.4e6b18cc9f97": {
+    "vi": "Dữ liệu đã bị xóa hoặc không còn tồn tại. Vui lòng tải lại dữ liệu.",
+    "en": "Data was deleted or no longer exists. Please reload."
+  },
+  "finance.8da491857abe": {
+    "vi": "Mã khách hàng '{0}' đã tồn tại.",
+    "en": "Customer code '{0}' already exists."
+  },
+  "finance.6eba648f1170": {
+    "vi": "Mã nhà cung cấp '{0}' đã tồn tại.",
+    "en": "Supplier code '{0}' already exists."
+  },
+  "finance.4160a697566c": {
+    "vi": "Không tìm thấy hóa đơn mua.",
+    "en": "Purchase invoice not found."
+  },
+  "finance.dd7233e0ac0a": {
+    "vi": "Không tìm thấy hóa đơn bán.",
+    "en": "Sales invoice not found."
+  },
+  "finance.7ff0f6f4f6c8": {
+    "vi": "Không tìm thấy phiếu nhập kho.",
+    "en": "Stock receipt not found."
+  },
+  "finance.0c925ed8b3bd": {
+    "vi": "Không tìm thấy phiếu xuất kho.",
+    "en": "Stock issue not found."
+  },
+  "finance.b22284560300": {
+    "vi": "Số hóa đơn",
+    "en": "Invoice number"
+  },
+  "finance.c4c3ca76027f": {
+    "vi": "Ngày",
+    "en": "Date"
+  },
+  "finance.039d667495cd": {
+    "vi": "Nhà cung cấp",
+    "en": "Supplier"
+  },
+  "finance.fb2a8cd3ec8a": {
+    "vi": "Khách hàng",
+    "en": "Customer"
+  },
+  "finance.86256d62c4c3": {
+    "vi": "Trước thuế",
+    "en": "Before tax"
+  },
+  "finance.5cb07f309c7d": {
+    "vi": "Thuế",
+    "en": "Tax"
+  },
+  "finance.566885e62563": {
+    "vi": "Tổng tiền",
+    "en": "Total"
+  },
+  "finance.19aa70d48b81": {
+    "vi": "Đã trả",
+    "en": "Paid"
+  },
+  "finance.d4b946cc5932": {
+    "vi": "Thanh toán",
+    "en": "Payment"
+  },
+  "finance.615626fa0031": {
+    "vi": "Hiệu lực hóa đơn",
+    "en": "Invoice validity"
+  },
+  "finance.0ad250e68117": {
+    "vi": "Vượt giới hạn số dòng của Excel. Hãy thu hẹp bộ lọc.",
+    "en": "The Excel row limit has been exceeded. Narrow the filters."
+  },
+  "finance.ae31a6d7bc94": {
+    "vi": "Không áp dụng",
+    "en": "Not applicable"
+  },
+  "finance.cd8396f77d34": {
+    "vi": "Chưa thanh toán",
+    "en": "Unpaid"
+  },
+  "finance.b2b127bdbd67": {
+    "vi": "Đã thanh toán",
+    "en": "Paid"
+  },
+  "finance.4639789a7d78": {
+    "vi": "Thanh toán một phần",
+    "en": "Partially paid"
+  },
+  "finance.8096f29b91b3": {
+    "vi": "Có hiệu lực",
+    "en": "Active"
+  },
+  "finance.49c73a3150d7": {
+    "vi": "Tất cả",
+    "en": "All"
+  },
+  "finance.46f88779a34e": {
+    "vi": "Nháp",
+    "en": "Draft"
+  },
+  "finance.e788184430ff": {
+    "vi": "Đã duyệt",
+    "en": "Approved"
+  },
+  "finance.88e08e8c7382": {
+    "vi": "Đã ghi sổ",
+    "en": "Posted"
+  },
+  "finance.d2a3714df57b": {
+    "vi": "Chưa bán",
+    "en": "Not sold"
+  },
+  "finance.c975a7b3e10f": {
+    "vi": "Không có bảo hành",
+    "en": "No warranty"
+  },
+  "finance.3e9196d910e0": {
+    "vi": "Còn bảo hành",
+    "en": "Under warranty"
+  },
+  "finance.ac7de36f38e1": {
+    "vi": "Hết hạn bảo hành",
+    "en": "Warranty expired"
+  },
+  "finance.121f22fe8d6d": {
+    "vi": "Ngày lập",
+    "en": "Created date"
+  },
+  "finance.e8aa3dc40b37": {
+    "vi": "Ngày hóa đơn",
+    "en": "Invoice date"
+  },
+  "finance.19f80e6debdc": {
+    "vi": "Ngày nhập",
+    "en": "Receipt date"
+  },
+  "finance.f32350616c8d": {
+    "vi": "Ngày xuất",
+    "en": "Issue date"
+  },
+  "finance.e26da7ddd458": {
+    "vi": "NGƯỜI LẬP",
+    "en": "CREATED BY"
+  },
+  "finance.5733c6de4303": {
+    "vi": "THỦ KHO",
+    "en": "WAREHOUSE KEEPER"
+  },
+  "finance.844b488bc2e2": {
+    "vi": "NGƯỜI NHẬN",
+    "en": "RECIPIENT"
+  },
+  "finance.ffa73c118428": {
+    "vi": "HÓA ĐƠN MUA HÀNG",
+    "en": "PURCHASE INVOICE"
+  },
+  "finance.e643274db02c": {
+    "vi": "CHỈNH SỬA KHÁCH HÀNG",
+    "en": "EDIT CUSTOMER"
+  },
+  "finance.d0b7f5f0ebb9": {
+    "vi": "THÊM KHÁCH HÀNG MỚI",
+    "en": "ADD NEW CUSTOMER"
+  },
+  "finance.26afc7bc0f68": {
+    "vi": "CHỈNH SỬA NHÀ CUNG CẤP",
+    "en": "EDIT SUPPLIER"
+  },
+  "finance.a2d1df2da170": {
+    "vi": "THÊM NHÀ CUNG CẤP MỚI",
+    "en": "ADD NEW SUPPLIER"
+  },
+  "finance.6365f0966110": {
+    "vi": "Tất cả danh mục",
+    "en": "All categories"
+  },
+  "finance.efcf309e6671": {
+    "vi": "Hóa đơn bán",
+    "en": "Sales invoices"
+  },
+  "finance.f33d96ab0dfc": {
+    "vi": "Hóa đơn mua",
+    "en": "Purchase invoices"
+  },
+  "finance.07a3b20f0ac1": {
+    "vi": "Phiếu nhập",
+    "en": "Stock receipts"
+  },
+  "finance.803361f63ae4": {
+    "vi": "Phiếu xuất",
+    "en": "Stock issues"
+  },
+  "finance.26cbf5c28417": {
+    "vi": "Số lượng đã bán",
+    "en": "Quantity sold"
+  },
+  "finance.134d45ab6215": {
+    "vi": "Nhập kho: ",
+    "en": "Stock receipt: "
+  },
+  "finance.bcb060046cc8": {
+    "vi": "Xuất kho: ",
+    "en": "Stock issue: "
+  },
+  "finance.cc5825587083": {
+    "vi": "Vừa xong",
+    "en": "Just now"
+  },
+  "finance.86f059982e81": {
+    "vi": "{0} phút trước",
+    "en": "{0} minutes ago"
+  },
+  "finance.4c489dff2328": {
+    "vi": "{0} giờ trước",
+    "en": "{0} hours ago"
+  },
+  "finance.c63dddbeec3f": {
+    "vi": "THÔNG TIN ĐỐI TÁC",
+    "en": "PARTNER DETAILS"
+  },
+  "finance.fabdf4b0dd17": {
+    "vi": "SL",
+    "en": "QTY"
+  },
+  "finance.f287306ad876": {
+    "vi": "KHO",
+    "en": "WAREHOUSE"
+  },
+  "error.finance.8da491857abe": {
+    "vi": "Mã khách hàng '{0}' đã tồn tại.",
+    "en": "Customer code '{0}' already exists."
+  },
+  "error.finance.6eba648f1170": {
+    "vi": "Mã nhà cung cấp '{0}' đã tồn tại.",
+    "en": "Supplier code '{0}' already exists."
+  },
+  "finance.45b55e31f6b8": {
+    "vi": "Lỗi tải báo cáo doanh thu: {0}",
+    "en": "Failed to load invoice value report: {0}"
+  },
+  "finance.6101aeafffcd": {
+    "vi": "Lỗi tải báo cáo XNT: {0}",
+    "en": "Failed to load stock movement report: {0}"
+  },
+  "finance.afc1f18a5fc9": {
+    "vi": "Dữ liệu hóa đơn cũ của sản phẩm {0} thiếu quy đổi đơn vị hợp lệ.",
+    "en": "Historical invoice data for product {0} lacks a valid unit conversion."
+  },
+  "finance.288ad0d6e614": {
+    "vi": "Mã sản phẩm",
+    "en": "Product code"
+  },
+  "finance.ef5426c346b0": {
+    "vi": "Tên sản phẩm",
+    "en": "Product name"
+  },
+  "finance.9eca256d0e8d": {
+    "vi": "Mô tả",
+    "en": "Description"
+  },
+  "finance.9d1c7feabf32": {
+    "vi": "Giá vốn",
+    "en": "Cost price"
+  },
+  "finance.8fdda10b7a99": {
+    "vi": "Giá bán mặc định",
+    "en": "Default sale price"
+  },
+  "finance.c5d2120c6f97": {
+    "vi": "Xuất xứ",
+    "en": "Country of origin"
+  },
+  "finance.1bfd919a8ad7": {
+    "vi": "Thời hạn bảo hành (tháng)",
+    "en": "Warranty period (months)"
+  },
+  "finance.c77e4ddcbfd6": {
+    "vi": "Quản lý bằng số Serial (Có/Không)",
+    "en": "Track serial numbers (Yes/No)"
+  },
+  "finance.e5377bc43fae": {
+    "vi": "Tên nhóm sản phẩm",
+    "en": "Category name"
+  },
+  "finance.6bfdaf4f4299": {
+    "vi": "Tên thương hiệu",
+    "en": "Brand name"
+  },
+  "finance.c5f71cbe288b": {
+    "vi": "Đơn vị tính mặc định",
+    "en": "Default unit"
+  },
+  "finance.f9a649bc9746": {
+    "vi": "Mã nhóm sản phẩm",
+    "en": "Category code"
+  },
+  "finance.ce847ac8b628": {
+    "vi": "Số Serial",
+    "en": "Serial number"
+  },
+  "finance.b9c2521b432e": {
+    "vi": "Tên kho hiện tại",
+    "en": "Current warehouse name"
+  },
+  "finance.148147159ee0": {
+    "vi": "Ghi chú",
+    "en": "Notes"
+  },
+  "finance.f81c5ae38fc5": {
+    "vi": "Mã phiếu nhập",
+    "en": "Stock receipt code"
+  },
+  "finance.9dae5d5fcf23": {
+    "vi": "Tên kho nhập",
+    "en": "Receiving warehouse"
+  },
+  "finance.1c59addb5dde": {
+    "vi": "Ghi chú phiếu nhập",
+    "en": "Stock receipt notes"
+  },
+  "finance.48d69ed76968": {
+    "vi": "Số lượng nhập",
+    "en": "Received quantity"
+  },
+  "finance.bebb72aab912": {
+    "vi": "Mã phiếu xuất",
+    "en": "Stock issue code"
+  },
+  "finance.9717c9342d45": {
+    "vi": "Tên kho xuất",
+    "en": "Issuing warehouse"
+  },
+  "finance.6bedf95570ed": {
+    "vi": "Ghi chú phiếu xuất",
+    "en": "Stock issue notes"
+  },
+  "finance.8e5b06d9df2c": {
+    "vi": "Số lượng xuất",
+    "en": "Issued quantity"
+  },
+  "finance.94ab7a06d540": {
+    "vi": "Mã hóa đơn mua",
+    "en": "Purchase invoice code"
+  },
+  "finance.ecfaaf2c091d": {
+    "vi": "Mã hóa đơn bán",
+    "en": "Sales invoice code"
+  },
+  "finance.85d541754285": {
+    "vi": "Tổng tiền hóa đơn",
+    "en": "Invoice total"
+  },
+  "finance.cff8d080a812": {
+    "vi": "Tiền giảm giá",
+    "en": "Discount amount"
+  },
+  "finance.a4e15e53e8e7": {
+    "vi": "Tiền thuế VAT",
+    "en": "VAT amount"
+  },
+  "finance.ba91dfe0b599": {
+    "vi": "Trạng thái thanh toán (Paid/PartiallyPaid/Unpaid/Overdue)",
+    "en": "Payment status (Paid/PartiallyPaid/Unpaid/Overdue)"
+  },
+  "finance.dea8e0d0f1ff": {
+    "vi": "Số tiền đã thanh toán",
+    "en": "Amount paid"
+  },
+  "finance.3e824790f48f": {
+    "vi": "Ghi chú hóa đơn",
+    "en": "Invoice notes"
+  },
+  "finance.bdb17c5ea699": {
+    "vi": "Số lượng",
+    "en": "Quantity"
+  },
+  "finance.f75a12fc1f34": {
+    "vi": "Đơn giá mua",
+    "en": "Purchase unit price"
+  },
+  "finance.e7f5cd2bfb9f": {
+    "vi": "Đơn giá bán",
+    "en": "Sale unit price"
+  },
+  "finance.6c4df7457903": {
+    "vi": "Thuế suất dòng hàng (ví dụ: 0.1)",
+    "en": "Line tax rate (e.g. 0.1)"
+  },
+  "finance.343fb2072089": {
+    "vi": "Danh sách số Serial (VD: SN001, SN002)",
+    "en": "Serial list (e.g. SN001, SN002)"
+  },
+  "error.finance.25cd9a432e33": {
+    "vi": "Định dạng file không được hỗ trợ. Vui lòng chọn file Excel hoặc CSV.",
+    "en": "Unsupported file format. Select Excel or CSV."
+  },
+  "error.finance.45557160f676": {
+    "vi": "Ghi chú quá dài sau khi thêm mã xác thực payload.",
+    "en": "Notes exceed the limit after adding the payload verification code."
+  },
+  "error.finance.34754db7ae01": {
+    "vi": "Không tìm thấy nhóm sản phẩm '{0}' và tính năng tự động tạo mới đang tắt.",
+    "en": "Product category '{0}' not found and auto-creation is disabled."
+  },
+  "error.finance.ea7e88919b92": {
+    "vi": "Không tìm thấy thương hiệu '{0}' và tính năng tự động tạo mới đang tắt.",
+    "en": "Brand '{0}' not found and auto-creation is disabled."
+  },
+  "error.finance.cf8784f0c00a": {
+    "vi": "Không tìm thấy đơn vị tính '{0}' và tính năng tự động tạo mới đang tắt.",
+    "en": "Unit '{0}' not found and auto-creation is disabled."
+  },
+  "error.finance.8ec00bd591f0": {
+    "vi": "Không tìm thấy sản phẩm '{0}'.",
+    "en": "Product '{0}' not found."
+  },
+  "error.finance.eb4aca767169": {
+    "vi": "Không tìm thấy nhà cung cấp '{0}'.",
+    "en": "Supplier '{0}' not found."
+  },
+  "error.finance.802b80bfa4a2": {
+    "vi": "Không tìm thấy khách hàng '{0}'.",
+    "en": "Customer '{0}' not found."
+  },
+  "error.finance.7c3484d5262f": {
+    "vi": "Lỗi hóa đơn mua {0}: {1}",
+    "en": "Purchase invoice {0}: {1}"
+  },
+  "error.finance.f0ecd45dc79d": {
+    "vi": "Lỗi hóa đơn bán {0}: {1}",
+    "en": "Sales invoice {0}: {1}"
+  },
+  "error.finance.7f48d8a71bc7": {
+    "vi": "Cột ánh xạ bắt buộc '{0}' chưa được cấu hình.",
+    "en": "Required mapping column '{0}' has not been configured."
+  },
+  "error.finance.7957e8669381": {
+    "vi": "Không tìm thấy cột '{0}' trong dữ liệu tải lên.",
+    "en": "Column '{0}' was not found in the uploaded data."
+  },
+  "error.finance.e944c74627d4": {
+    "vi": "Giá trị của cột '{0}' không được để trống.",
+    "en": "Column '{0}' must not be empty."
+  },
+  "error.finance.78525ace54de": {
+    "vi": "Giá trị '{0}' không đúng định dạng số.",
+    "en": "Value '{0}' is not a valid number."
+  },
+  "error.finance.0ba8986f59df": {
+    "vi": "Giá trị '{0}' không đúng định dạng số nguyên.",
+    "en": "Value '{0}' is not a valid integer."
+  },
+  "error.finance.b86f277b16c2": {
+    "vi": "Giá trị ngày tháng '{0}' không đúng định dạng (VD: dd/MM/yyyy hoặc yyyy-MM-dd).",
+    "en": "Date '{0}' has an invalid format (e.g. dd/MM/yyyy or yyyy-MM-dd)."
+  },
+  "error.finance.50a503759613": {
+    "vi": "Giá sản phẩm và thời hạn bảo hành không được âm.",
+    "en": "Product prices and warranty period cannot be negative."
+  },
+  "error.finance.717878a13761": {
+    "vi": "Số lượng nhập/xuất phải lớn hơn 0.",
+    "en": "Stock quantity must be greater than zero."
+  },
+  "error.finance.9e89b3cc6e21": {
+    "vi": "Số lượng, đơn giá và tiền hóa đơn tối đa 2 chữ số thập phân; thuế suất tối đa 4.",
+    "en": "Invoice quantity, prices and amounts allow at most 2 decimal places; tax rate allows 4."
+  },
+  "error.finance.49a95c563c1f": {
+    "vi": "Số tiền đã trả phải từ 0 đến tổng hóa đơn.",
+    "en": "Paid amount must be between zero and invoice total."
+  },
+  "error.finance.d236dc6c7715": {
+    "vi": "Số tiền đã trả không khớp trạng thái thanh toán.",
+    "en": "Paid amount does not match payment status."
+  },
+  "error.finance.c20204e58ba1": {
+    "vi": "Hóa đơn hiện không hỗ trợ giảm giá.",
+    "en": "Invoice discounts are not supported by the current invoice model."
+  },
+  "error.finance.dd58eea24015": {
+    "vi": "Tổng tiền thuế không khớp các dòng hóa đơn.",
+    "en": "Invoice tax total does not match its detail lines."
+  },
+  "error.finance.ef5acf486440": {
+    "vi": "Tổng tiền không khớp các dòng hóa đơn.",
+    "en": "Invoice total does not match its detail lines."
+  },
+  "error.finance.099d031d81e9": {
+    "vi": "Dải serial '{0}' không hợp lệ.",
+    "en": "Invalid serial range '{0}'."
+  }
+}

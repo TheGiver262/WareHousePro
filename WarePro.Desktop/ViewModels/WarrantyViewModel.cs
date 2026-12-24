@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -335,8 +336,8 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     operationId);
 
-                StatusMessage = $"Đã tạo phiếu bảo hành #{claimId}.";
-                _showMessage(StatusMessage, "Thông báo");
+                StatusMessage = Loc.Format("Đã tạo phiếu bảo hành #{0}.", claimId);
+                _showMessage(StatusMessage, Loc.T("Thông báo"));
                 ResetForm();
                 await LoadData();
 
@@ -347,14 +348,14 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (InventoryDomainException ex)
             {
-                StatusMessage = ex.Message;
-                _showMessage(ex.Message, "Lỗi bảo hành");
+                StatusMessage = Loc.Message(ex.Message);
+                _showMessage(Loc.Message(ex.Message), Loc.T("Lỗi bảo hành"));
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                StatusMessage = DatabaseWriteUi.TechnicalErrorMessage;
-                _showMessage(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi bảo hành");
+                StatusMessage = Loc.T(DatabaseWriteUi.TechnicalErrorMessage);
+                _showMessage(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi bảo hành"));
             }
         }
 
@@ -371,7 +372,7 @@ namespace QuanLyHangHoa.ViewModels
                     selected.RowVersion,
                     _currentUser.Id,
                     operationId),
-                "Cập nhật phiếu bảo hành thành công!");
+                Loc.T("Cập nhật phiếu bảo hành thành công!"));
         }
 
         [RelayCommand(CanExecute = nameof(CanDeleteWarranty))]
@@ -379,7 +380,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             var selected = SelectedWarranty;
             if (selected == null) return;
-            if (MessageBox.Show("Bạn có chắc chắn muốn xóa phiếu bảo hành này?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show(Loc.T("Bạn có chắc chắn muốn xóa phiếu bảo hành này?"), Loc.T("Xác nhận"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 return;
             }
@@ -390,7 +391,7 @@ namespace QuanLyHangHoa.ViewModels
                     selected.RowVersion,
                     _currentUser.Id,
                     operationId),
-                "Đã xóa phiếu bảo hành.");
+                Loc.T("Đã xóa phiếu bảo hành."));
         }
 
         [RelayCommand(CanExecute = nameof(CanApproveStockReplacement))]
@@ -400,13 +401,13 @@ namespace QuanLyHangHoa.ViewModels
             if (selected == null || !CanApproveStockReplacement) return;
             if (string.IsNullOrWhiteSpace(TechnicalConclusion))
             {
-                _showMessage("Vui lòng nhập kết luận kỹ thuật trước khi duyệt đổi máy.", "Bảo hành");
+                _showMessage(Loc.T("Vui lòng nhập kết luận kỹ thuật trước khi duyệt đổi máy."), Loc.T("Bảo hành"));
                 return;
             }
             await RunWarrantyActionAsync(
                 operationId => _warrantyService.ResolveClaimAsync(
                     selected.Id, "Replace", TechnicalConclusion.Trim(), _currentUser.Id, selected.RowVersion, operationId),
-                "Đã duyệt đổi máy. Mở lại phiếu để chọn serial thay thế và xuất kho.");
+                Loc.T("Đã duyệt đổi máy. Mở lại phiếu để chọn serial thay thế và xuất kho."));
         }
 
         [RelayCommand(CanExecute = nameof(CanHandoffWarranty))]
@@ -417,7 +418,7 @@ namespace QuanLyHangHoa.ViewModels
             await RunWarrantyActionAsync(
                 operationId => _warrantyService.CloseClaimAsync(
                     selected.Id, "Đã bàn giao máy cho khách.", _currentUser.Id, selected.RowVersion, operationId),
-                "Đã xác nhận khách nhận máy và đóng phiếu bảo hành.");
+                Loc.T("Đã xác nhận khách nhận máy và đóng phiếu bảo hành."));
         }
 
         [RelayCommand(CanExecute = nameof(CanCompleteRepair))]
@@ -432,7 +433,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Đã hoàn tất sửa bảo hành.");
+                Loc.T("Đã hoàn tất sửa bảo hành."));
         }
 
         [RelayCommand(CanExecute = nameof(CanSendManufacturer))]
@@ -450,7 +451,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Đã gửi hãng bảo hành.");
+                Loc.T("Đã gửi hãng bảo hành."));
         }
 
         [RelayCommand(CanExecute = nameof(CanReceiveManufacturerRepaired))]
@@ -465,7 +466,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Đã nhận máy hãng sửa xong, đang chờ bàn giao khách.");
+                Loc.T("Đã nhận máy hãng sửa xong, đang chờ bàn giao khách."));
         }
 
         [RelayCommand(CanExecute = nameof(CanReceiveManufacturerReplaced))]
@@ -475,13 +476,13 @@ namespace QuanLyHangHoa.ViewModels
             if (selected == null) return;
             if (string.IsNullOrWhiteSpace(NewManufacturerSerial))
             {
-                _showMessage("Vui lòng nhập Serial mới từ hãng.", "Cảnh báo");
+                _showMessage(Loc.T("Vui lòng nhập Serial mới từ hãng."), Loc.T("Cảnh báo"));
                 return;
             }
 
             if (MessageBox.Show(
-                "Chỉ xác nhận khi đã nhận máy mới từ hãng và đang giao máy cho khách ngay. Thao tác này nhập, xuất kho và đóng phiếu cùng lúc. Tiếp tục?",
-                "Xác nhận nhận máy và giao khách", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                Loc.T("Chỉ xác nhận khi đã nhận máy mới từ hãng và đang giao máy cho khách ngay. Thao tác này nhập, xuất kho và đóng phiếu cùng lúc. Tiếp tục?"),
+                Loc.T("Xác nhận nhận máy và giao khách"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
                 MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
 
@@ -493,7 +494,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Đã nhận máy đổi từ hãng, bàn giao khách và đóng phiếu; đã ghi phiếu nhập/xuất kho.");
+                Loc.T("Đã nhận máy đổi từ hãng, bàn giao khách và đóng phiếu; đã ghi phiếu nhập/xuất kho."));
         }
 
         [RelayCommand(CanExecute = nameof(CanRejectWarranty))]
@@ -508,7 +509,7 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     selected.RowVersion,
                     operationId),
-                "Đã từ chối và trả máy cho khách.");
+                Loc.T("Đã từ chối và trả máy cho khách."));
         }
 
         [RelayCommand(CanExecute = nameof(CanReplaceWarrantySerial))]
@@ -518,7 +519,7 @@ namespace QuanLyHangHoa.ViewModels
             if (selected == null) return;
             if (string.IsNullOrWhiteSpace(ReplacementSerialNumber))
             {
-                _showMessage("Vui lòng nhập Serial thay thế.", "Cảnh báo");
+                _showMessage(Loc.T("Vui lòng nhập Serial thay thế."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -530,7 +531,7 @@ namespace QuanLyHangHoa.ViewModels
                     selected.RowVersion,
                     _currentUser.Id,
                     operationId),
-                "Đã đổi serial bảo hành từ kho.");
+                Loc.T("Đã đổi serial bảo hành từ kho."));
         }
 
         [RelayCommand]
@@ -538,7 +539,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (SelectedWarranty == null)
             {
-                _showMessage("Vui lòng chọn phiếu bảo hành để in.", "Cảnh báo");
+                _showMessage(Loc.T("Vui lòng chọn phiếu bảo hành để in."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -555,7 +556,7 @@ namespace QuanLyHangHoa.ViewModels
 
                 if (claim == null)
                 {
-                    _showMessage("Không tìm thấy phiếu bảo hành.", "Lỗi");
+                    _showMessage(Loc.T("Không tìm thấy phiếu bảo hành."), Loc.T("Lỗi"));
                     return;
                 }
 
@@ -564,12 +565,12 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (InventoryDomainException ex)
             {
-                _showMessage(ex.Message, "Lỗi");
+                _showMessage(Loc.Message(ex.Message), Loc.T("Lỗi"));
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                _showMessage(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                _showMessage(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -627,22 +628,22 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(ClaimCode))
             {
-                StatusMessage = "Vui lòng nhập mã phiếu bảo hành.";
-                _showMessage(StatusMessage, "Cảnh báo");
+                StatusMessage = Loc.T("Vui lòng nhập mã phiếu bảo hành.");
+                _showMessage(StatusMessage, Loc.T("Cảnh báo"));
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(SerialNumber))
             {
-                StatusMessage = "Vui lòng nhập serial.";
-                _showMessage(StatusMessage, "Cảnh báo");
+                StatusMessage = Loc.T("Vui lòng nhập serial.");
+                _showMessage(StatusMessage, Loc.T("Cảnh báo"));
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(ProblemDescription))
             {
-                StatusMessage = "Vui lòng nhập mô tả lỗi.";
-                _showMessage(StatusMessage, "Cảnh báo");
+                StatusMessage = Loc.T("Vui lòng nhập mô tả lỗi.");
+                _showMessage(StatusMessage, Loc.T("Cảnh báo"));
                 return false;
             }
 
@@ -666,28 +667,28 @@ namespace QuanLyHangHoa.ViewModels
             {
                 await action(operationId);
                 StatusMessage = successMessage;
-                _showMessage(StatusMessage, "Thông báo");
+                _showMessage(StatusMessage, Loc.T("Thông báo"));
                 await LoadData();
                 IsDetailPanelOpen = false;
             }
             // bỏ panel đang giữ snapshot cũ sau conflict; LoadData lấy lại rowversion mới trước thao tác tiếp theo.
             catch (DatabaseWriteConflictException)
             {
-                StatusMessage = "Phiếu bảo hành đã được thay đổi ở máy khác.";
-                _showMessage($"{StatusMessage} Dữ liệu mới nhất sẽ được tải lại.", "Dữ liệu đã thay đổi");
+                StatusMessage = Loc.T("Phiếu bảo hành đã được thay đổi ở máy khác.");
+                _showMessage(Loc.Format("{0} Dữ liệu mới nhất sẽ được tải lại.", StatusMessage), Loc.T("Dữ liệu đã thay đổi"));
                 await LoadData();
                 IsDetailPanelOpen = false;
             }
             catch (InventoryDomainException ex)
             {
-                StatusMessage = ex.Message;
-                _showMessage(ex.Message, "Lỗi bảo hành");
+                StatusMessage = Loc.Message(ex.Message);
+                _showMessage(Loc.Message(ex.Message), Loc.T("Lỗi bảo hành"));
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                StatusMessage = DatabaseWriteUi.TechnicalErrorMessage;
-                _showMessage(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi bảo hành");
+                StatusMessage = Loc.T(DatabaseWriteUi.TechnicalErrorMessage);
+                _showMessage(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi bảo hành"));
             }
         }
 

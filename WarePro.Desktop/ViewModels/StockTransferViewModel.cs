@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using QuanLyHangHoa.Data;
@@ -241,7 +242,7 @@ namespace QuanLyHangHoa.ViewModels
                 value => IsWriting = value,
                 value => WriteStatus = value,
                 LoadData,
-                message => MessageBox.Show(message, "Lỗi"),
+                message => MessageBox.Show(Loc.Message(message), Loc.T("Lỗi")),
                 cancellationToken);
 
         public StockTransferViewModel(AppUser currentUser, Func<AppDbContext>? contextFactory = null)
@@ -360,12 +361,12 @@ namespace QuanLyHangHoa.ViewModels
             if (st == null) return;
             if (!CanUserEdit)
             {
-                MessageBox.Show("Bạn không có quyền chỉnh sửa phiếu này.", "Thông báo");
+                MessageBox.Show(Loc.T("Bạn không có quyền chỉnh sửa phiếu này."), Loc.T("Thông báo"));
                 return;
             }
             if (!StockDocumentUiLifecycle.IsDraft(st.Status))
             {
-                MessageBox.Show("Chỉ có thể sửa phiếu nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Chỉ có thể sửa phiếu nháp."), Loc.T("Thông báo"));
                 return;
             }
             var full = _stockTransferService.GetById(st.Id, _currentUser.Id) ?? st;
@@ -380,22 +381,22 @@ namespace QuanLyHangHoa.ViewModels
             if (document == null) return;
             if (!CanUserEdit || (!IsAdminOrManager && !_userAssignedWarehouseIds.Contains(document.FromWarehouseId)))
             {
-                MessageBox.Show("Bạn không có quyền xóa phiếu này.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Bạn không có quyền xóa phiếu này."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (!StockDocumentUiLifecycle.IsDraft(document.Status))
             {
-                MessageBox.Show("Chỉ có thể xóa phiếu chuyển kho ở trạng thái nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Chỉ có thể xóa phiếu chuyển kho ở trạng thái nháp."), Loc.T("Thông báo"));
                 return;
             }
-            var confirm = MessageBox.Show($"Xóa vĩnh viễn phiếu chuyển kho nháp {document.DocumentCode}?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var confirm = MessageBox.Show(Loc.Format("Xóa vĩnh viễn phiếu chuyển kho nháp {0}?", document.DocumentCode), Loc.T("Xác nhận xóa"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
             var operationId = Guid.NewGuid();
             if (!await ExecuteWriteAsync(
                 async _ => await _stockTransferService.DeleteAsync(document.Id, document.RowVersion, _currentUser.Id, operationId, cancellationToken),
                 cancellationToken)) return;
             LoadData();
-            MessageBox.Show("Đã xóa phiếu chuyển kho nháp.", "Thông báo");
+            MessageBox.Show(Loc.T("Đã xóa phiếu chuyển kho nháp."), Loc.T("Thông báo"));
         }
         private bool CanDeleteDocument(StockTransfer? document) =>
             document != null && CanUserEdit && (IsAdminOrManager || _userAssignedWarehouseIds.Contains(document.FromWarehouseId)) && StockDocumentUiLifecycle.IsDraft(document.Status);
@@ -631,7 +632,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (incident == null || incident.Attachments == null || incident.Attachments.Count == 0)
             {
-                MessageBox.Show("Biên bản sự cố này không có hình ảnh đính kèm.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Biên bản sự cố này không có hình ảnh đính kèm."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -647,11 +648,11 @@ namespace QuanLyHangHoa.ViewModels
             if (incident == null) return;
             if (!IsAdminOrManager)
             {
-                MessageBox.Show("Bạn không có quyền duyệt sự cố.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Bạn không có quyền duyệt sự cố."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var confirm = MessageBox.Show($"Duyệt biên bản sự cố #{incident.Id} ({incident.Type})?", "Xác nhận duyệt sự cố", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.Format("Duyệt biên bản sự cố #{0} ({1})?", incident.Id, incident.Type), Loc.T("Xác nhận duyệt sự cố"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             var operationId = Guid.NewGuid();
@@ -661,7 +662,7 @@ namespace QuanLyHangHoa.ViewModels
 
             var full = _stockTransferService.GetById(StockTransferId, _currentUser.Id);
             if (full != null) await LoadFromModelAsync(full);
-            MessageBox.Show("Đã duyệt biên bản sự cố thành công.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Loc.T("Đã duyệt biên bản sự cố thành công."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         [RelayCommand]
@@ -670,11 +671,11 @@ namespace QuanLyHangHoa.ViewModels
             if (incident == null) return;
             if (!IsAdminOrManager)
             {
-                MessageBox.Show("Bạn không có quyền từ chối sự cố.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Bạn không có quyền từ chối sự cố."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var reason = Microsoft.VisualBasic.Interaction.InputBox("Nhập lý do từ chối biên bản sự cố:", "Từ chối sự cố", "Thông tin không chính xác");
+            var reason = Microsoft.VisualBasic.Interaction.InputBox(Loc.T("Nhập lý do từ chối biên bản sự cố:"), Loc.T("Từ chối sự cố"), "Thông tin không chính xác");
             if (string.IsNullOrWhiteSpace(reason)) return;
 
             var operationId = Guid.NewGuid();
@@ -684,7 +685,7 @@ namespace QuanLyHangHoa.ViewModels
 
             var full = _stockTransferService.GetById(StockTransferId, _currentUser.Id);
             if (full != null) await LoadFromModelAsync(full);
-            MessageBox.Show("Đã từ chối biên bản sự cố.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Loc.T("Đã từ chối biên bản sự cố."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         [RelayCommand]
@@ -782,12 +783,12 @@ namespace QuanLyHangHoa.ViewModels
                 _editingRowVersion = st.RowVersion.ToArray();
                 Status = st.Status;
                 
-                MessageBox.Show("Đã lưu phiếu nháp thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã lưu phiếu nháp thành công."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -806,12 +807,12 @@ namespace QuanLyHangHoa.ViewModels
                     {
                         if (line.IsSerialRequired && line.BaseQuantity % 1 != 0)
                         {
-                            MessageBox.Show($"Sản phẩm {line.SelectedProduct?.DisplayName} có số lượng quy đổi ({line.BaseQuantity}) không phải số nguyên. Hàng quản lý theo serial yêu cầu số lượng nguyên.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                            MessageBox.Show(Loc.Format("Sản phẩm {0} có số lượng quy đổi ({1}) không phải số nguyên. Hàng quản lý theo serial yêu cầu số lượng nguyên.", line.SelectedProduct?.DisplayName, line.BaseQuantity), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
                         var result = MessageBox.Show(
-                            $"Sản phẩm {line.SelectedProduct?.DisplayName} yêu cầu {(int)line.BaseQuantity} serial, nhưng hiện mới có {line.SerialNumbers.Count}.\n\nBạn có muốn bổ sung serial ngay bây giờ không?",
-                            "Thiếu Serial", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                            Loc.Format("Sản phẩm {0} yêu cầu {1} serial, nhưng hiện mới có {2}.\n\nBạn có muốn bổ sung serial ngay bây giờ không?", line.SelectedProduct?.DisplayName, (int)line.BaseQuantity, line.SerialNumbers.Count),
+                            Loc.T("Thiếu Serial"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
                         if (result == MessageBoxResult.Yes)
                         {
@@ -834,12 +835,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
                     return;
                 }
             }
 
-            var confirm = MessageBox.Show("Bạn có chắc chắn muốn gửi duyệt phiếu chuyển kho này? Sau khi gửi sẽ không thể chỉnh sửa thông tin hàng hóa.", "Xác nhận gửi duyệt", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Bạn có chắc chắn muốn gửi duyệt phiếu chuyển kho này? Sau khi gửi sẽ không thể chỉnh sửa thông tin hàng hóa."), Loc.T("Xác nhận gửi duyệt"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try
@@ -852,12 +853,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.PendingApproval.ToString();
-                MessageBox.Show("Đã gửi phiếu chuyển kho chờ duyệt.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã gửi phiếu chuyển kho chờ duyệt."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -867,7 +868,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanApprove) return;
 
-            var confirm = MessageBox.Show("Xác nhận phê duyệt phiếu chuyển kho này? Hàng hóa sẽ được đặt trước (Reserved) tại kho xuất.", "Xác nhận phê duyệt", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Xác nhận phê duyệt phiếu chuyển kho này? Hàng hóa sẽ được đặt trước (Reserved) tại kho xuất."), Loc.T("Xác nhận phê duyệt"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try
@@ -879,12 +880,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Approved.ToString();
-                MessageBox.Show("Đã duyệt phiếu chuyển kho thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã duyệt phiếu chuyển kho thành công."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -894,7 +895,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanReject) return;
 
-            var confirm = MessageBox.Show("Từ chối phê duyệt phiếu chuyển kho này? Hàng hóa đã đặt trước (nếu có) sẽ được giải phóng.", "Xác nhận từ chối", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var confirm = MessageBox.Show(Loc.T("Từ chối phê duyệt phiếu chuyển kho này? Hàng hóa đã đặt trước (nếu có) sẽ được giải phóng."), Loc.T("Xác nhận từ chối"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
 
             var rawReason = string.IsNullOrWhiteSpace(RejectionReason) ? "Từ chối bởi quản lý" : RejectionReason.Trim();
@@ -908,12 +909,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Cancelled.ToString();
-                MessageBox.Show("Đã từ chối phiếu chuyển kho.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã từ chối phiếu chuyển kho."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -923,7 +924,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanCancel) return;
 
-            var confirm = MessageBox.Show("Hủy bỏ phiếu chuyển kho này? Mọi đặt trước tồn kho và serial sẽ được giải phóng hoàn toàn.", "Xác nhận hủy phiếu", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var confirm = MessageBox.Show(Loc.T("Hủy bỏ phiếu chuyển kho này? Mọi đặt trước tồn kho và serial sẽ được giải phóng hoàn toàn."), Loc.T("Xác nhận hủy phiếu"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
 
             var rawCancelReason = string.IsNullOrWhiteSpace(CancellationReason) ? "Người dùng hủy phiếu" : CancellationReason.Trim();
@@ -937,12 +938,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Cancelled.ToString();
-                MessageBox.Show("Đã hủy phiếu chuyển kho thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã hủy phiếu chuyển kho thành công."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -952,7 +953,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanConfirmHandover) return;
 
-            var confirm = MessageBox.Show("Xác nhận bàn giao hàng hóa cho bên vận chuyển? Phiếu sẽ chuyển sang trạng thái 'Chờ tài xế xác nhận'.", "Xác nhận bàn giao", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Xác nhận bàn giao hàng hóa cho bên vận chuyển? Phiếu sẽ chuyển sang trạng thái 'Chờ tài xế xác nhận'."), Loc.T("Xác nhận bàn giao"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try
@@ -964,12 +965,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.AwaitingCarrier.ToString();
-                MessageBox.Show("Đã xác nhận bàn giao hàng hóa. Vui lòng yêu cầu tài xế xác nhận nhận hàng.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã xác nhận bàn giao hàng hóa. Vui lòng yêu cầu tài xế xác nhận nhận hàng."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -979,7 +980,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanWithdrawHandover) return;
 
-            var confirm = MessageBox.Show("Thu hồi bàn giao xuất kho để chuyển lại trạng thái Đã duyệt?", "Xác nhận thu hồi", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Thu hồi bàn giao xuất kho để chuyển lại trạng thái Đã duyệt?"), Loc.T("Xác nhận thu hồi"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try
@@ -987,16 +988,16 @@ namespace QuanLyHangHoa.ViewModels
                 if (!await ExecuteWriteAsync(
                     async _ =>
                     {
-                        _editingRowVersion = await _stockTransferService.WithdrawSourceHandoverAsync(StockTransferId, _editingRowVersion, _currentUser.Id, "Thu hồi bàn giao", operationId, cancellationToken);
+                        _editingRowVersion = await _stockTransferService.WithdrawSourceHandoverAsync(StockTransferId, _editingRowVersion, _currentUser.Id, Loc.T("Thu hồi bàn giao"), operationId, cancellationToken);
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Approved.ToString();
-                MessageBox.Show("Đã thu hồi bàn giao thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã thu hồi bàn giao thành công."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1019,12 +1020,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.InTransit.ToString();
-                MessageBox.Show("Tài xế đã xác nhận nhận hàng. Hàng hóa chính thức chuyển sang trạng thái Đang vận chuyển.", "Thông báo");
+                MessageBox.Show(Loc.T("Tài xế đã xác nhận nhận hàng. Hàng hóa chính thức chuyển sang trạng thái Đang vận chuyển."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1055,12 +1056,12 @@ namespace QuanLyHangHoa.ViewModels
                         _editingRowVersion = await _stockTransferService.ReceiveAsync(StockTransferId, _editingRowVersion, _currentUser.Id, operationId, request, cancellationToken);
                     },
                     cancellationToken)) return;
-                MessageBox.Show("Đã nhận hàng chuyển kho thành công vào kho đích.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã nhận hàng chuyển kho thành công vào kho đích."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1102,12 +1103,12 @@ namespace QuanLyHangHoa.ViewModels
                         await _stockTransferService.RecordIncidentAsync(StockTransferId, _currentUser.Id, request, operationId, _editingRowVersion, cancellationToken);
                     },
                     cancellationToken)) return;
-                MessageBox.Show("Đã gửi báo cáo sự cố chuyển kho thành công. Sự cố đang chờ quản lý xem xét phê duyệt.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã gửi báo cáo sự cố chuyển kho thành công. Sự cố đang chờ quản lý xem xét phê duyệt."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1117,7 +1118,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanRequestReturn) return;
 
-            var confirm = MessageBox.Show("Yêu cầu hoàn trả toàn bộ lô hàng về lại kho xuất?", "Xác nhận hoàn hàng", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Yêu cầu hoàn trả toàn bộ lô hàng về lại kho xuất?"), Loc.T("Xác nhận hoàn hàng"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             var rawReturnReason = string.IsNullOrWhiteSpace(ReturnReason) ? "Yêu cầu hoàn trả hàng" : ReturnReason.Trim();
@@ -1131,12 +1132,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Returning.ToString();
-                MessageBox.Show("Đã gửi yêu cầu hoàn hàng. Lô hàng chuyển sang trạng thái Đang hoàn.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã gửi yêu cầu hoàn hàng. Lô hàng chuyển sang trạng thái Đang hoàn."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1146,7 +1147,7 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (!CanReceiveReturn) return;
 
-            var confirm = MessageBox.Show("Xác nhận đã nhận lại hàng hoàn về kho xuất?", "Xác nhận nhận hàng hoàn", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = MessageBox.Show(Loc.T("Xác nhận đã nhận lại hàng hoàn về kho xuất?"), Loc.T("Xác nhận nhận hàng hoàn"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try
@@ -1158,12 +1159,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = StockTransferStatus.Returned.ToString();
-                MessageBox.Show("Đã nhận hàng hoàn thành công vào kho xuất.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã nhận hàng hoàn thành công vào kho xuất."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -1174,7 +1175,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (StockTransferList == null || !StockTransferList.Any())
             {
-                MessageBox.Show("Không có dữ liệu để xuất.", "Thông báo");
+                MessageBox.Show(Loc.T("Không có dữ liệu để xuất."), Loc.T("Thông báo"));
                 return;
             }
 
@@ -1222,11 +1223,11 @@ namespace QuanLyHangHoa.ViewModels
 
                         workbook.SaveAs(saveFileDialog.FileName);
                     }
-                    MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Xuất file Excel thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
                 }
             }
         }
@@ -1236,19 +1237,19 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(DocumentCode) || !Lines.Any())
             {
-                MessageBox.Show("Vui lòng nhập đủ thông tin sản phẩm.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Vui lòng nhập đủ thông tin sản phẩm."), Loc.T("Cảnh báo"));
                 return false;
             }
 
             if (SelectedFromWarehouse == null || SelectedToWarehouse == null)
             {
-                MessageBox.Show("Vui lòng chọn kho đi và kho đến.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Vui lòng chọn kho đi và kho đến."), Loc.T("Cảnh báo"));
                 return false;
             }
 
             if (SelectedFromWarehouse.Id == SelectedToWarehouse.Id)
             {
-                MessageBox.Show("Kho đi và kho đến phải khác nhau.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Kho đi và kho đến phải khác nhau."), Loc.T("Cảnh báo"));
                 return false;
             }
 

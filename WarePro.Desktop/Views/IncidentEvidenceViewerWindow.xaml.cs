@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -33,7 +34,7 @@ public partial class IncidentEvidenceViewerWindow : Window
     {
         if (_attachments.Count == 0)
         {
-            TxtFileName.Text = "Không có bằng chứng hình ảnh";
+            TxtFileName.Text = Loc.T("Không có bằng chứng hình ảnh");
             TxtFileSize.Text = "0 KB";
             TxtMediaType.Text = "N/A";
             TxtUploadInfo.Text = "";
@@ -49,9 +50,9 @@ public partial class IncidentEvidenceViewerWindow : Window
 
         var att = _attachments[_currentIndex];
         TxtFileName.Text = att.FileName;
-        TxtFileSize.Text = $"Kích thước: {(att.ByteLength / 1024.0):0.#} KB";
-        TxtMediaType.Text = $"Định dạng: {att.MediaType}";
-        TxtUploadInfo.Text = $"Tải lên lúc: {att.UploadedAt:dd/MM/yyyy HH:mm}";
+        TxtFileSize.Text = Loc.Format("Kích thước: {0:0.#} KB", (att.ByteLength / 1024.0));
+        TxtMediaType.Text = Loc.Format("Định dạng: {0}", att.MediaType);
+        TxtUploadInfo.Text = Loc.Format("Tải lên lúc: {0:dd/MM/yyyy HH:mm}", att.UploadedAt);
         TxtImageIndex.Text = $"{_currentIndex + 1} / {_attachments.Count}";
 
         BtnPrev.IsEnabled = _currentIndex > 0;
@@ -67,7 +68,7 @@ public partial class IncidentEvidenceViewerWindow : Window
             catch (UnauthorizedAccessException)
             {
                 att.Content = Array.Empty<byte>();
-                loadErrorMessage = "Bạn không có quyền truy cập bằng chứng hình ảnh của kho này.";
+                loadErrorMessage = Loc.T("Bạn không có quyền truy cập bằng chứng hình ảnh của kho này.");
             }
             catch (Exception)
             {
@@ -96,7 +97,7 @@ public partial class IncidentEvidenceViewerWindow : Window
                 ImgEvidence.Source = null;
                 ScrollImage.Visibility = Visibility.Collapsed;
                 PnlError.Visibility = Visibility.Visible;
-                TxtErrorMessage.Text = "Không thể hiển thị hình ảnh: Tệp ảnh bị hỏng hoặc định dạng không hợp lệ.";
+                TxtErrorMessage.Text = Loc.T("Không thể hiển thị hình ảnh: Tệp ảnh bị hỏng hoặc định dạng không hợp lệ.");
             }
         }
         else
@@ -104,7 +105,7 @@ public partial class IncidentEvidenceViewerWindow : Window
             ImgEvidence.Source = null;
             ScrollImage.Visibility = Visibility.Collapsed;
             PnlError.Visibility = Visibility.Visible;
-            TxtErrorMessage.Text = loadErrorMessage ?? "Tệp hình ảnh không có nội dung.";
+            TxtErrorMessage.Text = loadErrorMessage ?? Loc.T("Tệp hình ảnh không có nội dung.");
         }
     }
 
@@ -133,7 +134,7 @@ public partial class IncidentEvidenceViewerWindow : Window
         var att = _attachments[_currentIndex];
         if (att.Content == null || att.Content.Length == 0)
         {
-            MessageBox.Show(this, "Không có dữ liệu ảnh để tải về.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.T("Không có dữ liệu ảnh để tải về."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -147,7 +148,7 @@ public partial class IncidentEvidenceViewerWindow : Window
         if (sfd.ShowDialog(this) == true)
         {
             File.WriteAllBytes(sfd.FileName, att.Content);
-            MessageBox.Show(this, "Đã lưu ảnh bằng chứng thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Loc.T("Đã lưu ảnh bằng chứng thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 

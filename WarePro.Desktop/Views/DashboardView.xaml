@@ -1,8 +1,8 @@
 <UserControl x:Class="QuanLyHangHoa.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:QuanLyHangHoa.Converters"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
@@ -21,14 +21,14 @@
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    
+
     <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid Margin="{StaticResource PagePadding}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            
+
             <!-- Tiêu đề trang -->
             <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="{StaticResource SectionBottomMargin}">
@@ -36,15 +36,15 @@
                                          Foreground="{StaticResource AppTertiaryBrush}"/>
                 <StackPanel Margin="16,0,0,0">
                     <TextBlock Text="DASHBOARD" Style="{DynamicResource TypographyH1}"/>
-                    <TextBlock Text="Phân tích số liệu và quản trị kho hàng thời gian thực" Style="{DynamicResource TypographyCaption}" Opacity="0.7"/>
+                    <TextBlock Text="{loc:Tr Key=finance.a2c715b7e8c6}" Style="{DynamicResource TypographyCaption}" Opacity="0.7"/>
                 </StackPanel>
             </StackPanel>
-            
+
             <!-- Hệ thống Tab Phân Vai (Kinh doanh vs Vận hành) -->
             <TabControl Grid.Row="1" Style="{StaticResource MaterialDesignTabControl}" materialDesign:ColorZoneAssist.Mode="Standard">
-                
+
                 <!-- TAB 1: QUẢN LÝ KINH DOANH -->
-                <TabItem Header="QUẢN LÝ KINH DOANH" FontSize="14" FontWeight="SemiBold">
+                <TabItem Header="{loc:Tr Key=finance.d81e230a414c}" FontSize="14" FontWeight="SemiBold">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
                         <StackPanel>
                             <!-- Hàng 4 KPI Cards tài chính -->
@@ -56,9 +56,9 @@
                                             <Border Background="#FCE7F3" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="Cash" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#EC4899"/>
                                             </Border>
-                                            <TextBlock Text="HÓA ĐƠN BÁN THÁNG" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.fa1a445c6294}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.RevenueMonth, StringFormat='{}{0:N0} đ'}" Style="{DynamicResource TypographyStatNumber}" FontSize="18"/>
-                                            <TextBlock Text="Giá trị gồm thuế trong tháng" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.407dcd8b82f0}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -70,9 +70,9 @@
                                             <Border Background="#D1FAE5" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="TrendingUp" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#10B981"/>
                                             </Border>
-                                            <TextBlock Text="HÓA ĐƠN BÁN NĂM" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.87668c084f78}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.RevenueYear, StringFormat='{}{0:N0} đ'}" Style="{DynamicResource TypographyStatNumber}" FontSize="18"/>
-                                            <TextBlock Text="Giá trị gồm thuế trong năm" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.2ade1cb21365}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -84,9 +84,9 @@
                                             <Border Background="#FEFCE8" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="CashMultiple" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashSalesUnpaidIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="HĐ BÁN NỢ" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.ba7edb4841e7}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.UnpaidSalesInvoiceCount}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Khách hàng chưa thanh toán" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.c9a927dd7391}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -98,9 +98,9 @@
                                             <Border Background="#FEF2F2" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="FileDocumentOutline" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashPurchaseUnpaidIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="HĐ MUA NỢ" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.9af49a7e268f}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.UnpaidPurchaseInvoiceCount}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Công nợ cần trả NCC" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.a2eaf88eba0e}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -112,17 +112,17 @@
                                     <ColumnDefinition Width="6*"/>
                                     <ColumnDefinition Width="4*"/>
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <!-- Cột 1: Doanh thu vs Chi phí -->
                                 <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Giá trị hóa đơn bán và mua (6 tháng, gồm thuế)" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
+                                        <TextBlock Text="{loc:Tr Key=finance.0263eeb048b7}" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
                                         <Grid Height="280">
                                             <lvc:CartesianChart Series="{Binding RevenueExpenseSeries}" XAxes="{Binding RevenueExpenseXAxes}"/>
                                         </Grid>
                                     </StackPanel>
                                 </materialDesign:Card>
-                                
+
                                 <!-- Cột 2: Cơ cấu giá trị tồn kho -->
                                 <materialDesign:Card Grid.Column="1" Margin="8,0,0,0" Padding="16">
                                     <Grid>
@@ -130,7 +130,7 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="C&#x01A1; c&#x1EA5;u t&#x1ED3;n kho theo danh m&#x1EE5;c" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
+                                        <TextBlock Text="{loc:Tr Key=finance.9c51e01f6383}" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
                                         <Grid Grid.Row="1" Height="280">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="190"/>
@@ -165,7 +165,7 @@
                             <!-- Hàng 2: Top sản phẩm bán chạy -->
                             <materialDesign:Card Padding="16" Margin="0,0,0,16">
                                 <StackPanel>
-                                    <TextBlock Text="Top 5 sản phẩm bán chạy nhất" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.35f4f22d9b61}" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
                                     <Grid Height="250">
                                         <lvc:CartesianChart Series="{Binding TopProductsSeries}" YAxes="{Binding TopProductsYAxes}"/>
                                     </Grid>
@@ -174,9 +174,9 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
-                
+
                 <!-- TAB 2: VẬN HÀNH & KHO HÀNG -->
-                <TabItem Header="VẬN HÀNH &amp; KHO HÀNG" FontSize="14" FontWeight="SemiBold">
+                <TabItem Header="{loc:Tr Key=finance.d516b38c8ad2}" FontSize="14" FontWeight="SemiBold">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
                         <StackPanel>
                             <!-- Hàng 4 KPI Cards vận hành -->
@@ -188,9 +188,9 @@
                                             <Border Background="#EDE9FE" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="PackageVariant" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashProductIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="SẢN PHẨM TRONG KHO" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.6ab592a85c39}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.TotalInventoryCount, StringFormat='{}{0:#,##0.##}'}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Tổng sản lượng hiện tại" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.7856118cfaab}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -202,9 +202,9 @@
                                             <Border Background="#DCFCE7" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="ArrowDownBold" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashStockInIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="PHIẾU NHẬP" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.2a727e5cacfe}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.StockInMonthCount}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Nhập kho tháng này" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.280151a20835}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -216,9 +216,9 @@
                                             <Border Background="#FFF7ED" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="ArrowUpBold" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashStockOutIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="PHIẾU XUẤT" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.33975969c8c8}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.StockOutMonthCount}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Xuất kho tháng này" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.cbcbeef478aa}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -230,9 +230,9 @@
                                             <Border Background="#F5F3FF" Width="40" Height="40" CornerRadius="5" HorizontalAlignment="Left">
                                                 <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource DashWarrantyIconBrush}"/>
                                             </Border>
-                                            <TextBlock Text="YÊU CẦU BẢO HÀNH" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.3e78dbe2c09f}" Style="{DynamicResource TypographyLabel}" Margin="0,14,0,4"/>
                                             <TextBlock Text="{Binding Stats.WarrantyActiveCount}" Style="{DynamicResource TypographyStatNumber}"/>
-                                            <TextBlock Text="Đang xử lý / Tiếp nhận" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{loc:Tr Key=finance.aa3813aaa69a}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </Button>
@@ -244,21 +244,21 @@
                                     <ColumnDefinition Width="6*"/>
                                     <ColumnDefinition Width="4*"/>
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <!-- Xu hướng nhập xuất kho -->
                                 <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Xu hướng dịch chuyển kho (7 ngày qua)" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
+                                        <TextBlock Text="{loc:Tr Key=finance.df5eba2e1e02}" Style="{DynamicResource TypographyH2}" Margin="0,0,0,12"/>
                                         <Grid Height="280">
                                             <lvc:CartesianChart Series="{Binding StockMovementSeries}" XAxes="{Binding StockMovementXAxes}"/>
                                         </Grid>
                                     </StackPanel>
                                 </materialDesign:Card>
-                                
+
                                 <!-- Hoạt động gần đây -->
                                 <materialDesign:Card Grid.Column="1" Margin="8,0,0,0" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Hoạt động gần đây" Style="{DynamicResource TypographyH2}" Margin="0,0,0,16"/>
+                                        <TextBlock Text="{loc:Tr Key=finance.55c28e821182}" Style="{DynamicResource TypographyH2}" Margin="0,0,0,16"/>
                                         <ItemsControl ItemsSource="{Binding Stats.Activities}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -271,8 +271,8 @@
                                                             <materialDesign:PackIcon Kind="{Binding IconKind, Converter={StaticResource SafePackIconKindConverter}}" Width="18" Height="18" Foreground="{Binding IconColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Border>
                                                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
-                                                            <TextBlock Text="{Binding TimeAgo}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                            <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
+                                                            <TextBlock Text="{Binding DisplayTimeAgo}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                                         </StackPanel>
                                                     </Grid>
                                                 </DataTemplate>

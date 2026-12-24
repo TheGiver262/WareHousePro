@@ -15,7 +15,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#getting-started)
 [![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#technology)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#architecture)
-[![Source v1.2.0](https://img.shields.io/badge/Source-v1.2.0-198754?style=flat-square)](#project-status)
+[![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#project-status)
 
 [Explore the app](#product-tour) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Roadmap](#project-status) &nbsp;·&nbsp; [Security](SECURITY.md)
 
@@ -27,7 +27,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 
 ---
 
-> **Source available now:** MIT-licensed Windows application with a Vietnamese UI. Build from source; an official signed Windows installer is not yet published.
+> **Source available now:** MIT-licensed Windows application with a Vietnamese and English UI. Build from source; an official signed Windows installer is not yet published.
 
 ## Features
 
@@ -49,7 +49,14 @@ WarePro is built for small and medium-sized businesses. Workstations share a cen
 
 - Role-based application permissions, warehouse assignments and audit history.
 - Transactional database writes, schema migrations, backup and upgrade/rollback logic.
-- Temporary-password change enforcement and signed-update verification.
+- Temporary-password change enforcement and optional background checks/downloads for verified updates. Installation still requires administrator approval.
+
+### Language and updates
+
+- Select **VI · Tiếng Việt** or **EN · English** on the login screen or in the main window's top bar. The interface changes language immediately and remembers the current Windows user's preference. Vietnamese is the default for a new profile. Business records, product and document codes, and imported data are not translated.
+- Open **System > WarePro updates** to check manually, or enable **Automatically check and download updates** (off by default). When enabled and online, WarePro checks periodically and can download a valid, verified installer in the background.
+- Automatic checking/downloading **does not mean automatic installation**. Only an authorized administrator can explicitly confirm opening the installer. Save work, close other WarePro sessions as instructed and choose a maintenance window before upgrading. The app does not close itself or upgrade the database automatically.
+- No official signed installer or update release is currently available to end users. The update workflow requires a valid distribution feed after release verification and approval.
 
 ## Product tour
 
@@ -57,9 +64,9 @@ The following are actual WPF screens rendered with the sanitized demo workbook o
 
 ### 01 · Business dashboard
 
-Review revenue, purchasing and payment summaries, alongside charts and top-selling products.
+Review sales and purchase invoice values (including tax), outstanding payments and top-selling products. The invoice value difference is not accounting profit.
 
-<img src="docs/screenshots/dashboard.png" alt="Business dashboard with demo revenue charts and payment summaries" width="1040" />
+<img src="docs/screenshots/dashboard.png" alt="Business dashboard with demo invoice-value charts and payment summaries" width="1040" />
 
 **Warehouse operations:** review recent stock movements, warranty activity and operational totals.
 
@@ -107,18 +114,19 @@ Find claims by serial number, customer and status; follow warranty processing fr
 
 ## Project status
 
-The v1.2.0 source has undergone business-workflow and UI QA on 24 December 2026. The update improves inventory and invoice consistency, stock counting, reversals, Excel import/export, warranty workflows, authorization, SQL Server schema compatibility and upgrade recovery. The table describes implementation status, **not** production certification or a release promise. Do not use live business data until the remaining deployment validation has been completed.
+The v1.2.0 source before the English/Vietnamese localization and automatic-update additions underwent business-workflow and UI QA on 24 December 2026. The update improves inventory and invoice consistency, stock counting, reversals, Excel import/export, warranty workflows, authorization, SQL Server schema compatibility and upgrade recovery. The table describes implementation status, **not** production certification or a release promise. Do not use live business data until the remaining deployment validation has been completed.
 
 | Status | Scope |
 | --- | --- |
 | Implemented | Core product, stock, invoice, warranty, import, reporting, account and audit workflows |
 | Implemented | Multi-client SQL Server architecture, transaction/concurrency protection, schema upgrade logic, temporary-password change enforcement |
-| Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification |
-| Verification still needed | End-to-end installer runs on clean Windows configurations, signed installer distribution, upgrade/rollback rehearsal and official update feed |
+| Implemented in source | Live Vietnamese/English switch, bilingual installer; optional background update checks/downloads with administrator-confirmed installation |
+| Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification and manual release pipeline |
+| Release gates pending | Clean Windows VM installer tests (three installation modes, upgrade/rollback), official signing certificate and timestamp, trusted package validation and official update-feed acceptance; no release published |
 | Verification still needed | Long-running LAN deployments, larger concurrent workloads, hardware/peripheral compatibility and independent security review |
 | Known demo-data limitations | The workbook seeder does not yet import complete balances and stock ledgers; some sample warranty states and invoice totals need reconciliation |
 | Further work needed | Multi-page printing (oversized documents are currently blocked), consistent warehouse scope, and installer interruption recovery rehearsal |
-| Not provided | Web/mobile clients, English-language application UI, cloud-hosted multi-tenant service and offline synchronization |
+| Not provided | Web/mobile clients, cloud-hosted multi-tenant service and offline synchronization |
 
 ### Suggested next milestones
 
@@ -127,7 +135,7 @@ The v1.2.0 source has undergone business-workflow and UI QA on 24 December 2026.
 - [ ] Publish a signed, checksum-verified installer and configure its official update feed.
 - [ ] Expand interactive UI and multi-workstation acceptance tests; document supported scenarios.
 - [ ] Improve demo-data consistency using supported opening-balance/ledger posting and normalize historical warranty states.
-- [ ] Evaluate a separately designed English localization, without changing the current Vietnamese workflow.
+- [ ] Complete Vietnamese/English acceptance testing in real user environments and pass every manual release gate.
 
 These are proposed next steps rather than release dates. The source is available now; binary distribution is not yet ready.
 
@@ -203,7 +211,7 @@ dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-
 ISCC.exe installer/WarePro.iss
 ```
 
-Read the [Windows installation guide (Vietnamese)](docs/user-guides/windows-installation.vi.md) for the supported setup roles. Do not bypass the signature checks in the update client.
+Read the [Windows installation guide (Vietnamese)](docs/user-guides/windows-installation.vi.md) for the supported setup roles. Do not bypass the signature checks in the update client. Maintainers: see the [manual G0–G5 release preparation and verification pipeline](installer/release/README.en.md). The pipeline never publishes automatically; signing, isolated Windows VM verification and explicit release approval remain required.
 
 ## Repository layout
 
@@ -229,7 +237,7 @@ Internal C# namespaces remain compatible with the existing application; the fold
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ```
 
-Latest local verification (24 December 2026): **1,202 unique tests passed, 0 failed, 3 deliberately skipped**. This includes 1,168 desktop tests (including SQL Server integration), 25 SQL Server schema tests, and nine SetupHelper lifecycle tests on disposable SQL Server databases. Release build had 0 errors/warnings. Twenty-four UI navigation targets were exercised at four logical sizes, including a simulated 125% DPI layout. Three tests that can mutate an external database were deliberately skipped. Run the [SetupHelper SQL suite](WarePro.SetupHelper.SqlRegressionTests/README.md) separately on a disposable localhost SQL Server instance. Never point test connections at a business database.
+Local verification before localization and automatic-update changes (24 December 2026): **1,202 unique tests passed, 0 failed, 3 deliberately skipped**. This includes 1,168 desktop tests (including SQL Server integration), 25 SQL Server schema tests, and nine SetupHelper lifecycle tests on disposable SQL Server databases. Release build had 0 errors/warnings. Twenty-four UI navigation targets were exercised at four logical sizes, including a simulated 125% DPI layout. Three tests that can mutate an external database were deliberately skipped. Run the [SetupHelper SQL suite](WarePro.SetupHelper.SqlRegressionTests/README.md) separately on a disposable localhost SQL Server instance. Never point test connections at a business database.
 
 ## Security and data
 

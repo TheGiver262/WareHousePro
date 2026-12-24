@@ -42,6 +42,10 @@ public sealed class SqlServerCiContractTests
                  })
             Assert.Contains(marker, workflow, StringComparison.Ordinal);
         Assert.Contains(SqlServerTestDatabase.ConnectionStringVariable, workflow, StringComparison.Ordinal);
+        Assert.Contains("workflow_dispatch:", workflow, StringComparison.Ordinal);
+        Assert.DoesNotContain("pull_request:", workflow, StringComparison.Ordinal);
+        Assert.DoesNotContain("push:", workflow, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(Root, "installer", "release", "Invoke-WareProRelease.ps1")));
     }
 
     [Fact]

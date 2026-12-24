@@ -1,0 +1,3078 @@
+{
+  "inventory.dda293706304": {
+    "vi": "THƯƠNG HIỆU",
+    "en": "BRANDS"
+  },
+  "inventory.8c94cc23361c": {
+    "vi": "Quản lý nhãn hiệu và các nhà sản xuất hệ thống",
+    "en": "Manage brands and manufacturers"
+  },
+  "inventory.d33ab5f6bd8f": {
+    "vi": "THÊM MỚI",
+    "en": "ADD NEW"
+  },
+  "inventory.d948522e26f6": {
+    "vi": "MÃ THƯƠNG HIỆU",
+    "en": "BRAND CODE"
+  },
+  "inventory.7477b0202367": {
+    "vi": "Mã...",
+    "en": "Code..."
+  },
+  "inventory.fb08bf789824": {
+    "vi": "TÊN THƯƠNG HIỆU",
+    "en": "BRAND NAME"
+  },
+  "inventory.d782b61c3e40": {
+    "vi": "Tìm theo tên...",
+    "en": "Search by name..."
+  },
+  "inventory.7ab7d134c68e": {
+    "vi": "XUẤT XỨ",
+    "en": "ORIGIN"
+  },
+  "inventory.090049da4179": {
+    "vi": "TRẠNG THÁI",
+    "en": "STATUS"
+  },
+  "inventory.33cfb6b11d27": {
+    "vi": "Làm mới bộ lọc",
+    "en": "Reset filters"
+  },
+  "inventory.f99d5203a37a": {
+    "vi": "XUẤT EXCEL",
+    "en": "EXPORT EXCEL"
+  },
+  "inventory.94990912fc25": {
+    "vi": "THAO TÁC",
+    "en": "ACTIONS"
+  },
+  "inventory.7a77d7612e12": {
+    "vi": "Chỉnh sửa",
+    "en": "Edit"
+  },
+  "inventory.272fc1b6202d": {
+    "vi": "Xoá thương hiệu",
+    "en": "Delete brand"
+  },
+  "inventory.f333ac2ea630": {
+    "vi": "Hiện có ",
+    "en": "Currently "
+  },
+  "inventory.a78a88dee5bc": {
+    "vi": " thương hiệu trong hệ thống · ",
+    "en": " brands in the system · "
+  },
+  "inventory.2903b33eb31b": {
+    "vi": " Hoạt động · ",
+    "en": " Active · "
+  },
+  "inventory.e66333704ba6": {
+    "vi": " Dừng",
+    "en": " Inactive"
+  },
+  "inventory.1c94e6a2d564": {
+    "vi": "THÔNG TIN THƯƠNG HIỆU",
+    "en": "BRAND DETAILS"
+  },
+  "inventory.ca65b1e5559d": {
+    "vi": "Mã thương hiệu",
+    "en": "Brand code"
+  },
+  "inventory.5b22c48fee89": {
+    "vi": "Nhập mã thương hiệu (viết liền, không dấu)",
+    "en": "Enter a brand code (no spaces or accents)"
+  },
+  "inventory.6bfdaf4f4299": {
+    "vi": "Tên thương hiệu",
+    "en": "Brand name"
+  },
+  "inventory.1bf83032ac3e": {
+    "vi": "Nhập tên hiển thị thương hiệu",
+    "en": "Enter the brand display name"
+  },
+  "inventory.c5d2120c6f97": {
+    "vi": "Xuất xứ",
+    "en": "Country of origin"
+  },
+  "inventory.d99c42a23583": {
+    "vi": "Nhập quốc gia xuất xứ",
+    "en": "Enter the country of origin"
+  },
+  "inventory.28086b8189bb": {
+    "vi": "Hoạt động",
+    "en": "Active"
+  },
+  "inventory.257c9c271af2": {
+    "vi": "HUỶ",
+    "en": "CANCEL"
+  },
+  "inventory.c735ceb0aca3": {
+    "vi": "LƯU THÔNG TIN",
+    "en": "SAVE DETAILS"
+  },
+  "inventory.f245c7096f8f": {
+    "vi": "Phiếu: {0}",
+    "en": "Document: {0}"
+  },
+  "inventory.49add2971ba7": {
+    "vi": "Xem {0} ảnh",
+    "en": "View {0} image(s)"
+  },
+  "inventory.36eda6920796": {
+    "vi": "Xác nhận người vận chuyển",
+    "en": "Carrier authentication"
+  },
+  "inventory.582027cf566f": {
+    "vi": "XÁC NHẬN NGƯỜI VẬN CHUYỂN",
+    "en": "CARRIER AUTHENTICATION"
+  },
+  "inventory.bcdcc60a15b3": {
+    "vi": "Vui lòng yêu cầu tài xế/người vận chuyển nhập tài khoản và mật khẩu để xác nhận nhận hàng chuyển kho:",
+    "en": "Ask the driver or carrier to enter their account credentials to confirm receipt of the transferred goods:"
+  },
+  "inventory.31b780eee713": {
+    "vi": "TÊN ĐĂNG NHẬP TÀI XẾ",
+    "en": "DRIVER USERNAME"
+  },
+  "inventory.45754edc8e43": {
+    "vi": "Tên tài khoản tài xế",
+    "en": "Driver username"
+  },
+  "inventory.d2a5584b2986": {
+    "vi": "MẬT KHẨU",
+    "en": "PASSWORD"
+  },
+  "inventory.257b4cc2aa0f": {
+    "vi": "Mật khẩu tài xế",
+    "en": "Driver password"
+  },
+  "inventory.ecffbb009019": {
+    "vi": "HỦY BỎ",
+    "en": "CANCEL"
+  },
+  "inventory.9cf5d7e2d0fa": {
+    "vi": "XÁC NHẬN NHẬN HÀNG",
+    "en": "CONFIRM HANDOVER"
+  },
+  "inventory.80c3d8d7fe9d": {
+    "vi": "Cập nhật thông tin phân loại sản phẩm",
+    "en": "Update product category details"
+  },
+  "inventory.a88c066bd043": {
+    "vi": "Mã danh mục",
+    "en": "Category code"
+  },
+  "inventory.e20ae2616d6e": {
+    "vi": "Nhập mã (ví dụ: CAT001)",
+    "en": "Enter a code (e.g. CAT001)"
+  },
+  "inventory.347e4b997b88": {
+    "vi": "Tên danh mục",
+    "en": "Category name"
+  },
+  "inventory.0eec62e870d3": {
+    "vi": "Nhập tên hiển thị",
+    "en": "Enter a display name"
+  },
+  "inventory.bb745c3d0261": {
+    "vi": "HUỶ BỎ",
+    "en": "CANCEL"
+  },
+  "inventory.17c2f4c5ee1f": {
+    "vi": "XÁC NHẬN",
+    "en": "CONFIRM"
+  },
+  "inventory.ea1c8efd8991": {
+    "vi": "DANH MỤC SẢN PHẨM",
+    "en": "PRODUCT CATEGORIES"
+  },
+  "inventory.bb3a188a6227": {
+    "vi": "Quản lý các nhóm phân loại sản phẩm trong hệ thống",
+    "en": "Manage product categories"
+  },
+  "inventory.806af554588f": {
+    "vi": "MÃ DANH MỤC",
+    "en": "CATEGORY CODE"
+  },
+  "inventory.7444a9ff154d": {
+    "vi": "Mã danh mục...",
+    "en": "Category code..."
+  },
+  "inventory.c3be2f8f9a8d": {
+    "vi": "TÊN DANH MỤC",
+    "en": "CATEGORY NAME"
+  },
+  "inventory.4278c8df4117": {
+    "vi": "Nhập tên danh mục cần tìm...",
+    "en": "Search by category name..."
+  },
+  "inventory.03d466e4ceba": {
+    "vi": "Xoá danh mục",
+    "en": "Delete category"
+  },
+  "inventory.d7e76a159494": {
+    "vi": " danh mục trong hệ thống · ",
+    "en": " categories in the system · "
+  },
+  "inventory.19be7c6e6d78": {
+    "vi": "Xem bằng chứng sự cố",
+    "en": "View incident evidence"
+  },
+  "inventory.efff6259eb26": {
+    "vi": "BẰNG CHỨNG HÌNH ẢNH SỰ CỐ",
+    "en": "INCIDENT IMAGE EVIDENCE"
+  },
+  "inventory.e30d76031357": {
+    "vi": "Kích thước: 150 KB",
+    "en": "Size: 150 KB"
+  },
+  "inventory.8c3fc22bf289": {
+    "vi": "Định dạng: image/jpeg",
+    "en": "Format: image/jpeg"
+  },
+  "inventory.894e5d65ba22": {
+    "vi": "Tải lên lúc: 31/08/2026 14:00",
+    "en": "Uploaded: 31/08/2026 14:00"
+  },
+  "inventory.f144f18def3d": {
+    "vi": "Ảnh trước",
+    "en": "Previous image"
+  },
+  "inventory.860e962f5985": {
+    "vi": "Ảnh tiếp",
+    "en": "Next image"
+  },
+  "inventory.89e94b097454": {
+    "vi": "Không thể tải hình ảnh này.",
+    "en": "This image could not be loaded."
+  },
+  "inventory.766f515d4a7f": {
+    "vi": "TẢI VỀ MÁY",
+    "en": "DOWNLOAD"
+  },
+  "inventory.e8ecf5f597e3": {
+    "vi": "ĐÓNG",
+    "en": "CLOSE"
+  },
+  "inventory.a99ba02807f9": {
+    "vi": "BÁO CÁO TỒN KHO",
+    "en": "INVENTORY REPORT"
+  },
+  "inventory.0703e8422cb0": {
+    "vi": "Theo dõi số lượng và giá trị hàng hóa hiện có trong kho",
+    "en": "Track the quantity and value of stock currently on hand"
+  },
+  "inventory.783462c88dda": {
+    "vi": "MẶT HÀNG SẮP HẾT",
+    "en": "ITEMS LOW ON STOCK"
+  },
+  "inventory.95773cc9762a": {
+    "vi": "TỔNG GIÁ TRỊ",
+    "en": "TOTAL VALUE"
+  },
+  "inventory.860cb5fcc99c": {
+    "vi": "MÃ SẢN PHẨM",
+    "en": "PRODUCT CODE"
+  },
+  "inventory.2b3f793e5bc8": {
+    "vi": "Mã sản phẩm...",
+    "en": "Product code..."
+  },
+  "inventory.764a8e490aea": {
+    "vi": "TÊN SẢN PHẨM",
+    "en": "PRODUCT NAME"
+  },
+  "inventory.4dc649065821": {
+    "vi": "Tìm kiếm theo tên sản phẩm...",
+    "en": "Search by product name..."
+  },
+  "inventory.1ea2461961bb": {
+    "vi": "DANH MỤC",
+    "en": "CATEGORY"
+  },
+  "inventory.125e12c71be4": {
+    "vi": "TRẠNG THÁI TỒN KHO",
+    "en": "STOCK STATUS"
+  },
+  "inventory.083b128f2725": {
+    "vi": "ĐƠN VỊ",
+    "en": "UNIT"
+  },
+  "inventory.45b9ee84c33d": {
+    "vi": "TỒN KHO",
+    "en": "ON HAND"
+  },
+  "inventory.b8ba120d85a2": {
+    "vi": "GIÁ TRỊ",
+    "en": "VALUE"
+  },
+  "inventory.a5e8989aab84": {
+    "vi": " mặt hàng trong bộ lọc · ",
+    "en": " items matching filters · "
+  },
+  "inventory.0d5693c4bdda": {
+    "vi": " dưới định mức tồn · Tổng giá trị tồn: ",
+    "en": " below stock threshold · Total inventory value: "
+  },
+  "inventory.5a5a1e5ba9d0": {
+    "vi": " VNĐ",
+    "en": " VND"
+  },
+  "inventory.3086052d6f5c": {
+    "vi": "NHẬP TỒN ĐẦU KỲ",
+    "en": "IMPORT OPENING BALANCES"
+  },
+  "inventory.dd6d569bcf08": {
+    "vi": "Khởi tạo số lượng tồn kho ban đầu từ tệp dữ liệu",
+    "en": "Initialize inventory quantities from a data file"
+  },
+  "inventory.a11fdac8f9f8": {
+    "vi": "HƯỚNG DẪN",
+    "en": "INSTRUCTIONS"
+  },
+  "inventory.f43fd47b2e62": {
+    "vi": "Chọn file",
+    "en": "Select file"
+  },
+  "inventory.22504661527e": {
+    "vi": "Ánh xạ",
+    "en": "Map columns"
+  },
+  "inventory.4282388c2014": {
+    "vi": "Xem trước",
+    "en": "Preview"
+  },
+  "inventory.5eb36f8c9acb": {
+    "vi": "Hoàn thành",
+    "en": "Complete"
+  },
+  "inventory.4c5131d345d9": {
+    "vi": "TẢI FILE DỮ LIỆU LÊN",
+    "en": "UPLOAD DATA FILE"
+  },
+  "inventory.e1e305b449cc": {
+    "vi": "Hỗ trợ file Excel (.xlsx, .xls) hoặc file CSV (.csv). Hệ thống sẽ tự động quét các tiêu đề cột để chuẩn bị ánh xạ trường cơ sở dữ liệu.",
+    "en": "Supports Excel (.xlsx, .xls) or CSV (.csv). The system scans the column headers to prepare database field mapping."
+  },
+  "inventory.554883728af4": {
+    "vi": "CHỌN TÀI LIỆU TỪ MÁY",
+    "en": "CHOOSE A FILE FROM YOUR COMPUTER"
+  },
+  "inventory.fe9c2bd374cb": {
+    "vi": "NHẬN DIỆN DỮ LIỆU FILE",
+    "en": "DETECT FILE DATA"
+  },
+  "inventory.8b3f81bc1288": {
+    "vi": "Xác nhận kiểu dữ liệu mà bạn muốn nhập vào hệ thống",
+    "en": "Confirm the type of data you want to import"
+  },
+  "inventory.2fe513cfe3c3": {
+    "vi": "TỰ ĐỘNG TẠO ĐỐI TƯỢNG MỚI",
+    "en": "CREATE NEW RECORDS AUTOMATICALLY"
+  },
+  "inventory.a9126d43dfc6": {
+    "vi": "Tự động thêm Sản phẩm, Khách hàng, NCC... nếu chưa có",
+    "en": "Automatically add products, customers, suppliers, and more when missing"
+  },
+  "inventory.fb0a391ad633": {
+    "vi": "CỘT TRONG CƠ SỞ DỮ LIỆU (TIẾNG VIỆT)",
+    "en": "DATABASE COLUMNS (VIETNAMESE)"
+  },
+  "inventory.37cae39c7c08": {
+    "vi": "CỘT ÁNH XẠ TRONG FILE CỦA BẠN",
+    "en": "MATCHING COLUMNS IN YOUR FILE"
+  },
+  "inventory.2665383a8ede": {
+    "vi": "QUAY LẠI",
+    "en": "BACK"
+  },
+  "inventory.b22e24f4ef95": {
+    "vi": "XEM TRƯỚC DỮ LIỆU",
+    "en": "PREVIEW DATA"
+  },
+  "inventory.aebbe725a702": {
+    "vi": "XEM TRƯỚC DÒNG MẪU IMPORT",
+    "en": "PREVIEW SAMPLE ROWS"
+  },
+  "inventory.ed085fcccefe": {
+    "vi": "Hiển thị tối đa 5 dòng dữ liệu đầu tiên theo sơ đồ ánh xạ đã chọn",
+    "en": "Shows up to the first 5 rows using the selected column mappings"
+  },
+  "inventory.12136d3ff468": {
+    "vi": "QUAY LẠI ÁNH XẠ",
+    "en": "BACK TO MAPPING"
+  },
+  "inventory.f19b173a17d1": {
+    "vi": "XÁC NHẬN IMPORT VÀO DB",
+    "en": "CONFIRM DATABASE IMPORT"
+  },
+  "inventory.e671e3a696ab": {
+    "vi": "QUÁ TRÌNH IMPORT HOÀN TẤT",
+    "en": "IMPORT COMPLETE"
+  },
+  "inventory.75c562d6a2a7": {
+    "vi": "Thành công: ",
+    "en": "Succeeded: "
+  },
+  "inventory.d2aa81e83cef": {
+    "vi": " dòng | ",
+    "en": " rows | "
+  },
+  "inventory.ee5c2978347f": {
+    "vi": "Thất bại: ",
+    "en": "Failed: "
+  },
+  "inventory.71f781c1fa63": {
+    "vi": " dòng.",
+    "en": " rows."
+  },
+  "inventory.46a825db5bdf": {
+    "vi": "DANH SÁCH DÒNG LỖI CHI TIẾT",
+    "en": "DETAILED LIST OF FAILED ROWS"
+  },
+  "inventory.e1d0245f2806": {
+    "vi": "DÒNG EXCEL",
+    "en": "EXCEL ROW"
+  },
+  "inventory.121bc6242994": {
+    "vi": "MÔ TẢ CHI TIẾT LỖI CÚ PHÁP / RÀNG BUỘC DB",
+    "en": "SYNTAX / DATABASE CONSTRAINT ERROR DETAILS"
+  },
+  "inventory.dd8ec760ca48": {
+    "vi": "NHẬP TÀI LIỆU MỚI",
+    "en": "IMPORT ANOTHER FILE"
+  },
+  "inventory.43c5554c0082": {
+    "vi": "Cập nhật thông tin chi tiết cho sản phẩm",
+    "en": "Update detailed product information"
+  },
+  "inventory.288ad0d6e614": {
+    "vi": "Mã sản phẩm",
+    "en": "Product code"
+  },
+  "inventory.1783d42721ce": {
+    "vi": "Mã sản phẩm (duy nhất)",
+    "en": "Unique product code"
+  },
+  "inventory.ef5426c346b0": {
+    "vi": "Tên sản phẩm",
+    "en": "Product name"
+  },
+  "inventory.57a6d6d44331": {
+    "vi": "Tên đầy đủ của sản phẩm...",
+    "en": "Full product name..."
+  },
+  "inventory.47c0553c2510": {
+    "vi": "Danh mục",
+    "en": "Category"
+  },
+  "inventory.39fd58220285": {
+    "vi": "Thương hiệu",
+    "en": "Brand"
+  },
+  "inventory.6af0c374d074": {
+    "vi": "Đơn vị tính",
+    "en": "Unit of measure"
+  },
+  "inventory.8fdda10b7a99": {
+    "vi": "Giá bán mặc định",
+    "en": "Default selling price"
+  },
+  "inventory.cdd23c3a1fbe": {
+    "vi": "Quốc gia xuất xứ...",
+    "en": "Country of origin..."
+  },
+  "inventory.97f6964fc92c": {
+    "vi": "Quản lý theo Serial",
+    "en": "Track by serial number"
+  },
+  "inventory.17f7fb89caa1": {
+    "vi": "Đang kinh doanh",
+    "en": "Available for sale"
+  },
+  "inventory.50f918fa12a8": {
+    "vi": "Thông tin Serial",
+    "en": "Serial information"
+  },
+  "inventory.fd49c1fc3918": {
+    "vi": "THÔNG TIN CHI TIẾT",
+    "en": "DETAILS"
+  },
+  "inventory.ce847ac8b628": {
+    "vi": "Số Serial",
+    "en": "Serial number"
+  },
+  "inventory.48f85a5f891f": {
+    "vi": "Sản phẩm",
+    "en": "Product"
+  },
+  "inventory.bb9027b4ee3c": {
+    "vi": "Tên sản phẩm đầy đủ",
+    "en": "Full product name"
+  },
+  "inventory.18257967ed0a": {
+    "vi": "Trạng thái hiện tại",
+    "en": "Current status"
+  },
+  "inventory.090ed4316f1d": {
+    "vi": "Brand",
+    "en": "Brand"
+  },
+  "inventory.c91b32a3a63f": {
+    "vi": "Kho hiện tại",
+    "en": "Current warehouse"
+  },
+  "inventory.335fddfedc97": {
+    "vi": "Kho chính",
+    "en": "Main warehouse"
+  },
+  "inventory.98d9665dfae0": {
+    "vi": "Ngày nhập kho",
+    "en": "Received date"
+  },
+  "inventory.f81c5ae38fc5": {
+    "vi": "Mã phiếu nhập",
+    "en": "Receipt code"
+  },
+  "inventory.ebe427e1647f": {
+    "vi": "PN001",
+    "en": "PN001"
+  },
+  "inventory.bebb72aab912": {
+    "vi": "Mã phiếu xuất",
+    "en": "Issue code"
+  },
+  "inventory.ecfaaf2c091d": {
+    "vi": "Mã hóa đơn bán",
+    "en": "Sales invoice code"
+  },
+  "inventory.148147159ee0": {
+    "vi": "Ghi chú",
+    "en": "Notes"
+  },
+  "inventory.d495feebb397": {
+    "vi": "Ghi chú chi tiết...",
+    "en": "Detailed notes..."
+  },
+  "inventory.fd05bf0ca94a": {
+    "vi": "Chỉnh sửa Serial",
+    "en": "Edit serial"
+  },
+  "inventory.a25e4598d6bf": {
+    "vi": "CHỈNH SỬA THÔNG TIN",
+    "en": "EDIT DETAILS"
+  },
+  "inventory.956ff6a77a53": {
+    "vi": "Cập nhật ghi chú cho số Serial",
+    "en": "Update notes for this serial number"
+  },
+  "inventory.de1e72d9eca3": {
+    "vi": "SỐ SERIAL",
+    "en": "SERIAL NUMBER"
+  },
+  "inventory.f1ec73b3ccdf": {
+    "vi": "SẢN PHẨM",
+    "en": "PRODUCT"
+  },
+  "inventory.6aff7027b439": {
+    "vi": "Ghi chú chi tiết",
+    "en": "Detailed notes"
+  },
+  "inventory.905f2e387a38": {
+    "vi": "Nhập thông tin ghi chú về tình trạng Serial này...",
+    "en": "Enter notes about the status of this serial number..."
+  },
+  "inventory.f307f9024fa2": {
+    "vi": "QUẢN LÝ SERIAL",
+    "en": "SERIAL MANAGEMENT"
+  },
+  "inventory.81c297d6596a": {
+    "vi": "Theo dõi chi tiết số serial sản phẩm trong kho",
+    "en": "Track individual product serial numbers in inventory"
+  },
+  "inventory.34b45c8f2a32": {
+    "vi": "SỐ SERIES",
+    "en": "SERIAL NUMBER"
+  },
+  "inventory.11fd3bd93a81": {
+    "vi": "Tìm số series...",
+    "en": "Search serial numbers..."
+  },
+  "inventory.0c03f82ca034": {
+    "vi": "Mã hoặc tên sản phẩm...",
+    "en": "Product code or name..."
+  },
+  "inventory.ef943131bd74": {
+    "vi": "Thương hiệu...",
+    "en": "Brand..."
+  },
+  "inventory.c218d19f886a": {
+    "vi": "Bộ lọc nâng cao",
+    "en": "Advanced filters"
+  },
+  "inventory.97c58175dd22": {
+    "vi": "BỘ LỌC NÂNG CAO",
+    "en": "ADVANCED FILTERS"
+  },
+  "inventory.8edd6c378b19": {
+    "vi": "TỪ NGÀY",
+    "en": "FROM DATE"
+  },
+  "inventory.6a6942429cc9": {
+    "vi": "Từ ngày...",
+    "en": "From date..."
+  },
+  "inventory.e93163102d45": {
+    "vi": "ĐẾN NGÀY",
+    "en": "TO DATE"
+  },
+  "inventory.5d4f1ac0524e": {
+    "vi": "Đến ngày...",
+    "en": "To date..."
+  },
+  "inventory.ebf4fc25ac0e": {
+    "vi": "Nội dung ghi chú...",
+    "en": "Search notes..."
+  },
+  "inventory.1f2f95810b05": {
+    "vi": "SERIAL",
+    "en": "SERIAL"
+  },
+  "inventory.f6f88b0f5fb9": {
+    "vi": "Xem chi tiết",
+    "en": "View details"
+  },
+  "inventory.d4e076030c1e": {
+    "vi": "Sửa",
+    "en": "Edit"
+  },
+  "inventory.c20f7d12c47a": {
+    "vi": " số Serial trong hệ thống · ",
+    "en": " serial numbers in the system · "
+  },
+  "inventory.0b6085bde73c": {
+    "vi": " trong kho · ",
+    "en": " in stock · "
+  },
+  "inventory.e23a3dbb740e": {
+    "vi": " đã bán · ",
+    "en": " sold · "
+  },
+  "inventory.55a00f2627f6": {
+    "vi": " thanh lý",
+    "en": " disposed"
+  },
+  "inventory.ad0472d810f3": {
+    "vi": "ĐƠN VỊ QUY ĐỔI",
+    "en": "UNIT CONVERSIONS"
+  },
+  "inventory.735a96bcca64": {
+    "vi": "Chọn sản phẩm",
+    "en": "Select product"
+  },
+  "inventory.c240d6630848": {
+    "vi": "Đơn vị quy đổi",
+    "en": "Conversion unit"
+  },
+  "inventory.8994f3e266e1": {
+    "vi": "Tỷ lệ với đơn vị gốc",
+    "en": "Ratio to base unit"
+  },
+  "inventory.08a478a5b5f5": {
+    "vi": "LƯU QUY ĐỔI",
+    "en": "SAVE CONVERSION"
+  },
+  "inventory.8b5055f3d204": {
+    "vi": "Tìm theo sản phẩm hoặc đơn vị...",
+    "en": "Search by product or unit..."
+  },
+  "inventory.393300bdd85c": {
+    "vi": "LÀM MỚI",
+    "en": "REFRESH"
+  },
+  "inventory.35c05014c142": {
+    "vi": "QUẢN LÝ ĐƠN VỊ",
+    "en": "MANAGE UNITS"
+  },
+  "inventory.08211a386b79": {
+    "vi": "TỶ LỆ (vs ĐƠN VỊ GỐC)",
+    "en": "RATIO (TO BASE UNIT)"
+  },
+  "inventory.8097cbff9bed": {
+    "vi": "Quản lý danh mục sản phẩm",
+    "en": "Manage the product catalog"
+  },
+  "inventory.c23ad582b990": {
+    "vi": "THÊM SẢN PHẨM",
+    "en": "ADD PRODUCT"
+  },
+  "inventory.eb65481e4d0a": {
+    "vi": "Lọc nâng cao",
+    "en": "Advanced filters"
+  },
+  "inventory.2bd4d38d8b01": {
+    "vi": "GIÁ TỪ",
+    "en": "MINIMUM PRICE"
+  },
+  "inventory.81b5eb5f141f": {
+    "vi": "Giá thấp nhất",
+    "en": "Lowest price"
+  },
+  "inventory.f6221f4f6dfa": {
+    "vi": "GIÁ ĐẾN",
+    "en": "MAXIMUM PRICE"
+  },
+  "inventory.da8d8c3debfc": {
+    "vi": "Giá cao nhất",
+    "en": "Highest price"
+  },
+  "inventory.b3ef96153abe": {
+    "vi": "BẢO HÀNH",
+    "en": "WARRANTY"
+  },
+  "inventory.4a3cd50f576a": {
+    "vi": "Tháng bảo hành...",
+    "en": "Warranty months..."
+  },
+  "inventory.c2f4e704c9ef": {
+    "vi": "MÃ SP",
+    "en": "PRODUCT CODE"
+  },
+  "inventory.1636952deb4c": {
+    "vi": "TÊN SP",
+    "en": "PRODUCT NAME"
+  },
+  "inventory.ad3e867c0f34": {
+    "vi": "ĐVT",
+    "en": "UOM"
+  },
+  "inventory.0c94f71d767a": {
+    "vi": "GIÁ BÁN",
+    "en": "SELLING PRICE"
+  },
+  "inventory.57435a5c8444": {
+    "vi": "Xóa",
+    "en": "Delete"
+  },
+  "inventory.4bd39ab1ce21": {
+    "vi": " sản phẩm trong hệ thống · ",
+    "en": " products in the system · "
+  },
+  "inventory.6eb9a4049bbc": {
+    "vi": "Nhận hàng chuyển kho",
+    "en": "Receive transferred goods"
+  },
+  "inventory.0b0097607ae3": {
+    "vi": "XÁC NHẬN NHẬP KHO CHUYỂN HÀNG",
+    "en": "CONFIRM TRANSFER RECEIPT"
+  },
+  "inventory.84114ff226e0": {
+    "vi": "Kiểm đếm và chọn đúng Serial vật lý thực tế nhận vào kho đích (hàng không serial nhập số lượng):",
+    "en": "Count and select the actual physical serial numbers received at the destination warehouse. For non-serial products, enter quantities."
+  },
+  "inventory.96d4bee03027": {
+    "vi": "ĐANG CHUYỂN",
+    "en": "IN TRANSIT"
+  },
+  "inventory.e3c2f0dc0685": {
+    "vi": "SL NHẬN THỰC TẾ",
+    "en": "ACTUAL RECEIVED QTY"
+  },
+  "inventory.9db7114b2444": {
+    "vi": "SERIAL VẬT LÝ NHẬN",
+    "en": "PHYSICAL SERIALS RECEIVED"
+  },
+  "inventory.01a46165d390": {
+    "vi": "* Với hàng có Serial, số lượng nhận sẽ tự động tính theo số lượng Serial được tích chọn thực tế.",
+    "en": "* For serial-tracked products, received quantity is calculated from the actual selected serial numbers."
+  },
+  "inventory.567123168d99": {
+    "vi": "XÁC NHẬN NHẬP KHO",
+    "en": "CONFIRM RECEIPT"
+  },
+  "inventory.7a6b8699feed": {
+    "vi": "Báo cáo sự cố chuyển kho",
+    "en": "Report transfer incident"
+  },
+  "inventory.4df4dceec745": {
+    "vi": "BÁO CÁO SỰ CỐ CHUYỂN KHO",
+    "en": "REPORT TRANSFER INCIDENT"
+  },
+  "inventory.25de7ee4face": {
+    "vi": "LOẠI SỰ CỐ",
+    "en": "INCIDENT TYPE"
+  },
+  "inventory.b26c507918fa": {
+    "vi": "Hàng hóa hư hỏng (Damaged - bắt buộc đính kèm ảnh)",
+    "en": "Damaged goods (Damaged - photos required)"
+  },
+  "inventory.a85227654636": {
+    "vi": "Hàng hóa thất lạc / mất mát (Lost - bắt buộc mô tả)",
+    "en": "Missing or lost goods (Lost - description required)"
+  },
+  "inventory.7d494dbf87a6": {
+    "vi": "MÔ TẢ CHI TIẾT SỰ VIỆC",
+    "en": "DETAILED INCIDENT DESCRIPTION"
+  },
+  "inventory.e33d03137c90": {
+    "vi": "Mô tả nguyên nhân, tình trạng hoặc lý do sự cố...",
+    "en": "Describe the cause, condition, or reason for the incident..."
+  },
+  "inventory.557f54477660": {
+    "vi": "CHI TIẾT HÀNG HÓA BỊ SỰ CỐ",
+    "en": "AFFECTED GOODS"
+  },
+  "inventory.93965a6c2f66": {
+    "vi": "SL SỰ CỐ",
+    "en": "INCIDENT QTY"
+  },
+  "inventory.89180457b101": {
+    "vi": "SERIAL SỰ CỐ",
+    "en": "AFFECTED SERIALS"
+  },
+  "inventory.b14f936c0788": {
+    "vi": "ẢNH BẰNG CHỨNG (TỐI ĐA 5 ẢNH, JPEG/PNG, TỐI ĐA 5MB)",
+    "en": "PHOTO EVIDENCE (UP TO 5 IMAGES, JPEG/PNG, MAX 5 MB)"
+  },
+  "inventory.7c19157a88de": {
+    "vi": "THÊM ẢNH",
+    "en": "ADD IMAGES"
+  },
+  "inventory.5cbe51ef4e14": {
+    "vi": "GỬI BÁO CÁO SỰ CỐ",
+    "en": "SUBMIT INCIDENT REPORT"
+  },
+  "inventory.31495d57ef84": {
+    "vi": "Nhập Serial Number",
+    "en": "Enter serial numbers"
+  },
+  "inventory.3520644d5ec3": {
+    "vi": "NHẬP SERIAL NUMBER",
+    "en": "ENTER SERIAL NUMBERS"
+  },
+  "inventory.8cf9e0276305": {
+    "vi": "SERIAL CÓ SẴN TRONG KHO",
+    "en": "AVAILABLE SERIALS IN STOCK"
+  },
+  "inventory.8019f637bac5": {
+    "vi": "Không có serial nào khả dụng trong kho này (Hết hàng)",
+    "en": "No serial numbers are available in this warehouse (out of stock)"
+  },
+  "inventory.426344913db3": {
+    "vi": "SERIAL ĐÃ CHỌN / NHẬP",
+    "en": "SELECTED / ENTERED SERIALS"
+  },
+  "inventory.d383a29e55e9": {
+    "vi": "Dán hoặc nhập danh sách serial tại đây...",
+    "en": "Paste or enter a list of serial numbers here..."
+  },
+  "inventory.260abcfb8781": {
+    "vi": "ĐIỀU CHỈNH KHO",
+    "en": "STOCK ADJUSTMENTS"
+  },
+  "inventory.0ef4cc559e97": {
+    "vi": "Quản lý phiếu điều chỉnh số lượng và xử lý chênh lệch tồn kho",
+    "en": "Manage stock adjustments and resolve inventory discrepancies"
+  },
+  "inventory.7ffc1c18348b": {
+    "vi": "TẠO PHIẾU MỚI",
+    "en": "CREATE DOCUMENT"
+  },
+  "inventory.976b1ec964a0": {
+    "vi": "MÃ PHIẾU",
+    "en": "DOCUMENT CODE"
+  },
+  "inventory.cd26df5fdf00": {
+    "vi": "Tìm theo mã...",
+    "en": "Search by code..."
+  },
+  "inventory.d17d455c94da": {
+    "vi": "Tìm kiếm / Tải dữ liệu",
+    "en": "Search / Load data"
+  },
+  "inventory.e7edf54196d9": {
+    "vi": "DỰ THẢO",
+    "en": "DRAFTS"
+  },
+  "inventory.6bd284a47124": {
+    "vi": "ĐÃ GHI SỔ",
+    "en": "POSTED"
+  },
+  "inventory.f65e64cc6f48": {
+    "vi": "NGÀY",
+    "en": "DATE"
+  },
+  "inventory.666ca62c2692": {
+    "vi": "LÝ DO",
+    "en": "REASON"
+  },
+  "inventory.6eec1f363b89": {
+    "vi": "GHI CHÚ",
+    "en": "NOTES"
+  },
+  "inventory.149b600a0a8b": {
+    "vi": "Xóa phiếu nháp",
+    "en": "Delete draft"
+  },
+  "inventory.9b1d4abc58ca": {
+    "vi": " phiếu điều chỉnh trong hệ thống · ",
+    "en": " adjustment documents in the system · "
+  },
+  "inventory.0f18caf0e782": {
+    "vi": " Nháp · ",
+    "en": " Draft · "
+  },
+  "inventory.f4c2ac17a7bb": {
+    "vi": " Đã ghi sổ",
+    "en": " Posted"
+  },
+  "inventory.7e7cd2ce40ac": {
+    "vi": "Chi tiết phiếu điều chỉnh hàng hóa",
+    "en": "Stock adjustment details"
+  },
+  "inventory.5ba7a2ded886": {
+    "vi": "LƯU NHÁP",
+    "en": "SAVE DRAFT"
+  },
+  "inventory.c7ff3892b0d2": {
+    "vi": "GHI SỔ",
+    "en": "POST"
+  },
+  "inventory.9182c53b9d1f": {
+    "vi": "KHO ĐIỀU CHỈNH",
+    "en": "ADJUSTMENT WAREHOUSE"
+  },
+  "inventory.a8b4e68bd700": {
+    "vi": "LÝ DO ĐIỀU CHỈNH",
+    "en": "ADJUSTMENT REASON"
+  },
+  "inventory.533a31039443": {
+    "vi": "GHI CHÚ / CHI TIẾT",
+    "en": "NOTES / DETAILS"
+  },
+  "inventory.23c08ea1dd9e": {
+    "vi": "Nhập ghi chú thêm...",
+    "en": "Enter additional notes..."
+  },
+  "inventory.fd1ff8395829": {
+    "vi": "THÊM DÒNG SẢN PHẨM",
+    "en": "ADD PRODUCT LINE"
+  },
+  "inventory.d0e28250e51d": {
+    "vi": "HƯỚNG",
+    "en": "DIRECTION"
+  },
+  "inventory.719f77ec4c9f": {
+    "vi": "Nhập (+)",
+    "en": "In (+)"
+  },
+  "inventory.58b8c1ee1888": {
+    "vi": "Xuất (-)",
+    "en": "Out (-)"
+  },
+  "inventory.a2081bf21059": {
+    "vi": "SỐ LƯỢNG",
+    "en": "QUANTITY"
+  },
+  "inventory.2ae1d085eca7": {
+    "vi": "Xoá dòng",
+    "en": "Remove line"
+  },
+  "inventory.4c176d7c48e5": {
+    "vi": "Tổng số mặt hàng: ",
+    "en": "Total items: "
+  },
+  "inventory.1636d863beb0": {
+    "vi": "Mã phiếu: ",
+    "en": "Document code: "
+  },
+  "inventory.3515c0ff5571": {
+    "vi": "KIỂM KÊ KHO",
+    "en": "STOCK COUNT"
+  },
+  "inventory.63cf777be53c": {
+    "vi": "Đối soát số lượng thực tế tại kho và cập nhật hệ thống",
+    "en": "Reconcile physical stock with the system and update balances"
+  },
+  "inventory.687e2f25f140": {
+    "vi": "TẠO PHIÊN MỚI",
+    "en": "NEW COUNT"
+  },
+  "inventory.2a8c04f37a89": {
+    "vi": "MÃ PHIÊN",
+    "en": "COUNT CODE"
+  },
+  "inventory.3e2c1600fb59": {
+    "vi": "NGÀY THỰC HIỆN",
+    "en": "COUNT DATE"
+  },
+  "inventory.7adf789f624e": {
+    "vi": " phiên kiểm kê trong hệ thống",
+    "en": " stock counts in the system"
+  },
+  "inventory.2fb883ec0ae0": {
+    "vi": "CHI TIẾT PHIÊN",
+    "en": "COUNT DETAILS"
+  },
+  "inventory.a2af3034581d": {
+    "vi": "LƯU",
+    "en": "SAVE"
+  },
+  "inventory.14e42e3d0822": {
+    "vi": "CHỐT",
+    "en": "FINALIZE"
+  },
+  "inventory.c83dc8981ce6": {
+    "vi": "XỬ LÝ CHÊNH LỆCH",
+    "en": "PROCESS VARIANCES"
+  },
+  "inventory.89b8d0b62ce0": {
+    "vi": "ĐÃ XỬ LÝ CHÊNH LỆCH",
+    "en": "VARIANCES PROCESSED"
+  },
+  "inventory.6d57cbc0a4c1": {
+    "vi": "Người tạo: ",
+    "en": "Created by: "
+  },
+  "inventory.ab552534d768": {
+    "vi": "Trạng thái: ",
+    "en": "Status: "
+  },
+  "inventory.26bb9ce5da3e": {
+    "vi": "Ngày tạo: ",
+    "en": "Created date: "
+  },
+  "inventory.a8dec3c71fda": {
+    "vi": "Ngày chốt: ",
+    "en": "Finalized date: "
+  },
+  "inventory.b16d8ccb7e0e": {
+    "vi": "TỒN HT",
+    "en": "SYSTEM QTY"
+  },
+  "inventory.324fb474ea3f": {
+    "vi": "TỒN TT",
+    "en": "ACTUAL QTY"
+  },
+  "inventory.80eda8c1fa1c": {
+    "vi": "LỆCH",
+    "en": "VARIANCE"
+  },
+  "inventory.8085ec77d1da": {
+    "vi": "HỦY PHIÊN",
+    "en": "CANCEL COUNT"
+  },
+  "inventory.517bc01cc112": {
+    "vi": "CHỐT KIỂM KÊ",
+    "en": "FINALIZE COUNT"
+  },
+  "inventory.a25c80286728": {
+    "vi": "Tự động",
+    "en": "Automatic"
+  },
+  "inventory.685243417702": {
+    "vi": "KHO KIỂM KÊ",
+    "en": "COUNT WAREHOUSE"
+  },
+  "inventory.8399538f661c": {
+    "vi": "LỌC DANH MỤC",
+    "en": "FILTER BY CATEGORY"
+  },
+  "inventory.aafc400ed887": {
+    "vi": "THÊM DÒNG",
+    "en": "ADD LINE"
+  },
+  "inventory.0050c348c3b0": {
+    "vi": "SỐ LƯỢNG THỰC TẾ",
+    "en": "ACTUAL QUANTITY"
+  },
+  "inventory.5074cff12fe5": {
+    "vi": " dòng kiểm kê trong phiên",
+    "en": " count lines in the session"
+  },
+  "inventory.9e344fe04b4b": {
+    "vi": "QUẢN LÝ NHẬP KHO",
+    "en": "STOCK RECEIPTS"
+  },
+  "inventory.566dad11286d": {
+    "vi": "Danh sách và quản lý các phiếu nhập kho hàng hóa",
+    "en": "List and manage stock receipt documents"
+  },
+  "inventory.78abbaad72d7": {
+    "vi": "SỐ PHIẾU",
+    "en": "DOCUMENT NUMBER"
+  },
+  "inventory.9a36bd7a6092": {
+    "vi": "Mã phiếu...",
+    "en": "Document code..."
+  },
+  "inventory.8d2c6ab4caf8": {
+    "vi": "NHÀ CUNG CẤP",
+    "en": "SUPPLIER"
+  },
+  "inventory.24f035eb3b09": {
+    "vi": "Tên NCC...",
+    "en": "Supplier name..."
+  },
+  "inventory.0ef3e891bb9f": {
+    "vi": "KHO HÀNG",
+    "en": "WAREHOUSE"
+  },
+  "inventory.b63bb46f5084": {
+    "vi": "Tất cả kho",
+    "en": "All warehouses"
+  },
+  "inventory.993ad3109004": {
+    "vi": "NGÀY NHẬN",
+    "en": "RECEIPT DATE"
+  },
+  "inventory.e26da7ddd458": {
+    "vi": "NGƯỜI LẬP",
+    "en": "CREATED BY"
+  },
+  "inventory.e62dc28d0ccb": {
+    "vi": "Duyệt phiếu",
+    "en": "Approve document"
+  },
+  "inventory.79927779b478": {
+    "vi": "In phiếu",
+    "en": "Print document"
+  },
+  "inventory.968279d26d48": {
+    "vi": " phiếu nhập trong hệ thống · ",
+    "en": " receipts in the system · "
+  },
+  "inventory.dcc67f747f3f": {
+    "vi": "CHI TIẾT PHIẾU NHẬP",
+    "en": "RECEIPT DETAILS"
+  },
+  "inventory.0e998fe4c8c1": {
+    "vi": "PHÊ DUYỆT",
+    "en": "APPROVE"
+  },
+  "inventory.2ae1edcb474c": {
+    "vi": "NGÀY NHẬP",
+    "en": "RECEIPT DATE"
+  },
+  "inventory.0050def1b94c": {
+    "vi": "Ghi chú nhập kho...",
+    "en": "Receipt notes..."
+  },
+  "inventory.0c37fbe4b944": {
+    "vi": "ĐƠN GIÁ NHẬP",
+    "en": "PURCHASE UNIT PRICE"
+  },
+  "inventory.e2f79e5b6033": {
+    "vi": "N/A",
+    "en": "N/A"
+  },
+  "inventory.60f5b55a08e7": {
+    "vi": "Tổng ",
+    "en": "Total "
+  },
+  "inventory.62ac1cc42472": {
+    "vi": " dòng hàng",
+    "en": " lines"
+  },
+  "inventory.48166a7bdfa4": {
+    "vi": "VNĐ",
+    "en": "VND"
+  },
+  "inventory.a10ea64cd824": {
+    "vi": "QUẢN LÝ XUẤT KHO",
+    "en": "STOCK ISSUES"
+  },
+  "inventory.bd03083cf91c": {
+    "vi": "Danh sách tất cả phiếu xuất kho trong hệ thống",
+    "en": "List all stock issue documents"
+  },
+  "inventory.6ccd74861a1a": {
+    "vi": "KHÁCH HÀNG",
+    "en": "CUSTOMER"
+  },
+  "inventory.fcd445a8fe61": {
+    "vi": "Tên KH...",
+    "en": "Customer name..."
+  },
+  "inventory.35b39fd35ad8": {
+    "vi": "NGÀY XUẤT",
+    "en": "ISSUE DATE"
+  },
+  "inventory.f90f75bcd427": {
+    "vi": " phiếu xuất trong hệ thống · ",
+    "en": " issues in the system · "
+  },
+  "inventory.f76e8243ca45": {
+    "vi": "CHI TIẾT PHIẾU XUẤT KHO",
+    "en": "ISSUE DETAILS"
+  },
+  "inventory.610b96d64a26": {
+    "vi": "ĐƠN GIÁ",
+    "en": "UNIT PRICE"
+  },
+  "inventory.24aa2182d18f": {
+    "vi": " mặt hàng trong phiếu",
+    "en": " items in document"
+  },
+  "inventory.ee83de908caf": {
+    "vi": "ĐẢO CHỨNG TỪ KHO",
+    "en": "REVERSE STOCK DOCUMENT"
+  },
+  "inventory.39379901cb6d": {
+    "vi": "Hủy bỏ hiệu lực của chứng từ bằng cách tạo giao dịch đảo chiều",
+    "en": "Void a document by posting a reversal transaction"
+  },
+  "inventory.a63be50b1da7": {
+    "vi": "Cần thận trọng khi thực hiện",
+    "en": "Proceed with caution"
+  },
+  "inventory.8c63fc427f5f": {
+    "vi": "MÃ CHỨNG TỪ CẦN ĐẢO",
+    "en": "DOCUMENT TO REVERSE"
+  },
+  "inventory.40d162041c76": {
+    "vi": "Mã chứng từ hoặc ID (VD: CODE:111 hoặc ID:111)",
+    "en": "Document code or ID (e.g. CODE:111 or ID:111)"
+  },
+  "inventory.b971053965cd": {
+    "vi": "LÝ DO ĐẢO CHỨNG TỪ",
+    "en": "REVERSAL REASON"
+  },
+  "inventory.322219b993b0": {
+    "vi": "Nhập lý do chi tiết...",
+    "en": "Enter a detailed reason..."
+  },
+  "inventory.12706be16a68": {
+    "vi": "ĐẢO CHỨNG TỪ",
+    "en": "REVERSE DOCUMENT"
+  },
+  "inventory.7af917f6a3c1": {
+    "vi": "LƯU Ý QUAN TRỌNG",
+    "en": "IMPORTANT NOTICE"
+  },
+  "inventory.d93417d32938": {
+    "vi": "Chức năng này sẽ tạo các bản ghi điều chỉnh (Adjustment) đảo chiều toàn bộ giao dịch của chứng từ đã chọn và cập nhật ngay lập tức vào tồn kho thực tế.",
+    "en": "This creates adjustment records that reverse all movements of the selected document and immediately update stock balances."
+  },
+  "inventory.bc4bc53ee500": {
+    "vi": "Chỉ hỗ trợ đảo chứng từ của một kho duy nhất.",
+    "en": "Only documents for a single warehouse can be reversed."
+  },
+  "inventory.882e111f786a": {
+    "vi": "Hãy tra cứu kỹ Mã chứng từ trong mục 'Truy vấn Kho' trước khi thực hiện.",
+    "en": "Verify the document code in Inventory Query before proceeding."
+  },
+  "inventory.75333f7832da": {
+    "vi": "CHUYỂN KHO NỘI BỘ",
+    "en": "INTERNAL STOCK TRANSFERS"
+  },
+  "inventory.11d9dc568567": {
+    "vi": "Điều chuyển hàng hóa giữa các kho trong hệ thống",
+    "en": "Transfer goods between warehouses"
+  },
+  "inventory.3994c0269fc6": {
+    "vi": "TÌM KIẾM",
+    "en": "SEARCH"
+  },
+  "inventory.f931e43ad320": {
+    "vi": "Mã phiếu, ghi chú...",
+    "en": "Document code, notes..."
+  },
+  "inventory.53b0861c2ee8": {
+    "vi": "Tất cả trạng thái",
+    "en": "All statuses"
+  },
+  "inventory.af1bf322305d": {
+    "vi": "Tải dữ liệu",
+    "en": "Load data"
+  },
+  "inventory.2a20d894c2ab": {
+    "vi": "KHO ĐI",
+    "en": "SOURCE WAREHOUSE"
+  },
+  "inventory.4173135c2ea6": {
+    "vi": "KHO ĐẾN",
+    "en": "DESTINATION WAREHOUSE"
+  },
+  "inventory.40606458f658": {
+    "vi": "NGÀY CHUYỂN",
+    "en": "TRANSFER DATE"
+  },
+  "inventory.3148c2aba9ef": {
+    "vi": "VẬN CHUYỂN",
+    "en": "CARRIER"
+  },
+  "inventory.cc673f51273f": {
+    "vi": "Tổng cộng: ",
+    "en": "Total: "
+  },
+  "inventory.00fd355c8814": {
+    "vi": " phiếu",
+    "en": " documents"
+  },
+  "inventory.bcbefe791520": {
+    "vi": "Bản nháp: ",
+    "en": "Draft: "
+  },
+  "inventory.1911fc0b16e1": {
+    "vi": "Đã hoàn thành: ",
+    "en": "Completed: "
+  },
+  "inventory.1a05818b3283": {
+    "vi": "CHI TIẾT PHIẾU CHUYỂN KHO",
+    "en": "TRANSFER DETAILS"
+  },
+  "inventory.45d4a3032708": {
+    "vi": "GỬI DUYỆT",
+    "en": "SUBMIT FOR APPROVAL"
+  },
+  "inventory.27a9f4225e43": {
+    "vi": "Duyệt điều chuyển",
+    "en": "Approve transfer"
+  },
+  "inventory.b61a0ebc42b8": {
+    "vi": "Từ chối",
+    "en": "Reject"
+  },
+  "inventory.fe4a165066fb": {
+    "vi": "Xác nhận bàn giao",
+    "en": "Confirm handover"
+  },
+  "inventory.dd6d9fb87060": {
+    "vi": "Rút lại bàn giao",
+    "en": "Revoke handover"
+  },
+  "inventory.dab37509b823": {
+    "vi": "Xác nhận nhận bàn giao",
+    "en": "Confirm acceptance of handover"
+  },
+  "inventory.b77d060faedc": {
+    "vi": "Xác nhận nhận hàng",
+    "en": "Confirm goods received"
+  },
+  "inventory.ee5f8f92f7fd": {
+    "vi": "Lập biên bản sự cố",
+    "en": "Record incident"
+  },
+  "inventory.8c86f0a8d50b": {
+    "vi": "Trả về kho nguồn",
+    "en": "Return to source warehouse"
+  },
+  "inventory.0540ee47cbb8": {
+    "vi": "Nhận hàng trả về",
+    "en": "Receive returned goods"
+  },
+  "inventory.317806ba4a60": {
+    "vi": "Hủy phiếu",
+    "en": "Cancel document"
+  },
+  "inventory.724aebb78551": {
+    "vi": "TÀI XẾ / VẬN CHUYỂN",
+    "en": "DRIVER / CARRIER"
+  },
+  "inventory.6e14dd075ea4": {
+    "vi": "SĐT TÀI XẾ",
+    "en": "DRIVER PHONE"
+  },
+  "inventory.990f1fe07db0": {
+    "vi": "DỰ KIẾN ĐẾN",
+    "en": "EXPECTED ARRIVAL"
+  },
+  "inventory.a3d0a1714b81": {
+    "vi": "CHI TIẾT HÀNG HÓA & KẾT QUẢ",
+    "en": "GOODS AND TRANSFER RESULTS"
+  },
+  "inventory.8a2d4a0512d2": {
+    "vi": "XUẤT",
+    "en": "DISPATCHED"
+  },
+  "inventory.869dac328167": {
+    "vi": "ĐÃ NHẬN",
+    "en": "RECEIVED"
+  },
+  "inventory.e90fa02434eb": {
+    "vi": "HÀNG HỎNG",
+    "en": "DAMAGED"
+  },
+  "inventory.40623a0198d1": {
+    "vi": "THẤT LẠC",
+    "en": "LOST"
+  },
+  "inventory.9afdba315ab1": {
+    "vi": "HOÀN TRẢ",
+    "en": "RETURNED"
+  },
+  "inventory.c9be84fa0f59": {
+    "vi": "SERIAL & TRẠNG THÁI",
+    "en": "SERIALS AND STATUS"
+  },
+  "inventory.c5dcc1a5d95c": {
+    "vi": "LỊCH SỬ NHẬN HÀNG",
+    "en": "RECEIPT HISTORY"
+  },
+  "inventory.f15c92d40b15": {
+    "vi": "MÃ ĐỢT NHẬN",
+    "en": "RECEIPT BATCH CODE"
+  },
+  "inventory.539c3d8468b3": {
+    "vi": "THỜI GIAN NHẬN",
+    "en": "RECEIVED AT"
+  },
+  "inventory.844b488bc2e2": {
+    "vi": "NGƯỜI NHẬN",
+    "en": "RECEIVED BY"
+  },
+  "inventory.a3f680d5f5c1": {
+    "vi": "BIÊN BẢN SỰ CỐ",
+    "en": "INCIDENT REPORTS"
+  },
+  "inventory.c8397e3f7052": {
+    "vi": "MÃ SỰ CỐ",
+    "en": "INCIDENT CODE"
+  },
+  "inventory.3e1b687ccef1": {
+    "vi": "TÀI XẾ BÁO CÁO",
+    "en": "REPORTING DRIVER"
+  },
+  "inventory.17fd6dbc04f5": {
+    "vi": "THỜI GIAN",
+    "en": "TIME"
+  },
+  "inventory.3cd7dda569b6": {
+    "vi": "MÔ TẢ",
+    "en": "DESCRIPTION"
+  },
+  "inventory.fe5b8126f864": {
+    "vi": "BẰNG CHỨNG",
+    "en": "EVIDENCE"
+  },
+  "inventory.d3e6da95b4d5": {
+    "vi": "Không có ảnh",
+    "en": "No images"
+  },
+  "inventory.fda5eb833452": {
+    "vi": "THAO TÁC DUYỆT",
+    "en": "APPROVAL ACTIONS"
+  },
+  "inventory.272ec77cad27": {
+    "vi": "Duyệt",
+    "en": "Approve"
+  },
+  "inventory.5607b7991d16": {
+    "vi": "Chờ quản lý duyệt",
+    "en": "Awaiting management approval"
+  },
+  "inventory.6023373b15b2": {
+    "vi": "Đã xử lý",
+    "en": "Processed"
+  },
+  "inventory.8902df8cfe6a": {
+    "vi": "NHẬT KÝ THAO TÁC",
+    "en": "ACTION HISTORY"
+  },
+  "inventory.e3af053e879f": {
+    "vi": "HÀNH ĐỘNG",
+    "en": "ACTION"
+  },
+  "inventory.7637a4fefa7d": {
+    "vi": "NGƯỜI THỰC HIỆN",
+    "en": "PERFORMED BY"
+  },
+  "inventory.735d1990bf58": {
+    "vi": "CHI TIẾT",
+    "en": "DETAILS"
+  },
+  "inventory.c07dbea8326e": {
+    "vi": "Cập nhật thông tin đơn vị đo lường",
+    "en": "Update unit of measure information"
+  },
+  "inventory.b24de20e331e": {
+    "vi": "Mã đơn vị",
+    "en": "Unit code"
+  },
+  "inventory.4446f93238e1": {
+    "vi": "Nhập mã (ví dụ: KG, CAI)",
+    "en": "Enter a code (e.g. KG, PCS)"
+  },
+  "inventory.baea131733d9": {
+    "vi": "Tên đơn vị",
+    "en": "Unit name"
+  },
+  "inventory.b5a81d6020f8": {
+    "vi": "ĐƠN VỊ TÍNH",
+    "en": "UNITS OF MEASURE"
+  },
+  "inventory.7689965c6f30": {
+    "vi": "Quản lý đơn vị đo lường sản phẩm và quy cách đóng gói",
+    "en": "Manage product units of measure and packaging"
+  },
+  "inventory.c51d4827bd95": {
+    "vi": "MÃ ĐƠN VỊ",
+    "en": "UNIT CODE"
+  },
+  "inventory.49bd495e28a8": {
+    "vi": "TÊN ĐƠN VỊ",
+    "en": "UNIT NAME"
+  },
+  "inventory.70b6a790a707": {
+    "vi": "TÊN ĐƠN VỊ TÍNH",
+    "en": "UNIT OF MEASURE NAME"
+  },
+  "inventory.4699ff3915b1": {
+    "vi": "Xoá đơn vị",
+    "en": "Delete unit"
+  },
+  "inventory.6a192153daad": {
+    "vi": " đơn vị tính trong hệ thống · ",
+    "en": " units of measure in the system · "
+  },
+  "inventory.49c73a3150d7": {
+    "vi": "Tất cả",
+    "en": "All"
+  },
+  "inventory.11554138c040": {
+    "vi": "Dừng",
+    "en": "Inactive"
+  },
+  "inventory.cf9a33b514cd": {
+    "vi": "Vui lòng nhập đầy đủ Mã và Tên thương hiệu.",
+    "en": "Enter both the brand code and brand name."
+  },
+  "inventory.a9b656f50b4e": {
+    "vi": "Thông báo",
+    "en": "Notice"
+  },
+  "inventory.e68991b78542": {
+    "vi": "Lỗi",
+    "en": "Error"
+  },
+  "inventory.32dcc198b004": {
+    "vi": "Không thể xoá thương hiệu '{0}' vì đang có sản phẩm thuộc thương hiệu này.\n\nVui lòng chuyển trạng thái thương hiệu sang 'Dừng' nếu không còn sử dụng.",
+    "en": "Brand '{0}' cannot be deleted because products reference it.\n\nSet the brand to 'Inactive' if it is no longer used."
+  },
+  "inventory.45b7f1b835f8": {
+    "vi": "Không thể xoá",
+    "en": "Cannot delete"
+  },
+  "inventory.ebc730d2be35": {
+    "vi": "Thương hiệu '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn thương hiệu này?",
+    "en": "Brand '{0}' has no related records. Permanently delete this brand?"
+  },
+  "inventory.848b8a9cd38c": {
+    "vi": "Xác nhận xoá",
+    "en": "Confirm deletion"
+  },
+  "inventory.9698bc23280c": {
+    "vi": "Mã Thương Hiệu",
+    "en": "Brand code"
+  },
+  "inventory.e8a3030693f2": {
+    "vi": "Tên Thương Hiệu",
+    "en": "Brand name"
+  },
+  "inventory.836c77052193": {
+    "vi": "Xuất Xứ",
+    "en": "Origin"
+  },
+  "inventory.5d6e6f799dd4": {
+    "vi": "Trạng Thái",
+    "en": "Status"
+  },
+  "inventory.2ad5f3eaa57d": {
+    "vi": "Xuất file Excel thành công!",
+    "en": "Excel export completed successfully!"
+  },
+  "inventory.433b962dbb8c": {
+    "vi": "CHỈNH SỬA DANH MỤC",
+    "en": "EDIT CATEGORY"
+  },
+  "inventory.787a3623d7c4": {
+    "vi": "THÊM DANH MỤC MỚI",
+    "en": "NEW CATEGORY"
+  },
+  "inventory.306359986853": {
+    "vi": "Chưa lưu",
+    "en": "Not saved"
+  },
+  "inventory.6021c2e63eb6": {
+    "vi": "Không thể xoá danh mục '{0}' vì đang có sản phẩm thuộc danh mục này.\n\nVui lòng chuyển trạng thái danh mục sang 'Dừng' nếu không còn sử dụng.",
+    "en": "Category '{0}' cannot be deleted because products reference it.\n\nSet the category to 'Inactive' if no longer used."
+  },
+  "inventory.383620b88f4d": {
+    "vi": "Danh mục '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn danh mục này?",
+    "en": "Category '{0}' has no related records. Permanently delete this category?"
+  },
+  "inventory.916fad7918d9": {
+    "vi": "Mã Danh Mục",
+    "en": "Category code"
+  },
+  "inventory.04b504c0eeed": {
+    "vi": "Tên Danh Mục",
+    "en": "Category name"
+  },
+  "inventory.7c254b69f6a7": {
+    "vi": "Còn hàng",
+    "en": "In stock"
+  },
+  "inventory.c1dbf7ce99d1": {
+    "vi": "Sắp hết",
+    "en": "Low stock"
+  },
+  "inventory.0115ed0165a1": {
+    "vi": "Hết hàng",
+    "en": "Out of stock"
+  },
+  "inventory.6365f0966110": {
+    "vi": "Tất cả danh mục",
+    "en": "All categories"
+  },
+  "inventory.10e240da785d": {
+    "vi": "Không có dữ liệu tồn kho để xuất.",
+    "en": "There is no inventory data to export."
+  },
+  "inventory.f927f103790f": {
+    "vi": "Xuất báo cáo tồn kho",
+    "en": "Export inventory report"
+  },
+  "inventory.9bfbf807f938": {
+    "vi": "Đơn vị",
+    "en": "Unit"
+  },
+  "inventory.19fb8e90c045": {
+    "vi": "Số lượng tồn",
+    "en": "On-hand quantity"
+  },
+  "inventory.9e0f4fd2689c": {
+    "vi": "Tổng giá trị",
+    "en": "Total value"
+  },
+  "inventory.8646c8887ad2": {
+    "vi": "Đã xuất {0} mặt hàng tồn kho ra tệp Excel thành công.",
+    "en": "Successfully exported {0} inventory items to Excel."
+  },
+  "inventory.310313b64942": {
+    "vi": "Thành công",
+    "en": "Success"
+  },
+  "inventory.a94ba9f0372c": {
+    "vi": "Đã nhận diện file: {0}",
+    "en": "File recognized: {0}"
+  },
+  "inventory.888e8c3091f0": {
+    "vi": "Không thể nhận diện tự động loại file. Vui lòng tự chọn danh mục bên dưới.",
+    "en": "The file type could not be detected automatically. Select the category below."
+  },
+  "inventory.7248160df326": {
+    "vi": "Lỗi đọc file: {0}",
+    "en": "Error reading file: {0}"
+  },
+  "inventory.139a4d69e8cb": {
+    "vi": "Vui lòng ánh xạ các cột bắt buộc: {0}",
+    "en": "Map the following required columns: {0}"
+  },
+  "inventory.a7acbcf4907d": {
+    "vi": "Cảnh báo",
+    "en": "Warning"
+  },
+  "inventory.4003c66121ae": {
+    "vi": "Không có dữ liệu để import.",
+    "en": "There is no data to import."
+  },
+  "inventory.dd4dce4cbc7d": {
+    "vi": "Import thành công {0} dòng. Thất bại {1} dòng.",
+    "en": "Imported {0} rows successfully. {1} rows failed."
+  },
+  "inventory.9e5df06e7db9": {
+    "vi": "Lỗi import: {0}",
+    "en": "Import error: {0}"
+  },
+  "inventory.8ec00bd591f0": {
+    "vi": "Không tìm thấy sản phẩm '{0}'.",
+    "en": "Product '{0}' was not found."
+  },
+  "inventory.005459316b49": {
+    "vi": "Số lượng '{0}' không hợp lệ ở dòng {1}.",
+    "en": "Quantity '{0}' on row {1} is invalid."
+  },
+  "inventory.86d42c6a9335": {
+    "vi": "Thiếu dữ liệu bắt buộc: {0}.",
+    "en": "Required data is missing: {0}."
+  },
+  "inventory.0c2b4aab4552": {
+    "vi": "THÊM SẢN PHẨM MỚI",
+    "en": "ADD PRODUCT"
+  },
+  "inventory.5f02b4bdfa02": {
+    "vi": "CHỈNH SỬA SẢN PHẨM",
+    "en": "EDIT PRODUCT"
+  },
+  "inventory.d9d83576294d": {
+    "vi": "Vui lòng nhập đầy đủ Mã và Tên sản phẩm!",
+    "en": "Enter both the product code and product name!"
+  },
+  "inventory.0ae4baca59d4": {
+    "vi": "Xung đột dữ liệu",
+    "en": "Data conflict"
+  },
+  "inventory.7cf2dbea5b3d": {
+    "vi": "Dữ liệu không còn tồn tại",
+    "en": "The data no longer exists"
+  },
+  "inventory.71a60bc593f4": {
+    "vi": "Trả lại NCC",
+    "en": "Returned to supplier"
+  },
+  "inventory.c961d4e91942": {
+    "vi": "Đã bán",
+    "en": "Sold"
+  },
+  "inventory.f20b6ee20ad3": {
+    "vi": "Đã đặt",
+    "en": "Reserved"
+  },
+  "inventory.b17172851aec": {
+    "vi": "Đang bảo hành",
+    "en": "Under warranty"
+  },
+  "inventory.a7b465b96d39": {
+    "vi": "Lỗi bảo hành",
+    "en": "Warranty defect"
+  },
+  "inventory.7b6cc0f76d49": {
+    "vi": "Đã trả hàng",
+    "en": "Returned"
+  },
+  "inventory.10ece62c9624": {
+    "vi": "Đã thanh lý",
+    "en": "Disposed"
+  },
+  "inventory.affd93aa1e60": {
+    "vi": "Đã đổi mới",
+    "en": "Replaced"
+  },
+  "inventory.a076c6d4e9af": {
+    "vi": "Lỗi khi lưu dữ liệu: {0}",
+    "en": "Error saving data: {0}"
+  },
+  "inventory.b8e4130088dd": {
+    "vi": "Không có dữ liệu để xuất.",
+    "en": "There is no data to export."
+  },
+  "inventory.b12ea3c4584f": {
+    "vi": "Đang xuất dữ liệu ra Excel...",
+    "en": "Exporting data to Excel..."
+  },
+  "inventory.aaf5aca0c0f7": {
+    "vi": "Danh sách Serial",
+    "en": "Serial list"
+  },
+  "inventory.cb31de8160c9": {
+    "vi": "Trạng thái",
+    "en": "Status"
+  },
+  "inventory.19f80e6debdc": {
+    "vi": "Ngày nhập",
+    "en": "Receipt date"
+  },
+  "inventory.e061a70ce5e1": {
+    "vi": "Đã xuất file thành công: {0}",
+    "en": "Successfully exported file: {0}"
+  },
+  "inventory.4358355b52df": {
+    "vi": "Lỗi khi xuất file: {0}",
+    "en": "Error exporting file: {0}"
+  },
+  "inventory.6d3aeb6eaa2b": {
+    "vi": "Không tìm thấy file dữ liệu Excel để nạp tự động.",
+    "en": "No Excel data file was found for automatic loading."
+  },
+  "inventory.014c0ece05f9": {
+    "vi": "Đang xử lý dữ liệu từ Excel...",
+    "en": "Processing Excel data..."
+  },
+  "inventory.2414f069f902": {
+    "vi": "Lỗi khi nạp dữ liệu: {0}",
+    "en": "Error loading data: {0}"
+  },
+  "inventory.90ff479b68a3": {
+    "vi": "Đang hiển thị chi tiết serial: {0}",
+    "en": "Displaying serial details: {0}"
+  },
+  "inventory.d8f358c7aa21": {
+    "vi": "Lỗi mở cửa sổ chi tiết: {0}",
+    "en": "Error opening detail window: {0}"
+  },
+  "inventory.ae1490b7eeb7": {
+    "vi": "Đã cập nhật serial {0}",
+    "en": "Serial {0} updated"
+  },
+  "inventory.133afc034d88": {
+    "vi": "Đã tải toàn bộ {0} serial.",
+    "en": "Loaded all {0} serials."
+  },
+  "inventory.3f477a885f36": {
+    "vi": "Đang hiển thị {0} / {1} serial.",
+    "en": "Showing {0} / {1} serials."
+  },
+  "inventory.38769225a358": {
+    "vi": "Lỗi tải dữ liệu: {0}",
+    "en": "Error loading data: {0}"
+  },
+  "inventory.89aa551231fb": {
+    "vi": "Bạn không có quyền quản lý đơn vị quy đổi.",
+    "en": "You do not have permission to manage unit conversions."
+  },
+  "inventory.289743ca18e0": {
+    "vi": "Chưa chọn hàng hóa hoặc đơn vị.",
+    "en": "Select a product and a unit."
+  },
+  "inventory.7a028f107b01": {
+    "vi": "Đã lưu đơn vị quy đổi.",
+    "en": "Unit conversion saved."
+  },
+  "inventory.c0a8f18b681a": {
+    "vi": "Đã xóa đơn vị quy đổi.",
+    "en": "Unit conversion deleted."
+  },
+  "inventory.e42587562032": {
+    "vi": "Có serial",
+    "en": "Serial-tracked"
+  },
+  "inventory.b6d2918b6ab2": {
+    "vi": "Không serial",
+    "en": "Not serial-tracked"
+  },
+  "inventory.05e4f0df2659": {
+    "vi": "Tất cả thương hiệu",
+    "en": "All brands"
+  },
+  "inventory.baec1f32a05c": {
+    "vi": "Không thể tải dữ liệu sản phẩm: {0}",
+    "en": "Could not load product data: {0}"
+  },
+  "inventory.ec6520318e41": {
+    "vi": "Không thể tải danh sách sản phẩm. Vui lòng kiểm tra kết nối và thử lại.",
+    "en": "Could not load the product list. Check the connection and try again."
+  },
+  "inventory.a531c351bdfd": {
+    "vi": "Lỗi tải dữ liệu",
+    "en": "Data loading error"
+  },
+  "inventory.30a1f43c9d96": {
+    "vi": "• {0}: {1}",
+    "en": "• {0}: {1}"
+  },
+  "inventory.96b14e5a8ca8": {
+    "vi": "Sản phẩm '{0}' đang được tham chiếu:\n{1}\n\nThao tác này sẽ chuyển trạng thái sản phẩm sang 'Dừng'. Bạn có muốn tiếp tục?",
+    "en": "Product '{0}' has references:\n{1}\n\nThis changes the product's status to 'Inactive'. Continue?"
+  },
+  "inventory.e3e158edd936": {
+    "vi": "Sản phẩm '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn sản phẩm này khỏi hệ thống?",
+    "en": "Product '{0}' has no related records. Permanently delete this product?"
+  },
+  "inventory.38f3858acc3d": {
+    "vi": "Xác nhận dừng",
+    "en": "Confirm deactivation"
+  },
+  "inventory.d0d825fda104": {
+    "vi": "Lỗi khi xoá sản phẩm: {0}",
+    "en": "Error deleting product: {0}"
+  },
+  "inventory.3da97abdb0a8": {
+    "vi": "Xuất danh sách sản phẩm",
+    "en": "Export product list"
+  },
+  "inventory.3f24bc1059f8": {
+    "vi": "Bảo hành (tháng)",
+    "en": "Warranty (months)"
+  },
+  "inventory.358aeaeb72f1": {
+    "vi": "Giá bán",
+    "en": "Selling price"
+  },
+  "inventory.e25427d0c2bf": {
+    "vi": "Có",
+    "en": "Yes"
+  },
+  "inventory.d3fb2914f6b5": {
+    "vi": "Đã xuất {0} sản phẩm ra tệp Excel thành công.",
+    "en": "Successfully exported {0} products to Excel."
+  },
+  "inventory.f0972bf595ae": {
+    "vi": "Lỗi khi xuất Excel: {0}",
+    "en": "Excel export error: {0}"
+  },
+  "inventory.d00831ec1766": {
+    "vi": "Quản trị viên",
+    "en": "Administrator"
+  },
+  "inventory.93d18433f05a": {
+    "vi": "Quản lý",
+    "en": "Manager"
+  },
+  "inventory.dea884423444": {
+    "vi": "Nhân viên kho",
+    "en": "Warehouse staff"
+  },
+  "inventory.fc41dcacbe92": {
+    "vi": "nháp",
+    "en": "Draft"
+  },
+  "inventory.d71f532185e8": {
+    "vi": "đã ghi sổ",
+    "en": "Posted"
+  },
+  "inventory.6df35d05bbbf": {
+    "vi": "Bạn không có quyền chỉnh sửa phiếu này.",
+    "en": "You are not authorized to edit this document."
+  },
+  "inventory.ef6515778123": {
+    "vi": "Chỉ có thể sửa phiếu nháp.",
+    "en": "Only draft documents can be edited."
+  },
+  "inventory.f41b0f49344c": {
+    "vi": "Bạn không có quyền xóa phiếu này.",
+    "en": "You are not authorized to delete this document."
+  },
+  "inventory.0fcfa3e11744": {
+    "vi": "Chỉ có thể xóa phiếu điều chỉnh ở trạng thái nháp.",
+    "en": "Only draft stock adjustments can be deleted."
+  },
+  "inventory.8e0e5b536ea3": {
+    "vi": "Xóa vĩnh viễn phiếu điều chỉnh nháp {0}?",
+    "en": "Permanently delete draft adjustment {0}?"
+  },
+  "inventory.55e209a25b78": {
+    "vi": "Xác nhận xóa",
+    "en": "Confirm deletion"
+  },
+  "inventory.18c0839d5e60": {
+    "vi": "Đã xóa phiếu điều chỉnh nháp.",
+    "en": "Draft stock adjustment deleted."
+  },
+  "inventory.6b74848edebf": {
+    "vi": "Số lượng cơ sở của sản phẩm theo dõi serial phải là số nguyên dương.",
+    "en": "The base quantity of a serial-tracked product must be a positive whole number."
+  },
+  "inventory.1592175c46ec": {
+    "vi": "Sản phẩm {0} yêu cầu {1} serial, nhưng hiện có {2}.",
+    "en": "Product {0} requires {1} serials, but {2} were provided."
+  },
+  "inventory.532fd7bf84f3": {
+    "vi": "Danh sách serial không được trùng lặp.",
+    "en": "Serial numbers must not be duplicated."
+  },
+  "inventory.5d16a5aab69d": {
+    "vi": "Đã lưu bản nháp.",
+    "en": "Draft saved."
+  },
+  "inventory.ca0467738c36": {
+    "vi": "Bạn không có quyền gửi duyệt phiếu.",
+    "en": "You are not authorized to submit this document."
+  },
+  "inventory.ffad3f0d1020": {
+    "vi": "Bạn không có quyền duyệt và ghi sổ phiếu.",
+    "en": "You are not authorized to approve and post this document."
+  },
+  "inventory.f9e103242bcc": {
+    "vi": "Bạn có chắc chắn muốn gửi duyệt phiếu điều chỉnh này? Sau khi gửi sẽ không thể chỉnh sửa.",
+    "en": "Submit this adjustment for approval? It cannot be edited once submitted."
+  },
+  "inventory.45aa24e9f5c5": {
+    "vi": "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu điều chỉnh này? Sau khi gửi duyệt sẽ không thể chỉnh sửa.",
+    "en": "Approve and post this adjustment? It cannot be edited once submitted."
+  },
+  "inventory.1503b0d05f3d": {
+    "vi": "Xác nhận",
+    "en": "Confirm"
+  },
+  "inventory.2bfd7b439955": {
+    "vi": "Đã gửi phiếu điều chỉnh chờ duyệt.",
+    "en": "Stock adjustment submitted for approval."
+  },
+  "inventory.ae667ccead87": {
+    "vi": "Đã ghi sổ thành công.",
+    "en": "Posted successfully."
+  },
+  "inventory.438f4a65464d": {
+    "vi": "Mã Phiếu",
+    "en": "Document code"
+  },
+  "inventory.f4382745f0f5": {
+    "vi": "Ngày Điều Chỉnh",
+    "en": "Adjustment date"
+  },
+  "inventory.96ce9c5d47fd": {
+    "vi": "Lý Do",
+    "en": "Reason"
+  },
+  "inventory.06df30919a6f": {
+    "vi": "Ghi Chú",
+    "en": "Notes"
+  },
+  "inventory.bc18cecaaf15": {
+    "vi": "Xuất Excel thành công!",
+    "en": "Excel export completed successfully!"
+  },
+  "inventory.b91e57dd137d": {
+    "vi": "Vui lòng thêm ít nhất một dòng hàng.",
+    "en": "Add at least one item."
+  },
+  "inventory.83b7536ab031": {
+    "vi": "Vui lòng chọn sản phẩm cho tất cả các dòng.",
+    "en": "Select a product for each line."
+  },
+  "inventory.9134899b4a1e": {
+    "vi": "Số lượng của sản phẩm {0} phải lớn hơn 0.",
+    "en": "The quantity of product {0} must be greater than zero."
+  },
+  "inventory.4ecc3e9bf963": {
+    "vi": "Số lượng cơ sở của sản phẩm {0} phải là số nguyên.",
+    "en": "The base quantity of product {0} must be a whole number."
+  },
+  "inventory.907c73e5e688": {
+    "vi": "Serial của sản phẩm {0} không được trùng lặp.",
+    "en": "Product {0} has duplicate serial numbers."
+  },
+  "inventory.a2c3db583a87": {
+    "vi": "Một hoặc nhiều serial của sản phẩm {0} không còn tồn tại trong kho đã chọn.",
+    "en": "One or more serial numbers for product {0} no longer exist at the selected warehouse."
+  },
+  "inventory.0db7be7edbcf": {
+    "vi": "Vui lòng nhập số lượng thực tế trước khi cấu hình serial.",
+    "en": "Enter the physical count before configuring serial numbers."
+  },
+  "inventory.df08f91534e6": {
+    "vi": "Không có chênh lệch để nhập serial.",
+    "en": "There is no variance requiring serial numbers."
+  },
+  "inventory.9053a4cfca4c": {
+    "vi": "Số lượng serial nhập vào ({0}) không khớp với số lượng chênh lệch ({1}).",
+    "en": "The number of serials entered ({0}) does not match the variance ({1})."
+  },
+  "inventory.25cac652edf8": {
+    "vi": "Lỗi nhập serial",
+    "en": "Serial entry error"
+  },
+  "inventory.b36278752173": {
+    "vi": "Không có chênh lệch để nhập/xem serial.",
+    "en": "There is no variance requiring serial entry or review."
+  },
+  "inventory.a72cc1a6094d": {
+    "vi": "Vui lòng nhập mã phiên và ít nhất 1 dòng kiểm kê.",
+    "en": "Enter a count code and at least one count line."
+  },
+  "inventory.d9c750970fd6": {
+    "vi": "Đã lưu phiên kiểm kê ở dạng Nháp.",
+    "en": "Stock count saved as a draft."
+  },
+  "inventory.f414403e4589": {
+    "vi": "Lỗi chốt kiểm kê",
+    "en": "Stock count finalization error"
+  },
+  "inventory.4aa2f9b7fd9e": {
+    "vi": "Vui lòng nhập số lượng thực tế hợp lệ cho sản phẩm {0}.",
+    "en": "Enter a valid physical count for product {0}."
+  },
+  "inventory.14b99a4fe1c3": {
+    "vi": "Sản phẩm {0} yêu cầu {1} serial do chênh lệch, nhưng hiện có {2} serial.",
+    "en": "Product {0} requires {1} serials for the variance, but {2} were provided."
+  },
+  "inventory.c4f25c7afd89": {
+    "vi": "đã kiểm kê",
+    "en": "Counted"
+  },
+  "inventory.c681a357bc7b": {
+    "vi": "Đã chốt phiên kiểm kê.",
+    "en": "Stock count finalized."
+  },
+  "inventory.ebb00c7bb42c": {
+    "vi": "Đã lưu các thay đổi của phiên kiểm kê.",
+    "en": "Stock count changes saved."
+  },
+  "inventory.8b58e7341242": {
+    "vi": "Sản phẩm {0} chưa được nhập số lượng thực tế.",
+    "en": "A physical count has not been entered for product {0}."
+  },
+  "inventory.31e9aaed6613": {
+    "vi": "Đã chốt phiên kiểm kê thành công.",
+    "en": "Stock count finalized successfully."
+  },
+  "inventory.90299b8bb6da": {
+    "vi": "Chỉ có thể xử lý các phiên có trạng thái 'đã kiểm kê'.",
+    "en": "Only counts in 'Counted' status can be processed."
+  },
+  "inventory.86d16bb25137": {
+    "vi": "Bạn không có quyền duyệt và xử lý chênh lệch kiểm kê.",
+    "en": "You are not authorized to approve and process count variances."
+  },
+  "inventory.9f041fd6ec28": {
+    "vi": "Bạn có muốn thực hiện xử lý chênh lệch cho phiên kiểm kê {0} không?",
+    "en": "Process the variances for stock count {0}?"
+  },
+  "inventory.62d6954d5f90": {
+    "vi": "Xác nhận xử lý",
+    "en": "Confirm processing"
+  },
+  "inventory.e53bd84a94f2": {
+    "vi": "Xử lý chênh lệch thành công. Phiếu nhập/xuất điều chỉnh đã được ghi sổ.",
+    "en": "Variances processed successfully. Stock adjustment receipts/issues have been posted."
+  },
+  "inventory.bc216c104590": {
+    "vi": "chờ duyệt",
+    "en": "Pending approval"
+  },
+  "inventory.2a14f341244e": {
+    "vi": "đã duyệt",
+    "en": "Approved"
+  },
+  "inventory.58a730dbd089": {
+    "vi": "Phiếu nháp",
+    "en": "Draft document"
+  },
+  "inventory.6af966137c52": {
+    "vi": "Chờ duyệt",
+    "en": "Pending approval"
+  },
+  "inventory.e788184430ff": {
+    "vi": "Đã duyệt",
+    "en": "Approved"
+  },
+  "inventory.88e08e8c7382": {
+    "vi": "Đã ghi sổ",
+    "en": "Posted"
+  },
+  "inventory.2baa0eee26a7": {
+    "vi": "Chưa có Serial",
+    "en": "No serials yet"
+  },
+  "inventory.23f511ee7d13": {
+    "vi": "Ngày Nhập",
+    "en": "Receipt date"
+  },
+  "inventory.9b39e728dfb1": {
+    "vi": "Nhà Cung Cấp",
+    "en": "Supplier"
+  },
+  "inventory.9c1b198fcefb": {
+    "vi": "Người Lập",
+    "en": "Created by"
+  },
+  "inventory.46db6702c413": {
+    "vi": "Tổng Tiền",
+    "en": "Total amount"
+  },
+  "inventory.c07c9fdb7a10": {
+    "vi": "Chỉ có thể xóa phiếu nhập kho ở trạng thái nháp.",
+    "en": "Only draft stock receipts can be deleted."
+  },
+  "inventory.ea90d9da8ba3": {
+    "vi": "Xóa vĩnh viễn phiếu nhập kho nháp {0}?",
+    "en": "Permanently delete draft stock receipt {0}?"
+  },
+  "inventory.0354ab5d959a": {
+    "vi": "Đã xóa phiếu nhập kho nháp.",
+    "en": "Draft stock receipt deleted."
+  },
+  "inventory.773ea42a29ea": {
+    "vi": "Đã lưu phiếu nháp thành công.",
+    "en": "Draft document saved successfully."
+  },
+  "inventory.05bfb233b93c": {
+    "vi": "Bạn có chắc chắn muốn gửi duyệt phiếu nhập này? Sau khi gửi sẽ không thể chỉnh sửa.",
+    "en": "Submit this receipt for approval? It cannot be edited after submission."
+  },
+  "inventory.444320785f95": {
+    "vi": "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu nhập này? Sau khi gửi duyệt sẽ không thể chỉnh sửa.",
+    "en": "Approve and post this receipt? It cannot be edited after submission."
+  },
+  "inventory.f06669309825": {
+    "vi": "Đã gửi phiếu nhập kho chờ duyệt.",
+    "en": "Stock receipt submitted for approval."
+  },
+  "inventory.ec08be33ab1c": {
+    "vi": "Đã ghi sổ thành công. Hàng hóa đã được nhập vào kho.",
+    "en": "Posted successfully. The goods have been received into stock."
+  },
+  "inventory.32eec4297608": {
+    "vi": "Phiếu này đã được ghi sổ rồi.",
+    "en": "This document has already been posted."
+  },
+  "inventory.2519e20d08b5": {
+    "vi": "Bạn không có quyền duyệt phiếu.",
+    "en": "You are not authorized to approve this document."
+  },
+  "inventory.bf7efff53d99": {
+    "vi": "Trạng thái phiếu không cho phép duyệt hoặc ghi sổ.",
+    "en": "This document status does not permit approval or posting."
+  },
+  "inventory.48c83da9abb2": {
+    "vi": "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu nhập kho {0} không?",
+    "en": "Approve and post stock receipt {0}?"
+  },
+  "inventory.79867547ad8f": {
+    "vi": "Xác nhận duyệt phiếu",
+    "en": "Confirm approval"
+  },
+  "inventory.4ad54c416c3e": {
+    "vi": "Duyệt và ghi sổ phiếu nhập kho thành công.",
+    "en": "Stock receipt approved and posted successfully."
+  },
+  "inventory.ec04bd263438": {
+    "vi": "Vui lòng nhập đủ thông tin sản phẩm.",
+    "en": "Enter all required product information."
+  },
+  "inventory.b9b41df1153a": {
+    "vi": "Vui lòng chọn kho nhập.",
+    "en": "Select the receiving warehouse."
+  },
+  "inventory.4bf6a5d3b287": {
+    "vi": "Có dòng hàng chưa chọn sản phẩm. Vui lòng kiểm tra lại.",
+    "en": "Some item lines have no product selected. Check the lines."
+  },
+  "inventory.c52f605c60b6": {
+    "vi": "Sản phẩm '{0}' chưa chọn đơn vị tính. Vui lòng kiểm tra lại.",
+    "en": "Select a unit for product '{0}' and check the line."
+  },
+  "inventory.70054d0b771f": {
+    "vi": "Số lượng sản phẩm '{0}' phải lớn hơn 0.",
+    "en": "The quantity of product '{0}' must be greater than zero."
+  },
+  "inventory.9cca9cfa8f3a": {
+    "vi": "Sản phẩm '{0}' cần đúng số serial theo số lượng quy đổi ({1}).",
+    "en": "Product '{0}' requires serial numbers matching its converted quantity ({1})."
+  },
+  "inventory.89ce53414f14": {
+    "vi": "Thiếu Serial",
+    "en": "Missing serial numbers"
+  },
+  "inventory.a7803d25eb56": {
+    "vi": "Sản phẩm '{0}' không quản lý serial.",
+    "en": "Product '{0}' is not serial-tracked."
+  },
+  "inventory.704508c157f4": {
+    "vi": "Sản phẩm '{0}' có serial trùng lặp.",
+    "en": "Product '{0}' has duplicate serial numbers."
+  },
+  "inventory.d6f1ba741f65": {
+    "vi": "Ngày Xuất",
+    "en": "Issue date"
+  },
+  "inventory.9a2f9221d97b": {
+    "vi": "Khách Hàng",
+    "en": "Customer"
+  },
+  "inventory.f93cf6e1bcf0": {
+    "vi": "Chỉ có thể xóa phiếu xuất kho ở trạng thái nháp.",
+    "en": "Only draft stock issues can be deleted."
+  },
+  "inventory.5ceef37cc3b2": {
+    "vi": "Xóa vĩnh viễn phiếu xuất kho nháp {0}?",
+    "en": "Permanently delete draft stock issue {0}?"
+  },
+  "inventory.15997bba5047": {
+    "vi": "Đã xóa phiếu xuất kho nháp.",
+    "en": "Draft stock issue deleted."
+  },
+  "inventory.908dcfb015cf": {
+    "vi": "Lỗi Serial",
+    "en": "Serial error"
+  },
+  "inventory.475493d09105": {
+    "vi": "Vui lòng chọn khách hàng và nhập ít nhất 1 mặt hàng.",
+    "en": "Select a customer and add at least one item."
+  },
+  "inventory.5da808cdea18": {
+    "vi": "Đã lưu phiếu xuất kho nháp.",
+    "en": "Draft stock issue saved."
+  },
+  "inventory.1c3b33ee6778": {
+    "vi": "Sản phẩm {0} cần đúng số serial theo số lượng quy đổi ({1}), nhưng hiện có {2}.",
+    "en": "Product {0} requires serials matching its converted quantity ({1}), but {2} were provided."
+  },
+  "inventory.8a72b8bb0908": {
+    "vi": "Bạn có chắc chắn muốn gửi duyệt phiếu xuất này? Sau khi gửi sẽ không thể chỉnh sửa.",
+    "en": "Submit this issue for approval? It cannot be edited after submission."
+  },
+  "inventory.38311d720009": {
+    "vi": "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu xuất này? Sau khi gửi duyệt sẽ không thể chỉnh sửa.",
+    "en": "Approve and post this issue? It cannot be edited after submission."
+  },
+  "inventory.237acdc7db05": {
+    "vi": "Đã gửi phiếu xuất kho chờ duyệt.",
+    "en": "Stock issue submitted for approval."
+  },
+  "inventory.0b128c4c7a2e": {
+    "vi": "Đã ghi sổ thành công. Hàng hóa đã được xuất khỏi kho.",
+    "en": "Posted successfully. The goods have been issued from stock."
+  },
+  "inventory.36f602708198": {
+    "vi": "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu xuất kho {0} không?",
+    "en": "Approve and post stock issue {0}?"
+  },
+  "inventory.83bfdab1ce8d": {
+    "vi": "Duyệt và ghi sổ phiếu xuất kho thành công.",
+    "en": "Stock issue approved and posted successfully."
+  },
+  "inventory.f551c55bdf2c": {
+    "vi": "Vui lòng nhập mã hoặc ID chứng từ.",
+    "en": "Enter the document code or ID."
+  },
+  "inventory.7a3353c1684d": {
+    "vi": "Vui lòng nhập lý do đảo chứng từ.",
+    "en": "Enter the reversal reason."
+  },
+  "inventory.d7f29173f4af": {
+    "vi": "Không tìm thấy chứng từ kho đã ghi sổ.",
+    "en": "The posted stock document was not found."
+  },
+  "inventory.301b87202a74": {
+    "vi": "Lỗi đảo chứng từ",
+    "en": "Stock reversal error"
+  },
+  "inventory.f529c4c7e644": {
+    "vi": "Đã đảo chứng từ kho, adjustment #{0}.",
+    "en": "Stock document reversed, adjustment #{0}."
+  },
+  "inventory.311e5ade58a4": {
+    "vi": "Chờ tài xế",
+    "en": "Awaiting carrier"
+  },
+  "inventory.700ba93a06f4": {
+    "vi": "Đang vận chuyển",
+    "en": "In transit"
+  },
+  "inventory.b03259fb5f17": {
+    "vi": "Đã nhận một phần",
+    "en": "Partially received"
+  },
+  "inventory.647ab8d18201": {
+    "vi": "Đang hoàn",
+    "en": "Returning"
+  },
+  "inventory.e7f92b5a09af": {
+    "vi": "Đã hoàn",
+    "en": "Returned"
+  },
+  "inventory.2f777a90af0f": {
+    "vi": "Đã hủy",
+    "en": "Cancelled"
+  },
+  "inventory.98ccf0312b14": {
+    "vi": "Quá hạn vận chuyển",
+    "en": "Transfer overdue"
+  },
+  "inventory.ebf12ef47cf5": {
+    "vi": "Draft",
+    "en": "Draft"
+  },
+  "inventory.5dab6741d87a": {
+    "vi": "Chỉ có thể xóa phiếu chuyển kho ở trạng thái nháp.",
+    "en": "Only draft transfers can be deleted."
+  },
+  "inventory.90f010a1fb23": {
+    "vi": "Xóa vĩnh viễn phiếu chuyển kho nháp {0}?",
+    "en": "Permanently delete draft stock transfer {0}?"
+  },
+  "inventory.0f7dec3eb17a": {
+    "vi": "Đã xóa phiếu chuyển kho nháp.",
+    "en": "Draft stock transfer deleted."
+  },
+  "inventory.92d7ce545dea": {
+    "vi": "Tạo phiếu",
+    "en": "Create document"
+  },
+  "inventory.bca5ff550e65": {
+    "vi": "Lý do: {0}",
+    "en": "Reason: {0}"
+  },
+  "inventory.de34ddbf677a": {
+    "vi": "Từ chối điều chuyển",
+    "en": "Transfer rejected"
+  },
+  "inventory.92340695899b": {
+    "vi": "Active",
+    "en": "Active"
+  },
+  "inventory.b9bc9baf2ccc": {
+    "vi": "Bàn giao xuất kho",
+    "en": "Dispatch handover"
+  },
+  "inventory.b93c596a1c65": {
+    "vi": "Xuất kho (Tài xế tiếp nhận)",
+    "en": "Dispatch (carrier accepted)"
+  },
+  "inventory.b6a9d960a443": {
+    "vi": "SĐT: {0}",
+    "en": "Phone: {0}"
+  },
+  "inventory.20385a4135fc": {
+    "vi": "Đã hoàn trả về kho xuất",
+    "en": "Returned to source warehouse"
+  },
+  "inventory.5361f34913b4": {
+    "vi": "Đã hủy phiếu",
+    "en": "Document cancelled"
+  },
+  "inventory.55a8b6cbdfbb": {
+    "vi": "Nhập kho đích (Hoàn tất)",
+    "en": "Destination receipt (completed)"
+  },
+  "inventory.91a0b1c14124": {
+    "vi": "Cái",
+    "en": "Piece"
+  },
+  "inventory.734424944e09": {
+    "vi": "Biên bản sự cố này không có hình ảnh đính kèm.",
+    "en": "This incident report has no attached images."
+  },
+  "inventory.ada970ec7333": {
+    "vi": "Bạn không có quyền duyệt sự cố.",
+    "en": "You are not authorized to approve incidents."
+  },
+  "inventory.755341193859": {
+    "vi": "Duyệt biên bản sự cố #{0} ({1})?",
+    "en": "Approve incident #{0} ({1})?"
+  },
+  "inventory.f290e57a33b8": {
+    "vi": "Xác nhận duyệt sự cố",
+    "en": "Confirm incident approval"
+  },
+  "inventory.a087aff3623c": {
+    "vi": "Đã duyệt biên bản sự cố thành công.",
+    "en": "Incident approved successfully."
+  },
+  "inventory.c0836955f853": {
+    "vi": "Bạn không có quyền từ chối sự cố.",
+    "en": "You are not authorized to reject incidents."
+  },
+  "inventory.497f14953c3d": {
+    "vi": "Nhập lý do từ chối biên bản sự cố:",
+    "en": "Enter the reason for rejecting this incident:"
+  },
+  "inventory.c1fbc4da210e": {
+    "vi": "Từ chối sự cố",
+    "en": "Reject incident"
+  },
+  "inventory.83b4dfaa4fb5": {
+    "vi": "Thông tin không chính xác",
+    "en": "Incorrect information"
+  },
+  "inventory.631e75432a18": {
+    "vi": "Đã từ chối biên bản sự cố.",
+    "en": "Incident rejected."
+  },
+  "inventory.a16d95af4c28": {
+    "vi": "Sản phẩm {0} có số lượng quy đổi ({1}) không phải số nguyên. Hàng quản lý theo serial yêu cầu số lượng nguyên.",
+    "en": "Product {0} has a non-integer converted quantity ({1}). Serial-tracked goods require whole numbers."
+  },
+  "inventory.631d629fd758": {
+    "vi": "Sản phẩm {0} yêu cầu {1} serial, nhưng hiện mới có {2}.\n\nBạn có muốn bổ sung serial ngay bây giờ không?",
+    "en": "Product {0} requires {1} serials, but only {2} were provided.\n\nAdd serial numbers now?"
+  },
+  "inventory.0c79eacf7727": {
+    "vi": "Bạn có chắc chắn muốn gửi duyệt phiếu chuyển kho này? Sau khi gửi sẽ không thể chỉnh sửa thông tin hàng hóa.",
+    "en": "Submit this transfer for approval? Item details cannot be edited afterwards."
+  },
+  "inventory.6e2e29bdf658": {
+    "vi": "Xác nhận gửi duyệt",
+    "en": "Confirm submission"
+  },
+  "inventory.2506632495ce": {
+    "vi": "Đã gửi phiếu chuyển kho chờ duyệt.",
+    "en": "Stock transfer submitted for approval."
+  },
+  "inventory.70baa72bbf77": {
+    "vi": "Xác nhận phê duyệt phiếu chuyển kho này? Hàng hóa sẽ được đặt trước (Reserved) tại kho xuất.",
+    "en": "Approve this transfer? The goods will be reserved at the source warehouse."
+  },
+  "inventory.a7cc198275d6": {
+    "vi": "Xác nhận phê duyệt",
+    "en": "Confirm approval"
+  },
+  "inventory.0577bac50bd1": {
+    "vi": "Đã duyệt phiếu chuyển kho thành công.",
+    "en": "Stock transfer approved successfully."
+  },
+  "inventory.e6b8a242dd04": {
+    "vi": "Từ chối phê duyệt phiếu chuyển kho này? Hàng hóa đã đặt trước (nếu có) sẽ được giải phóng.",
+    "en": "Reject this transfer? Any reserved goods will be released."
+  },
+  "inventory.91e2bcc46abc": {
+    "vi": "Xác nhận từ chối",
+    "en": "Confirm rejection"
+  },
+  "inventory.2a43da40736f": {
+    "vi": "Từ chối bởi quản lý",
+    "en": "Rejected by manager"
+  },
+  "inventory.10af47654f23": {
+    "vi": "Đã từ chối phiếu chuyển kho.",
+    "en": "Stock transfer rejected."
+  },
+  "inventory.bb14e628e58d": {
+    "vi": "Hủy bỏ phiếu chuyển kho này? Mọi đặt trước tồn kho và serial sẽ được giải phóng hoàn toàn.",
+    "en": "Cancel this transfer? All reserved stock and serial numbers will be released."
+  },
+  "inventory.04bd4f3f0e09": {
+    "vi": "Xác nhận hủy phiếu",
+    "en": "Confirm cancellation"
+  },
+  "inventory.77d65b099931": {
+    "vi": "Người dùng hủy phiếu",
+    "en": "Cancelled by user"
+  },
+  "inventory.85d8a46c692c": {
+    "vi": "Đã hủy phiếu chuyển kho thành công.",
+    "en": "Stock transfer cancelled successfully."
+  },
+  "inventory.35927ddfb97f": {
+    "vi": "Xác nhận bàn giao hàng hóa cho bên vận chuyển? Phiếu sẽ chuyển sang trạng thái 'Chờ tài xế xác nhận'.",
+    "en": "Confirm handover of goods to the carrier? The transfer will await carrier acceptance."
+  },
+  "inventory.d7ef1cdafc67": {
+    "vi": "Đã xác nhận bàn giao hàng hóa. Vui lòng yêu cầu tài xế xác nhận nhận hàng.",
+    "en": "Handover confirmed. Ask the carrier to confirm receipt."
+  },
+  "inventory.39c8521d8139": {
+    "vi": "Thu hồi bàn giao xuất kho để chuyển lại trạng thái Đã duyệt?",
+    "en": "Revoke dispatch handover and return to Approved status?"
+  },
+  "inventory.e16971db750d": {
+    "vi": "Xác nhận thu hồi",
+    "en": "Confirm revocation"
+  },
+  "inventory.7d49534341e1": {
+    "vi": "Thu hồi bàn giao",
+    "en": "Revoke handover"
+  },
+  "inventory.c814239a3f47": {
+    "vi": "Đã thu hồi bàn giao thành công.",
+    "en": "Handover revoked successfully."
+  },
+  "inventory.1ffd16fba893": {
+    "vi": "Tài xế đã xác nhận nhận hàng. Hàng hóa chính thức chuyển sang trạng thái Đang vận chuyển.",
+    "en": "The carrier has accepted the goods. They are now in transit."
+  },
+  "inventory.330d37c1711a": {
+    "vi": "Đã nhận hàng chuyển kho thành công vào kho đích.",
+    "en": "Transferred goods received successfully at the destination."
+  },
+  "inventory.1d7fada6e4f0": {
+    "vi": "Đã gửi báo cáo sự cố chuyển kho thành công. Sự cố đang chờ quản lý xem xét phê duyệt.",
+    "en": "Transfer incident submitted successfully, awaiting management approval."
+  },
+  "inventory.44295d1b6ea0": {
+    "vi": "Yêu cầu hoàn trả toàn bộ lô hàng về lại kho xuất?",
+    "en": "Request return of the entire shipment to the source warehouse?"
+  },
+  "inventory.99f420110176": {
+    "vi": "Xác nhận hoàn hàng",
+    "en": "Confirm return request"
+  },
+  "inventory.c920d826ffcd": {
+    "vi": "Yêu cầu hoàn trả hàng",
+    "en": "Request return of goods"
+  },
+  "inventory.bdd40310bc33": {
+    "vi": "Đã gửi yêu cầu hoàn hàng. Lô hàng chuyển sang trạng thái Đang hoàn.",
+    "en": "Return requested. The shipment is now returning."
+  },
+  "inventory.4e690c2d7e0a": {
+    "vi": "Xác nhận đã nhận lại hàng hoàn về kho xuất?",
+    "en": "Confirm receipt of returned goods at the source warehouse?"
+  },
+  "inventory.a7984f851be3": {
+    "vi": "Xác nhận nhận hàng hoàn",
+    "en": "Confirm receipt of returned goods"
+  },
+  "inventory.de1b698ca0f9": {
+    "vi": "Đã nhận hàng hoàn thành công vào kho xuất.",
+    "en": "Returned goods received successfully at the source warehouse."
+  },
+  "inventory.da312a62e5e7": {
+    "vi": "Vui lòng chọn kho đi và kho đến.",
+    "en": "Select source and destination warehouses."
+  },
+  "inventory.2a9560b7dfb1": {
+    "vi": "Kho đi và kho đến phải khác nhau.",
+    "en": "Source and destination warehouses must be different."
+  },
+  "inventory.a483193b7f4b": {
+    "vi": "CHỈNH SỬA ĐƠN VỊ TÍNH",
+    "en": "EDIT UNIT OF MEASURE"
+  },
+  "inventory.843097950b83": {
+    "vi": "THÊM ĐƠN VỊ TÍNH MỚI",
+    "en": "NEW UNIT OF MEASURE"
+  },
+  "inventory.57b4c5750423": {
+    "vi": "Đơn vị tính '{0}' đang được tham chiếu:\n{1}\n\nThao tác này sẽ chuyển trạng thái đơn vị sang 'Dừng'. Bạn có muốn tiếp tục?",
+    "en": "Unit '{0}' has references:\n{1}\n\nThis changes the unit status to 'Inactive'. Continue?"
+  },
+  "inventory.18323c32cc01": {
+    "vi": "Đơn vị tính '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn đơn vị tính này?",
+    "en": "Unit '{0}' has no related records. Permanently delete this unit?"
+  },
+  "inventory.5a2105336ce1": {
+    "vi": "Mã Đơn Vị",
+    "en": "Unit code"
+  },
+  "inventory.8534e3259e27": {
+    "vi": "Tên Đơn Vị",
+    "en": "Unit name"
+  },
+  "inventory.7c7cd42fa708": {
+    "vi": "Vui lòng nhập tên đăng nhập của tài xế.",
+    "en": "Enter the driver's username."
+  },
+  "inventory.f05c49306410": {
+    "vi": "Vui lòng nhập mật khẩu của tài xế.",
+    "en": "Enter the driver's password."
+  },
+  "inventory.cd4c9d212d1b": {
+    "vi": "Không có bằng chứng hình ảnh",
+    "en": "No image evidence"
+  },
+  "inventory.f9d765c279cf": {
+    "vi": "Kích thước: {0:0.#} KB",
+    "en": "Size: {0:0.#} KB"
+  },
+  "inventory.338d665eb90a": {
+    "vi": "Định dạng: {0}",
+    "en": "Format: {0}"
+  },
+  "inventory.cf2ba25416ed": {
+    "vi": "Tải lên lúc: {0:dd/MM/yyyy HH:mm}",
+    "en": "Uploaded: {0:dd/MM/yyyy HH:mm}"
+  },
+  "inventory.05a952ab76ce": {
+    "vi": "Bạn không có quyền truy cập bằng chứng hình ảnh của kho này.",
+    "en": "You are not authorized to access image evidence for this warehouse."
+  },
+  "inventory.987c8a44d4e9": {
+    "vi": "Không thể hiển thị hình ảnh: Tệp ảnh bị hỏng hoặc định dạng không hợp lệ.",
+    "en": "Could not display the image: the file is damaged or the format is invalid."
+  },
+  "inventory.6cade0022fec": {
+    "vi": "Tệp hình ảnh không có nội dung.",
+    "en": "The image file has no content."
+  },
+  "inventory.e02a3672f7a6": {
+    "vi": "Không có dữ liệu ảnh để tải về.",
+    "en": "There is no image data to download."
+  },
+  "inventory.7fa1ed8ea761": {
+    "vi": "Đã lưu ảnh bằng chứng thành công!",
+    "en": "Evidence image saved successfully!"
+  },
+  "inventory.617d8cc5a866": {
+    "vi": "Đã chọn {0}/{1} serial",
+    "en": "Selected {0}/{1} serials"
+  },
+  "inventory.a3a717ed81c7": {
+    "vi": "Vui lòng nhập số lượng hoặc chọn Serial nhận lớn hơn 0 cho ít nhất một sản phẩm.",
+    "en": "Enter a positive received quantity or select serials for at least one product."
+  },
+  "inventory.c8cdc7ca69a3": {
+    "vi": "Số lượng nhận cho {0} ({1}) vượt quá số lượng đang chuyển ({2}).",
+    "en": "Received quantity for {0} ({1}) exceeds quantity in transit ({2})."
+  },
+  "inventory.fc2664399dfd": {
+    "vi": "Số lượng serial được chọn ({0}) không khớp với số lượng nhận ({1}) cho sản phẩm {2}.",
+    "en": "Selected serial count ({0}) does not match the received quantity ({1}) for product {2}."
+  },
+  "inventory.4ebc0e0af3ac": {
+    "vi": "Chọn Serial - {0}",
+    "en": "Select serial numbers - {0}"
+  },
+  "inventory.98d8bf3caead": {
+    "vi": "Tích chọn các mã Serial thực tế đã tiếp nhận ({0}):",
+    "en": "Select the actual serial numbers received ({0}):"
+  },
+  "inventory.1fc87f0a0f9f": {
+    "vi": "Chọn tất cả",
+    "en": "Select all"
+  },
+  "inventory.fa61578e9a57": {
+    "vi": "Bỏ chọn tất cả",
+    "en": "Deselect all"
+  },
+  "inventory.bba6f75c5b22": {
+    "vi": "Chỉ được đính kèm tối đa 5 tệp hình ảnh.",
+    "en": "A maximum of five images can be attached."
+  },
+  "inventory.d34ded7ffd74": {
+    "vi": "Hình ảnh (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png",
+    "en": "Images (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png"
+  },
+  "inventory.407a94c79443": {
+    "vi": "Tệp {0} vượt quá giới hạn 5MB.",
+    "en": "File {0} exceeds 5 MB."
+  },
+  "inventory.60ccd4015ad1": {
+    "vi": "Tệp {0} không phải là hình ảnh JPEG hoặc PNG hợp lệ.",
+    "en": "File {0} is not a valid JPEG or PNG image."
+  },
+  "inventory.f935015a93cd": {
+    "vi": "Không thể đọc tệp: {0}",
+    "en": "Could not read file: {0}"
+  },
+  "inventory.2697342b6789": {
+    "vi": "Vui lòng nhập số lượng sự cố hoặc chọn Serial sự cố lớn hơn 0 cho ít nhất một sản phẩm.",
+    "en": "Enter a positive incident quantity or select affected serials for at least one product."
+  },
+  "inventory.9fe1967b1bef": {
+    "vi": "Số lượng sự cố cho {0} ({1}) vượt quá số lượng đang chuyển ({2}).",
+    "en": "Incident quantity for {0} ({1}) exceeds quantity in transit ({2})."
+  },
+  "inventory.e78a65845874": {
+    "vi": "Số lượng serial được chọn ({0}) không khớp với số lượng sự cố ({1}) cho sản phẩm {2}.",
+    "en": "Selected serial count ({0}) does not match the incident quantity ({1}) for product {2}."
+  },
+  "inventory.49de82da0a70": {
+    "vi": "Báo cáo hàng hỏng bắt buộc phải đính kèm ít nhất một ảnh bằng chứng.",
+    "en": "A damaged goods report requires at least one evidence image."
+  },
+  "inventory.71a92d435b92": {
+    "vi": "Báo cáo hàng mất bắt buộc phải nhập mô tả chi tiết sự việc.",
+    "en": "A lost goods report requires a detailed incident description."
+  },
+  "inventory.0c31460b8448": {
+    "vi": "→ Có {0} serial number.",
+    "en": "→ {0} serial number(s)."
+  },
+  "inventory.0371eae32881": {
+    "vi": "Không có serial number.",
+    "en": "No serial numbers."
+  },
+  "inventory.30c76ada8a51": {
+    "vi": "→ Sẽ chọn {0} serial number.",
+    "en": "→ {0} serial number(s) will be selected."
+  },
+  "inventory.115c60973e7a": {
+    "vi": "Nhập serial để xem trước.",
+    "en": "Enter serial numbers to preview."
+  },
+  "inventory.b8ab828e39f1": {
+    "vi": "Sản phẩm này chưa có trong danh mục sản phẩm. Vui lòng cập nhật danh mục.",
+    "en": "This product is missing from the catalog. Update the catalog first."
+  },
+  "inventory.6fbce6290aa5": {
+    "vi": "Đơn vị tính này chưa có trong danh mục đơn vị tính. Vui lòng cập nhật danh mục.",
+    "en": "This unit is missing from the catalog. Update the catalog first."
+  },
+  "inventory.718815440c40": {
+    "vi": "• Nhập từng serial riêng lẻ (mỗi dòng một mã).\n• Hoặc nhập dải số: EM901-EM930.\n• Cách nhau bằng dấu phẩy hoặc xuống dòng.",
+    "en": "• Enter individual serial numbers (one per line).\n• Or enter a range: EM901-EM930.\n• Separate entries with a comma or line break."
+  },
+  "inventory.a4de14a1e369": {
+    "vi": "• Tích chọn các serial có sẵn ở cột bên trái.\n• Hoặc dán danh sách serial ở cột bên phải để tự động chọn nhanh.",
+    "en": "• Select available serial numbers in the left column.\n• Or paste a list in the right column to select them quickly."
+  },
+  "inventory.63bf548a070e": {
+    "vi": "Phiếu: ",
+    "en": "Document: "
+  },
+  "inventory.e7ed16f82c9f": {
+    "vi": "Xem ",
+    "en": "View "
+  },
+  "inventory.60ffff84163b": {
+    "vi": " ảnh",
+    "en": " image(s)"
+  },
+  "error.inventory.5769d24a4301": {
+    "vi": "Mỗi sản phẩm chỉ được xuất hiện một lần trong cùng phiên kiểm kê.",
+    "en": "Each product may appear only once in a stock count."
+  },
+  "error.inventory.d6c2574245eb": {
+    "vi": "Tồn kho của sản phẩm #{0} đã thay đổi. Hãy lập phiên mới và đếm lại trước khi điều chỉnh.",
+    "en": "Stock for product #{0} has changed. Create a new count and recount before making adjustments."
+  },
+  "error.inventory.8d30f2763995": {
+    "vi": "Số lượng kiểm kê thực tế không được âm.",
+    "en": "Physical stock count must not be negative."
+  },
+  "error.inventory.e8c94c181d53": {
+    "vi": "Chỉ phiên đã kiểm kê mới được xử lý chênh lệch.",
+    "en": "Only finalized counts can have variances processed."
+  },
+  "error.inventory.ec2dad225419": {
+    "vi": "Không tìm thấy phiên kiểm kê.",
+    "en": "Stock count not found."
+  },
+  "error.inventory.21ba30f9516a": {
+    "vi": "Phiên kiểm kê đã có phiếu điều chỉnh liên kết.",
+    "en": "This stock count already has linked adjustment documents."
+  },
+  "error.inventory.a79724d38582": {
+    "vi": "Giá trị này vừa là mã vừa là ID của hai chứng từ khác nhau. Hãy dùng CODE: hoặc ID: để chỉ rõ chứng từ.",
+    "en": "This value refers to the code and ID of two different documents. Use CODE: or ID: to select the intended document."
+  },
+  "error.inventory.daa45ffb491e": {
+    "vi": "Không tìm thấy chứng từ kho cần đảo.",
+    "en": "The stock document to reverse was not found."
+  },
+  "error.inventory.9d5077b1fcbb": {
+    "vi": "Chứng từ kho này đã được đảo trước đó.",
+    "en": "This stock document has already been reversed."
+  },
+  "error.inventory.2a20d86e1110": {
+    "vi": "Số lượng hàng tồn phải biểu diễn chính xác với tối đa 2 chữ số thập phân và không vượt quá giới hạn lưu trữ. Hãy sửa số lượng hoặc đơn vị quy đổi.",
+    "en": "Stock quantities must use at most two decimal places and fit within storage limits. Change the quantity or conversion unit."
+  },
+  "error.inventory.e3995d88a8f9": {
+    "vi": "Hệ số quy đổi phải biểu diễn chính xác với tối đa 6 chữ số thập phân và không vượt quá giới hạn lưu trữ.",
+    "en": "Conversion factors must use at most six decimal places and fit within storage limits."
+  },
+  "error.inventory.4c17712ad3d9": {
+    "vi": "(Không có ghi chú)",
+    "en": "(No notes)"
+  },
+  "error.inventory.6c663ed446e7": {
+    "vi": "Mã hoặc ID chứng từ không hợp lệ.",
+    "en": "Invalid document code or ID."
+  },
+  "error.inventory.b4654188da48": {
+    "vi": "Sản phẩm {0} theo dõi serial nên số lượng cơ sở phải là số nguyên.",
+    "en": "Product {0} is serial-tracked, so the base quantity must be a whole number."
+  },
+  "error.inventory.c1936f4421a7": {
+    "vi": "Serial {0} đã phát sinh nghiệp vụ sau phiếu xuất.",
+    "en": "Serial {0} has subsequent activity after the stock issue."
+  },
+  "error.inventory.7326d1745234": {
+    "vi": "Serial {0} đã phát sinh giao dịch sau phiếu nhập.",
+    "en": "Serial {0} has subsequent activity after the stock receipt."
+  },
+  "inventory.f94fd61df1d4": {
+    "vi": " th",
+    "en": " mo"
+  },
+  "inventory.9dbd5980de3b": {
+    "vi": "Trong kho",
+    "en": "In stock"
+  },
+  "inventory.6c78e0e17576": {
+    "vi": "STT",
+    "en": "NO."
+  },
+  "inventory.f4a0ca44781e": {
+    "vi": "BH",
+    "en": "WARRANTY"
+  },
+  "inventory.f287306ad876": {
+    "vi": "KHO",
+    "en": "WAREHOUSE"
+  },
+  "inventory.61d77f81f0bf": {
+    "vi": "Chọn một phiên để xem chi tiết",
+    "en": "Select a count to view its details"
+  },
+  "inventory.77c1798fd8cb": {
+    "vi": "Serial [{0}] đã tồn tại trong hệ thống.",
+    "en": "Serial numbers [{0}] already exist in the system."
+  },
+  "inventory.4ff0d44db3b1": {
+    "vi": "Các serial sau không có sẵn trong kho hoặc không thuộc sản phẩm này: {0}.\n\nVui lòng chỉ chọn từ danh sách serial hiện có.",
+    "en": "The following serial numbers are not available in this warehouse or do not belong to this product: {0}.\n\nSelect only from the available serial numbers."
+  },
+  "inventory.fd3cc3de11db": {
+    "vi": "ĐIỀU CHỈNH TỒN KHO",
+    "en": "STOCK ADJUSTMENT"
+  },
+  "inventory.39972d9e1e86": {
+    "vi": "Cập nhật số lượng thực tế và xử lý chênh lệch hàng hóa",
+    "en": "Update physical quantities and resolve stock discrepancies"
+  },
+  "inventory.f5515f30801c": {
+    "vi": "Chọn sản phẩm điều chỉnh",
+    "en": "Select product to adjust"
+  },
+  "inventory.ef2fbc19ce0c": {
+    "vi": "Số lượng thực tế",
+    "en": "Physical quantity"
+  },
+  "inventory.a9dd309350f7": {
+    "vi": "Lý do điều chỉnh",
+    "en": "Adjustment reason"
+  },
+  "inventory.f14f1cc154fd": {
+    "vi": "SL CŨ",
+    "en": "PREVIOUS QTY"
+  },
+  "inventory.1c9ac1e8ea25": {
+    "vi": "SL MỚI",
+    "en": "NEW QTY"
+  },
+  "display.PendingApproval": {
+    "vi": "Chờ duyệt",
+    "en": "Pending approval"
+  },
+  "display.AwaitingCarrier": {
+    "vi": "Chờ tài xế",
+    "en": "Awaiting carrier"
+  },
+  "display.InTransit": {
+    "vi": "Đang vận chuyển",
+    "en": "In transit"
+  },
+  "display.PartiallyReceived": {
+    "vi": "Đã nhận một phần",
+    "en": "Partially received"
+  },
+  "display.Returning": {
+    "vi": "Đang hoàn",
+    "en": "Returning"
+  },
+  "display.Damaged": {
+    "vi": "Hư hỏng",
+    "en": "Damaged"
+  },
+  "display.Lost": {
+    "vi": "Thất lạc",
+    "en": "Lost"
+  },
+  "display.Physical": {
+    "vi": "Kho vật lý",
+    "en": "Physical warehouse"
+  },
+  "display.DefectiveArea": {
+    "vi": "Kho hàng lỗi",
+    "en": "Defective goods area"
+  },
+  "display.WarrantyReceive": {
+    "vi": "Nhập bảo hành",
+    "en": "Warranty receipt"
+  },
+  "display.WarrantyReplacement": {
+    "vi": "Xuất đổi bảo hành",
+    "en": "Warranty replacement"
+  },
+  "display.Purchase": {
+    "vi": "Nhập mua",
+    "en": "Purchase"
+  },
+  "display.OpeningBalance": {
+    "vi": "Tồn đầu kỳ",
+    "en": "Opening balance"
+  },
+  "display.Adjustment": {
+    "vi": "Điều chỉnh",
+    "en": "Adjustment"
+  },
+  "display.Sale": {
+    "vi": "Xuất bán",
+    "en": "Sale"
+  },
+  "display.Reversed": {
+    "vi": "Đã đảo",
+    "en": "Reversed"
+  },
+  "display.In": {
+    "vi": "Nhập",
+    "en": "In"
+  },
+  "display.Out": {
+    "vi": "Xuất",
+    "en": "Out"
+  },
+  "display.PostStockIn": {
+    "vi": "Ghi sổ phiếu nhập",
+    "en": "Post stock receipt"
+  },
+  "display.PostStockOut": {
+    "vi": "Ghi sổ phiếu xuất",
+    "en": "Post stock issue"
+  },
+  "display.PostStockAdjustment": {
+    "vi": "Ghi sổ điều chỉnh",
+    "en": "Post stock adjustment"
+  },
+  "display.PostStockTransfer": {
+    "vi": "Ghi sổ chuyển kho",
+    "en": "Post stock transfer"
+  },
+  "display.ReserveStockTransfer": {
+    "vi": "Đặt giữ hàng chuyển kho",
+    "en": "Reserve transfer stock"
+  },
+  "display.ReleaseStockTransferReservation": {
+    "vi": "Giải phóng hàng đã đặt giữ",
+    "en": "Release reserved transfer stock"
+  },
+  "display.DispatchStockTransfer": {
+    "vi": "Xuất chuyển kho",
+    "en": "Dispatch stock transfer"
+  },
+  "display.ReceiveStockTransfer": {
+    "vi": "Nhận hàng chuyển kho",
+    "en": "Receive stock transfer"
+  },
+  "display.ResolveStockTransferLost": {
+    "vi": "Xử lý hàng thất lạc",
+    "en": "Resolve lost transfer stock"
+  },
+  "display.ResolveStockTransferDamaged": {
+    "vi": "Xử lý hàng hư hỏng",
+    "en": "Resolve damaged transfer stock"
+  },
+  "display.ReturnStockTransfer": {
+    "vi": "Hoàn hàng chuyển kho",
+    "en": "Return transferred goods"
+  },
+  "display.EditStockTransfer": {
+    "vi": "Sửa phiếu chuyển kho",
+    "en": "Edit stock transfer"
+  },
+  "display.CreateStockTransfer": {
+    "vi": "Tạo phiếu chuyển kho",
+    "en": "Create stock transfer"
+  },
+  "display.SubmitStockTransfer": {
+    "vi": "Gửi duyệt chuyển kho",
+    "en": "Submit stock transfer"
+  },
+  "display.ConfirmSourceHandover": {
+    "vi": "Xác nhận bàn giao xuất kho",
+    "en": "Confirm source handover"
+  },
+  "display.WithdrawSourceHandover": {
+    "vi": "Thu hồi bàn giao xuất kho",
+    "en": "Withdraw source handover"
+  },
+  "display.AcceptCarrier": {
+    "vi": "Tài xế xác nhận nhận hàng",
+    "en": "Carrier accepts goods"
+  },
+  "display.RecordIncident": {
+    "vi": "Lập biên bản sự cố",
+    "en": "Record incident"
+  },
+  "inventory.product_catalog_title": {
+    "vi": "DANH MỤC SẢN PHẨM",
+    "en": "PRODUCT CATALOG"
+  },
+  "inventory.product_catalog_column_code": {
+    "vi": "MÃ SP",
+    "en": "CODE"
+  },
+  "inventory.product_catalog_column_name": {
+    "vi": "TÊN SP",
+    "en": "PRODUCT"
+  },
+  "inventory.product_catalog_column_brand": {
+    "vi": "THƯƠNG HIỆU",
+    "en": "BRAND"
+  },
+  "inventory.product_catalog_column_unit": {
+    "vi": "ĐVT",
+    "en": "UNIT"
+  },
+  "inventory.product_catalog_column_price": {
+    "vi": "GIÁ BÁN",
+    "en": "SALE PRICE"
+  }
+}

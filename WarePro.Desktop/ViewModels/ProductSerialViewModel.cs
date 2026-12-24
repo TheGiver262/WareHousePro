@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -161,7 +162,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (Serials == null || !Serials.Any())
             {
-                StatusMessage = "Không có dữ liệu để xuất.";
+                StatusMessage = Loc.T("Không có dữ liệu để xuất.");
                 return;
             }
 
@@ -175,7 +176,7 @@ namespace QuanLyHangHoa.ViewModels
             {
                 try
                 {
-                    StatusMessage = "Đang xuất dữ liệu ra Excel...";
+                    StatusMessage = Loc.T("Đang xuất dữ liệu ra Excel...");
                     await Task.Run(() =>
                     {
                         using (var workbook = new ClosedXML.Excel.XLWorkbook())
@@ -222,11 +223,11 @@ namespace QuanLyHangHoa.ViewModels
                         }
                     });
 
-                    StatusMessage = $"Đã xuất file thành công: {Path.GetFileName(saveFileDialog.FileName)}";
+                    StatusMessage = Loc.Format("Đã xuất file thành công: {0}", Path.GetFileName(saveFileDialog.FileName));
                 }
                 catch (Exception ex)
                 {
-                    StatusMessage = $"Lỗi khi xuất file: {ex.Message}";
+                    StatusMessage = Loc.Format("Lỗi khi xuất file: {0}", Loc.Message(ex.Message));
                 }
             }
         }
@@ -275,11 +276,11 @@ namespace QuanLyHangHoa.ViewModels
 
                 if (!File.Exists(excelPath))
                 {
-                    StatusMessage = "Không tìm thấy file dữ liệu Excel để nạp tự động.";
+                    StatusMessage = Loc.T("Không tìm thấy file dữ liệu Excel để nạp tự động.");
                     return;
                 }
 
-                StatusMessage = "Đang xử lý dữ liệu từ Excel...";
+                StatusMessage = Loc.T("Đang xử lý dữ liệu từ Excel...");
                 var result = await _importService.ImportFromExcelAsync(excelPath, _currentUser.Id, Guid.NewGuid());
                 
                 StatusMessage = result.Message;
@@ -291,7 +292,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Lỗi khi nạp dữ liệu: {ex.Message}";
+                StatusMessage = Loc.Format("Lỗi khi nạp dữ liệu: {0}", Loc.Message(ex.Message));
             }
         }
 
@@ -299,7 +300,7 @@ namespace QuanLyHangHoa.ViewModels
         private void ViewSerialDetail(ProductSerial serial)
         {
             if (serial == null) return;
-            StatusMessage = $"Đang hiển thị chi tiết serial: {serial.SerialNumber}";
+            StatusMessage = Loc.Format("Đang hiển thị chi tiết serial: {0}", serial.SerialNumber);
             if (System.Windows.Application.Current != null)
             {
                 System.Windows.Application.Current.Dispatcher.Invoke(() => {
@@ -308,7 +309,7 @@ namespace QuanLyHangHoa.ViewModels
                         detailWindow.Owner = System.Windows.Application.Current.MainWindow;
                         detailWindow.ShowDialog();
                     } catch (Exception ex) {
-                        StatusMessage = $"Lỗi mở cửa sổ chi tiết: {ex.Message}";
+                        StatusMessage = Loc.Format("Lỗi mở cửa sổ chi tiết: {0}", Loc.Message(ex.Message));
                     }
                 });
             }
@@ -325,7 +326,7 @@ namespace QuanLyHangHoa.ViewModels
                 editWindow.Owner = System.Windows.Application.Current.MainWindow;
                 if (editWindow.ShowDialog() == true)
                 {
-                    StatusMessage = $"Đã cập nhật serial {serial.SerialNumber}";
+                    StatusMessage = Loc.Format("Đã cập nhật serial {0}", serial.SerialNumber);
                     LoadCounts();
                     LoadSerials();
                 }
@@ -508,11 +509,11 @@ namespace QuanLyHangHoa.ViewModels
 
                 if (Serials.Count >= totalFilteredCount)
                 {
-                    StatusMessage = $"Đã tải toàn bộ {Serials.Count} serial.";
+                    StatusMessage = Loc.Format("Đã tải toàn bộ {0} serial.", Serials.Count);
                 }
                 else
                 {
-                    StatusMessage = $"Đang hiển thị {Serials.Count} / {totalFilteredCount} serial.";
+                    StatusMessage = Loc.Format("Đang hiển thị {0} / {1} serial.", Serials.Count, totalFilteredCount);
                 }
             }
             catch (OperationCanceledException)
@@ -521,7 +522,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Lỗi tải dữ liệu: {ex.Message}";
+                StatusMessage = Loc.Format("Lỗi tải dữ liệu: {0}", Loc.Message(ex.Message));
                 CrashLogger.Write(ex, "Product serial loading");
             }
             finally

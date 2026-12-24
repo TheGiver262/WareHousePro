@@ -26,6 +26,6 @@ public sealed class DatabaseWriteUiContractTests
         Assert.Contains("DatabaseWriteUi.ExecuteAsync", source);
         Assert.Contains(view.Descendants(), element =>
             element.Name.LocalName == "TextBlock" &&
-            ((string?)element.Attribute("Text"))?.Contains("{Binding WriteStatus", StringComparison.Ordinal) == true);
+            (string?)element.Attribute("Text") == "{loc:Display Path=WriteStatus}");
     }
 }

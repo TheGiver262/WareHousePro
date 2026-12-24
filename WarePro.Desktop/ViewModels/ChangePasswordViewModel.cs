@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ namespace QuanLyHangHoa.ViewModels
             _changePassword = (id, current, next, rowVersion, operationId) =>
                 service.ChangePasswordAsync(id, current, next, rowVersion, operationId);
             _showMessage = (message, title) =>
-                MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.Message(message), Loc.T(title), MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         public ChangePasswordViewModel(

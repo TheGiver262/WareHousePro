@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -70,7 +71,7 @@ namespace QuanLyHangHoa.ViewModels
             var target = user ?? SelectedUser;
             if (target == null)
             {
-                MessageBox.Show("Vui lòng chọn người dùng cần phân công kho!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng chọn người dùng cần phân công kho!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -170,13 +171,13 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(CurrentInputUser.FullName) || string.IsNullOrWhiteSpace(CurrentInputUser.Username))
             {
-                System.Windows.MessageBox.Show("Vui lòng điền đủ Tên Đầy đủ và Tên tài khoản!", "Cảnh báo", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show(Loc.T("Vui lòng điền đủ Tên Đầy đủ và Tên tài khoản!"), Loc.T("Cảnh báo"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
                 return;
             }
 
             if (!IsAdmin)
             {
-                System.Windows.MessageBox.Show("Bạn không có quyền thực hiện thao tác này.", "Lỗi", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.T("Bạn không có quyền thực hiện thao tác này."), Loc.T("Lỗi"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 return;
             }
 
@@ -195,7 +196,7 @@ namespace QuanLyHangHoa.ViewModels
                     {
                         CurrentInputUser.PasswordHash = string.Empty;
                     }
-                    System.Windows.MessageBox.Show($"Mật khẩu tạm (chỉ hiển thị lần này):\n{temporaryPassword}\nHãy chuyển riêng cho người dùng.", "Tài khoản đã tạo", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    System.Windows.MessageBox.Show(Loc.Format("Mật khẩu tạm (chỉ hiển thị lần này):\n{0}\nHãy chuyển riêng cho người dùng.", temporaryPassword), Loc.T("Tài khoản đã tạo"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 }
                 else
                 {
@@ -211,8 +212,8 @@ namespace QuanLyHangHoa.ViewModels
                 LoadData();
                 ClearInput();
                 System.Windows.MessageBox.Show(
-                    "Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại.",
-                    "Dữ liệu đã thay đổi",
+                    Loc.T("Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại."),
+                    Loc.T("Dữ liệu đã thay đổi"),
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
             }
@@ -222,14 +223,14 @@ namespace QuanLyHangHoa.ViewModels
                 ClearInput();
                 IsEditPanelOpen = false;
                 System.Windows.MessageBox.Show(
-                    ex.Message,
-                    "Dữ liệu không còn tồn tại",
+                    Loc.Message(ex.Message),
+                    Loc.T("Dữ liệu không còn tồn tại"),
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
             }
             catch (Exception)
             {
-                System.Windows.MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
         }
 
@@ -241,12 +242,12 @@ namespace QuanLyHangHoa.ViewModels
 
             var hasDependencies = _userService.HasDependencies(user.Id);
             var message = hasDependencies
-                ? $"Người dùng '{user.Username}' đang được tham chiếu bởi dữ liệu hệ thống. Thao tác này sẽ chuyển trạng thái người dùng sang 'Dừng'. Bạn có muốn tiếp tục?"
-                : $"Người dùng '{user.Username}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn người dùng này khỏi hệ thống?";
+                ? Loc.Format("Người dùng '{0}' đang được tham chiếu bởi dữ liệu hệ thống. Thao tác này sẽ chuyển trạng thái người dùng sang 'Dừng'. Bạn có muốn tiếp tục?", user.Username)
+                : Loc.Format("Người dùng '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn người dùng này khỏi hệ thống?", user.Username);
 
             var result = System.Windows.MessageBox.Show(
                 message,
-                hasDependencies ? "Xác nhận dừng" : "Xác nhận xoá",
+                hasDependencies ? Loc.T("Xác nhận dừng") : Loc.T("Xác nhận xoá"),
                 System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning);
 
@@ -263,8 +264,8 @@ namespace QuanLyHangHoa.ViewModels
                     LoadData();
                     if (SelectedUser?.Id == user.Id) ClearInput();
                     System.Windows.MessageBox.Show(
-                        "Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại.",
-                        "Dữ liệu đã thay đổi",
+                        Loc.T("Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại."),
+                        Loc.T("Dữ liệu đã thay đổi"),
                         System.Windows.MessageBoxButton.OK,
                         System.Windows.MessageBoxImage.Warning);
                 }
@@ -273,14 +274,14 @@ namespace QuanLyHangHoa.ViewModels
                     LoadData();
                     if (SelectedUser?.Id == user.Id) ClearInput();
                     System.Windows.MessageBox.Show(
-                        ex.Message,
-                        "Dữ liệu không còn tồn tại",
+                        Loc.Message(ex.Message),
+                        Loc.T("Dữ liệu không còn tồn tại"),
                         System.Windows.MessageBoxButton.OK,
                         System.Windows.MessageBoxImage.Warning);
                 }
                 catch (Exception)
                 {
-                    System.Windows.MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 }
             }
         }
@@ -304,8 +305,8 @@ namespace QuanLyHangHoa.ViewModels
             {
                 LoadData();
                 System.Windows.MessageBox.Show(
-                    "Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại.",
-                    "Dữ liệu đã thay đổi",
+                    Loc.T("Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại."),
+                    Loc.T("Dữ liệu đã thay đổi"),
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
             }
@@ -313,14 +314,14 @@ namespace QuanLyHangHoa.ViewModels
             {
                 LoadData();
                 System.Windows.MessageBox.Show(
-                    ex.Message,
-                    "Dữ liệu không còn tồn tại",
+                    Loc.Message(ex.Message),
+                    Loc.T("Dữ liệu không còn tồn tại"),
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
             }
             catch (Exception)
             {
-                System.Windows.MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
         }
 
@@ -373,11 +374,11 @@ namespace QuanLyHangHoa.ViewModels
                         var worksheet = workbook.Worksheets.Add("Users");
 
                         // Headers
-                        worksheet.Cell(1, 1).Value = "Tên đầy đủ";
-                        worksheet.Cell(1, 2).Value = "Tên tài khoản";
-                        worksheet.Cell(1, 3).Value = "Vai trò";
-                        worksheet.Cell(1, 4).Value = "Ngày tạo";
-                        worksheet.Cell(1, 5).Value = "Trạng thái";
+                        worksheet.Cell(1, 1).Value = Loc.T("Tên đầy đủ");
+                        worksheet.Cell(1, 2).Value = Loc.T("Tên tài khoản");
+                        worksheet.Cell(1, 3).Value = Loc.T("Vai trò");
+                        worksheet.Cell(1, 4).Value = Loc.T("Ngày tạo");
+                        worksheet.Cell(1, 5).Value = Loc.T("Trạng thái");
 
                         var headerRange = worksheet.Range(1, 1, 1, 5);
                         headerRange.Style.Font.Bold = true;
@@ -390,18 +391,18 @@ namespace QuanLyHangHoa.ViewModels
                             worksheet.Cell(i + 2, 2).Value = Users[i].Username;
                             worksheet.Cell(i + 2, 3).Value = Users[i].RoleCode;
                             worksheet.Cell(i + 2, 4).Value = Users[i].CreatedAt.ToString("dd/MM/yyyy HH:mm");
-                            worksheet.Cell(i + 2, 5).Value = Users[i].IsActive ? "Hoạt động" : "Dừng";
+                            worksheet.Cell(i + 2, 5).Value = Users[i].IsActive ? Loc.T("Hoạt động") : Loc.T("Dừng");
                         }
 
                         worksheet.Columns().AdjustToContents();
                         workbook.SaveAs(saveFileDialog.FileName);
                     }
-                    System.Windows.MessageBox.Show("Xuất file Excel thành công!", "Thông báo", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    System.Windows.MessageBox.Show(Loc.T("Xuất file Excel thành công!"), Loc.T("Thông báo"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"Lỗi khi xuất Excel: {ex.Message}", "Lỗi", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.Format("Lỗi khi xuất Excel: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
         }
     }

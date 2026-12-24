@@ -1,6 +1,7 @@
 <Window x:Class="QuanLyHangHoa.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -59,55 +60,55 @@
                 <!-- Navigation Menu §6.1 -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
                     <StackPanel Margin="8,0">
-                        <RadioButton Content="Dashboard" Tag="ViewDashboardOutline" Style="{StaticResource SidebarItemStyle}" IsChecked="True" Command="{Binding OpenDashboardCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.120adc28a8f8}" Tag="ViewDashboardOutline" Style="{StaticResource SidebarItemStyle}" IsChecked="True" Command="{Binding OpenDashboardCommand}"/>
 
-                        <TextBlock Text="DANH MỤC" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Loại sản phẩm" Tag="TagOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenCategoryViewCommand}"/>
-                        <RadioButton Content="Thương hiệu" Tag="Domain" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenBrandViewCommand}"/>
-                        <RadioButton Content="Đơn vị tính" Tag="CubeOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenUnitViewCommand}"/>
-                        <RadioButton Content="Nhà cung cấp" Tag="HandshakeOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenSupplierViewCommand}"/>
-                        <RadioButton Content="Khách hàng" Tag="AccountGroupOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenCustomerViewCommand}"/>
+                        <TextBlock Text="{loc:Tr Key=shell.1ea2461961bb}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.438b22621387}" Tag="TagOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenCategoryViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.39fd58220285}" Tag="Domain" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenBrandViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.6af0c374d074}" Tag="CubeOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenUnitViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.039d667495cd}" Tag="HandshakeOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenSupplierViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.fb2a8cd3ec8a}" Tag="AccountGroupOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenCustomerViewCommand}"/>
 
-                        <TextBlock Text="SẢN PHẨM" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Danh sách sản phẩm" Tag="PackageVariant" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductViewCommand}"/>
-                        <RadioButton Content="Đơn vị quy đổi" Tag="SwapHorizontal" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductUnitViewCommand}"/>
-                        <RadioButton Content="Quản lý Serial" Tag="BarcodeScan" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductSerialViewCommand}"/>
+                        <TextBlock Text="{loc:Tr Key=shell.f1ec73b3ccdf}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.9ba23f0e6b4a}" Tag="PackageVariant" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.c240d6630848}" Tag="SwapHorizontal" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductUnitViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.5a1d64ba2705}" Tag="BarcodeScan" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenProductSerialViewCommand}"/>
 
-                        <TextBlock Text="KHO" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Nhập kho" Tag="ArrowDownBold" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockInViewCommand}"
+                        <TextBlock Text="{loc:Tr Key=shell.f287306ad876}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.baac5c24e7a6}" Tag="ArrowDownBold" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockInViewCommand}"
                                      Visibility="{Binding CanAccessStockIn, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Xuất kho" Tag="ArrowUpBold" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockOutViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.d121ba4872bc}" Tag="ArrowUpBold" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockOutViewCommand}"
                                      Visibility="{Binding CanAccessStockOut, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Chuyển kho" Tag="SwapHorizontal" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockTransferViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.a9dc836fea1d}" Tag="SwapHorizontal" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockTransferViewCommand}"
                                      Visibility="{Binding CanAccessStockTransfer, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Tồn kho" Tag="ChartBar" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenInventoryViewCommand}"/>
-                        <RadioButton Content="Nhập tồn đầu kỳ" Tag="DatabaseImport" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenOpeningBalanceImportViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.aa3ec007f15d}" Tag="ChartBar" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenInventoryViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.b8071b296882}" Tag="DatabaseImport" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenOpeningBalanceImportViewCommand}"
                                      Visibility="{Binding CanAccessStockAdjustment, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <!-- <RadioButton Content="Điều chỉnh kho" Tag="Tune" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockAdjustmentViewCommand}"/> -->
-                        <RadioButton Content="Kiểm kê" Tag="ClipboardCheckOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockCountViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.c57dc092ed7e}" Tag="ClipboardCheckOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenStockCountViewCommand}"
                                      Visibility="{Binding CanAccessStockAdjustment, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                        <TextBlock Text="HÓA ĐƠN" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Hóa đơn mua" Tag="CartOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenPurchaseInvoiceViewCommand}"
+                        <TextBlock Text="{loc:Tr Key=shell.2056ed633fe3}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.f33d96ab0dfc}" Tag="CartOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenPurchaseInvoiceViewCommand}"
                                      Visibility="{Binding CanAccessPurchaseInvoices, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Hóa đơn bán" Tag="FileDocumentOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenSalesInvoiceViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.efcf309e6671}" Tag="FileDocumentOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenSalesInvoiceViewCommand}"
                                      Visibility="{Binding CanAccessSalesInvoices, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                        <TextBlock Text="BẢO HÀNH" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Quyền bảo hành" Tag="ShieldCheckOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenWarrantyCoverageViewCommand}"
+                        <TextBlock Text="{loc:Tr Key=shell.b3ef96153abe}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.dcf3de2a6bf2}" Tag="ShieldCheckOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenWarrantyCoverageViewCommand}"
                                      Visibility="{Binding CanAccessWarranty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Quản lý bảo hành" Tag="WrenchOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenWarrantyViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.d39cdb891107}" Tag="WrenchOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenWarrantyViewCommand}"
                                      Visibility="{Binding CanAccessWarranty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                        <TextBlock Text="HỆ THỐNG" Style="{StaticResource SidebarSectionHeader}"/>
-                        <RadioButton Content="Báo cáo" Tag="ChartBoxOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenReportViewCommand}"
+                        <TextBlock Text="{loc:Tr Key=shell.1beae08eb43f}" Style="{StaticResource SidebarSectionHeader}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.4313a744536a}" Tag="ChartBoxOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenReportViewCommand}"
                                      Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Người dùng" Tag="AccountMultipleOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenAppUserViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.9e9519eb042d}" Tag="AccountMultipleOutline" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenAppUserViewCommand}"
                                      Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Nhật ký hệ thống" Tag="ShieldCheck" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenAuditLogViewCommand}"
+                        <RadioButton Content="{loc:Tr Key=shell.860e5baefe84}" Tag="ShieldCheck" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenAuditLogViewCommand}"
                                      Visibility="{Binding CanViewLogs, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <RadioButton Content="Đổi mật khẩu" Tag="KeyVariant" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenChangePasswordViewCommand}"/>
-                        <RadioButton Content="Cập nhật WarePro" Tag="Update" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenUpdateViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.4598a6662fd1}" Tag="KeyVariant" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenChangePasswordViewCommand}"/>
+                        <RadioButton Content="{loc:Tr Key=shell.8999c396ffe7}" Tag="Update" Style="{StaticResource SidebarItemStyle}" Command="{Binding OpenUpdateViewCommand}"/>
 
                         <Border Height="20"/>
                     </StackPanel>
@@ -127,9 +128,9 @@
                         <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center"
                                     Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                             <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="{StaticResource SidebarTextBrush}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding CurrentUser.RoleCode}" Foreground="{StaticResource SidebarMutedTextBrush}" FontWeight="Medium" FontSize="11"/>
+                            <TextBlock Text="{loc:Display Path=CurrentUser.RoleCode}" Foreground="{StaticResource SidebarMutedTextBrush}" FontWeight="Medium" FontSize="11"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Width="30" Height="30" Foreground="{StaticResource SidebarTextBrush}" Command="{Binding LogoutCommand}" ToolTip="Đăng xuất">
+                        <Button Grid.Column="2" Width="30" Height="30" Foreground="{StaticResource SidebarTextBrush}" Command="{Binding LogoutCommand}" ToolTip="{loc:Tr Key=shell.c9e0facd692a}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignIconButton}">
                                     <Style.Triggers>
@@ -171,7 +172,7 @@
                                 Width="40" Height="40" Margin="-8,0,16,0"
                                 Foreground="{StaticResource PrimaryPurpleBrush}"
                                 Command="{Binding ToggleSidebarCommand}"
-                                ToolTip="Thu gọn/Mở rộng menu">
+                                ToolTip="{loc:Tr Key=shell.bee6c52fb7fc}">
                             <materialDesign:PackIcon Kind="Menu" Width="24" Height="24"/>
                         </Button>
                         
@@ -182,15 +183,16 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <loc:LanguagePicker Margin="0,0,12,0"/>
                         <Button Command="{Binding OpenUpdateViewCommand}"
                                 Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 Padding="10,4" Margin="0,0,12,0" BorderThickness="0"
                                 Background="{StaticResource AppTertiaryBrush}"
-                                Foreground="White" ToolTip="Mở bản cập nhật WarePro">
+                                Foreground="White" ToolTip="{loc:Tr Key=shell.5b7a757dbda2}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Update" Width="16" Height="16"
                                                          VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock Text="Có cập nhật" FontSize="12" FontWeight="SemiBold"
+                                <TextBlock Text="{loc:Tr Key=shell.ae714fcb85cf}" FontSize="12" FontWeight="SemiBold"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>

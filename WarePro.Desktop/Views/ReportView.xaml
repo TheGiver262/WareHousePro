@@ -1,6 +1,6 @@
 <UserControl x:Class="QuanLyHangHoa.Views.ReportView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -25,22 +25,22 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <materialDesign:PackIcon Kind="ChartBoxOutline" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="BÁO CÁO PHÂN TÍCH KHO &amp; TÀI CHÍNH" Style="{StaticResource TypographyH1}"/>
-                        <TextBlock Text="Hệ thống báo cáo đa chiều: Doanh số, Xuất-Nhập-Tồn, Sổ kho chi tiết và Truy vết sản phẩm" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Tr Key=finance.218a55b63bb1}" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=finance.0b2bcad567a5}" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
                     </StackPanel>
                 </StackPanel>
                 
                 <!-- Bộ lọc thời gian dùng chung -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <DatePicker Width="150" materialDesign:HintAssist.Hint="Từ ngày" SelectedDate="{Binding FromDate}" 
+                    <DatePicker Width="150" materialDesign:HintAssist.Hint="{loc:Tr Key=finance.695f892aecf7}" SelectedDate="{Binding FromDate}"
                                 Style="{StaticResource AppDatePickerStyle}" Height="40" Margin="0,0,12,0"/>
-                    <DatePicker Width="150" materialDesign:HintAssist.Hint="Đến ngày" SelectedDate="{Binding ToDate}" 
+                    <DatePicker Width="150" materialDesign:HintAssist.Hint="{loc:Tr Key=finance.d650a93468b8}" SelectedDate="{Binding ToDate}"
                                 Style="{StaticResource AppDatePickerStyle}" Height="40" Margin="0,0,12,0"/>
                     <Button Command="{Binding RefreshCommand}" 
                             Style="{StaticResource PrimaryButton}" Height="36" Padding="16,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="TẢI LẠI" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=finance.bcc941fbb180}" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -52,7 +52,7 @@
                         SelectedIndex="{Binding ActiveTabIndex}">
                 
                 <!-- TAB 1: GIÁ TRỊ HÓA ĐƠN -->
-                <TabItem Header="GIÁ TRỊ HÓA ĐƠN" FontSize="13" FontWeight="SemiBold">
+                <TabItem Header="{loc:Tr Key=finance.434780c21587}" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Cards -->
@@ -71,25 +71,25 @@
 
                             <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG HÓA ĐƠN BÁN" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.517a373967f0}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}"/>
                                     <TextBlock Text="{Binding TotalRevenue, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Hóa đơn bán trong kỳ, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.4e1517a5847e}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
 
                             <materialDesign:Card Grid.Column="1" Margin="8,0,8,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="CHÊNH LỆCH GIÁ TRỊ HÓA ĐƠN" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSuccessBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.91f113f11900}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSuccessBrush}"/>
                                     <TextBlock Text="{Binding TotalProfit, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AppSuccessBrush}" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Hóa đơn bán trừ hóa đơn mua, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.5a67ced095f7}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
 
                             <materialDesign:Card Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource AppCard}" Padding="16">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG HÓA ĐƠN MUA" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource DangerTextBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.daaebe7b8c6f}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource DangerTextBrush}"/>
                                     <TextBlock Text="{Binding TotalCost, StringFormat='{}{0:N0} đ'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}" Margin="0,8,0,0"/>
-                                    <TextBlock Text="Hóa đơn mua trong kỳ, gồm thuế" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.d396947f5cd0}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
                         </Grid>
@@ -101,7 +101,7 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Giá trị hóa đơn bán và mua (gồm thuế)" Style="{StaticResource TypographyH2}" Margin="0,0,0,8"/>
+                                <TextBlock Text="{loc:Tr Key=finance.c98d8842c451}" Style="{StaticResource TypographyH2}" Margin="0,0,0,8"/>
                                 <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueExpenseSeries}" XAxes="{Binding RevenueExpenseXAxes}"/>
                             </Grid>
                         </materialDesign:Card>
@@ -114,15 +114,15 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Border Padding="16,10" Background="{StaticResource AppSurfaceBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,0,0,1">
-                                    <TextBlock Text="Chi tiết giá trị hóa đơn theo ngày" Style="{StaticResource TypographyLabel}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.fac82bd6c2a7}" Style="{StaticResource TypographyLabel}"/>
                                 </Border>
                                 <DataGrid Grid.Row="1" ItemsSource="{Binding DailyReports}" AutoGenerateColumns="False" 
                                           CanUserAddRows="False" IsReadOnly="True" BorderThickness="0" RowHeight="40" Background="Transparent">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="NGÀY" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="HÓA ĐƠN BÁN" Binding="{Binding Revenue, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                        <DataGridTextColumn Header="HÓA ĐƠN MUA" Binding="{Binding Cost, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                        <DataGridTextColumn Header="CHÊNH LỆCH" Binding="{Binding Profit, StringFormat=N0}" Width="3*">
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.f65e64cc6f48}" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.98d382a71167}" Binding="{Binding Revenue, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.ce367a8e3d6f}" Binding="{Binding Cost, StringFormat=N0}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.36fa798a3232}" Binding="{Binding Profit, StringFormat=N0}" Width="3*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource AppSuccessBrush}"/>
@@ -138,7 +138,7 @@
                 </TabItem>
 
                 <!-- TAB 2: XUẤT NHẬP TỒN HÀNG HÓA -->
-                <TabItem ToolTip="Trị giá ước tính theo giá danh mục hiện tại, không phải giá vốn lịch sử." Header="BÁO CÁO XUẤT - NHẬP - TỒN" FontSize="13" FontWeight="SemiBold">
+                <TabItem ToolTip="{loc:Tr Key=finance.2aeef563e15e}" Header="{loc:Tr Key=finance.be1c62c0c63b}" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Filters -->
@@ -154,7 +154,7 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBox Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                     materialDesign:HintAssist.Hint="Tìm sản phẩm theo tên hoặc mã..."
+                                     materialDesign:HintAssist.Hint="{loc:Tr Key=finance.aa484f479e85}"
                                      Text="{Binding SearchProductText, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding RefreshCommand}"/>
@@ -162,13 +162,13 @@
                             </TextBox>
 
                             <ComboBox Grid.Column="1" Margin="0,0,12,0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Lọc theo danh mục..."
-                                      ItemsSource="{Binding Categories}" DisplayMemberPath="DisplayName"
-                                      SelectedItem="{Binding SelectedCategory}">
+                                      materialDesign:HintAssist.Hint="{loc:Tr Key=finance.15f988b05e70}"
+                                      ItemsSource="{Binding Categories}"
+                                      SelectedItem="{Binding SelectedCategory}"><ComboBox.ItemTemplate><DataTemplate><TextBlock><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding DisplayName}"/><Style.Triggers><DataTrigger Binding="{Binding Id}" Value="0"><Setter Property="Text" Value="{loc:Tr Key=finance.6365f0966110}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></DataTemplate></ComboBox.ItemTemplate>
                             </ComboBox>
 
                             <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Height="40" Command="{Binding RefreshCommand}">
-                                <TextBlock Text="LỌC HÀNG HÓA"/>
+                                <TextBlock Text="{loc:Tr Key=finance.f6dff092a7c9}"/>
                             </Button>
                         </Grid>
 
@@ -177,31 +177,31 @@
                             <DataGrid ItemsSource="{Binding StockInOutTonReports}" AutoGenerateColumns="False" 
                                       CanUserAddRows="False" IsReadOnly="True" BorderThickness="0" RowHeight="42" Background="Transparent">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="MÃ SẢN PHẨM" Binding="{Binding ProductCode}" Width="1.5*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                    <DataGridTextColumn Header="TÊN SẢN PHẨM" Binding="{Binding ProductName}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                    <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitName}" Width="0.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.860cb5fcc99c}" Binding="{Binding ProductCode}" Width="1.5*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.764a8e490aea}" Binding="{Binding ProductName}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.ad3e867c0f34}" Binding="{Binding UnitName}" Width="0.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
                                     
                                     <!-- Đầu kỳ -->
-                                    <DataGridTextColumn Header="SL ĐẦU" Binding="{Binding DauKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="TRỊ GIÁ ĐẦU" Binding="{Binding DauKyValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.a77c6ef6a3bf}" Binding="{Binding DauKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.601255e84b8e}" Binding="{Binding DauKyValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Nhập -->
-                                    <DataGridTextColumn Header="SL NHẬP" Binding="{Binding NhapQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="TRỊ GIÁ NHẬP" Binding="{Binding NhapValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.3c1dd6c096bc}" Binding="{Binding NhapQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.4032f9e93575}" Binding="{Binding NhapValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Xuất -->
-                                    <DataGridTextColumn Header="SL XUẤT" Binding="{Binding XuatQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="TRỊ GIÁ XUẤT" Binding="{Binding XuatValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.6476abfecc3d}" Binding="{Binding XuatQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.ec4401b25855}" Binding="{Binding XuatValue, StringFormat=N0}" Width="1.8*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
                                     
                                     <!-- Cuối kỳ -->
-                                    <DataGridTextColumn Header="SL CUỐI" Binding="{Binding CuoiKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*">
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.f5cde5fab557}" Binding="{Binding CuoiKyQty, StringFormat='{}{0:#,##0.##}'}" Width="1.2*">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="TRỊ GIÁ CUỐI" Binding="{Binding CuoiKyValue, StringFormat=N0}" Width="2*">
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.7abed55eb719}" Binding="{Binding CuoiKyValue, StringFormat=N0}" Width="2*">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -216,7 +216,7 @@
                 </TabItem>
 
                 <!-- TAB 3: THẺ KHO / SỔ KHO CHI TIẾT -->
-                <TabItem Header="NHẬT KÝ KHO" FontSize="13" FontWeight="SemiBold">
+                <TabItem Header="{loc:Tr Key=finance.eef3fe1c2af1}" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Selector & Summary Info -->
@@ -233,26 +233,26 @@
                             </Grid.ColumnDefinitions>
 
                             <ComboBox Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Chọn sản phẩm xem thẻ kho..."
+                                      materialDesign:HintAssist.Hint="{loc:Tr Key=finance.f354308d6f94}"
                                       ItemsSource="{Binding Products}" DisplayMemberPath="DisplayName"
                                       SelectedItem="{Binding SelectedProduct}">
                             </ComboBox>
 
                             <Button Grid.Column="1" Margin="0,0,16,0" Style="{StaticResource PrimaryButton}" Height="40" Command="{Binding RefreshCommand}">
-                                <TextBlock Text="XEM SỔ KHO"/>
+                                <TextBlock Text="{loc:Tr Key=finance.f5c41e87d217}"/>
                             </Button>
 
                             <!-- Thông tin tồn kỳ -->
                             <materialDesign:Card Grid.Column="2" Margin="0,0,8,0" Padding="10" Style="{StaticResource AppCard}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="TỒN ĐẦU KỲ" Style="{StaticResource TypographyLabel}" FontSize="10"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.a125c75beffd}" Style="{StaticResource TypographyLabel}" FontSize="10"/>
                                     <TextBlock Text="{Binding LedgerStartQty, StringFormat=N0}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
 
                             <materialDesign:Card Grid.Column="3" Padding="10" Style="{StaticResource AppCard}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="TỒN CUỐI KỲ" Style="{StaticResource TypographyLabel}" FontSize="10"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.a7bb9df21758}" Style="{StaticResource TypographyLabel}" FontSize="10"/>
                                     <TextBlock Text="{Binding LedgerEndQty, StringFormat=N0}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AppSecondaryBrush}"/>
                                 </StackPanel>
                             </materialDesign:Card>
@@ -266,32 +266,32 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Border Padding="16,10" Background="{StaticResource AppSurfaceBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,0,0,1">
-                                    <TextBlock Text="Nhật ký biến động chi tiết (Sắp xếp mới nhất trước)" Style="{StaticResource TypographyLabel}"/>
+                                    <TextBlock Text="{loc:Tr Key=finance.e38a6c674329}" Style="{StaticResource TypographyLabel}"/>
                                 </Border>
                                 <DataGrid Grid.Row="1" ItemsSource="{Binding LedgerReports}" AutoGenerateColumns="False" 
                                           CanUserAddRows="False" IsReadOnly="True" BorderThickness="0" RowHeight="40" Background="Transparent">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding Date, StringFormat='dd/MM/yyyy HH:mm'}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="SỐ CHỨNG TỪ" Binding="{Binding DocumentCode}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="LOẠI GIAO DỊCH" Binding="{Binding Purpose}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="ĐỐI TÁC" Binding="{Binding PartnerName}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                    <DataGridTextColumn Header="KHO" Binding="{Binding WarehouseName}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                    <DataGridTextColumn Header="NGƯỜI GHI" Binding="{Binding UserName}" Width="1.5*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
-                                        <DataGridTextColumn Header="SỐ LƯỢNG NHẬP" Binding="{Binding InQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.17fd6dbc04f5}" Binding="{Binding Date, StringFormat='dd/MM/yyyy HH:mm'}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.0f77aa6f89ef}" Binding="{Binding DocumentCode}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.3b265af2f0bd}" Binding="{Binding Purpose}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.21e5eb081476}" Binding="{Binding PartnerName}" Width="3*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.f287306ad876}" Binding="{Binding WarehouseName}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.feef6409fe10}" Binding="{Binding UserName}" Width="1.5*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnElementStyle}"/>
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.11cafe0de236}" Binding="{Binding InQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource AppSuccessBrush}"/>
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="SỐ LƯỢNG XUẤT" Binding="{Binding OutQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.916fb90ed6e4}" Binding="{Binding OutQty, StringFormat='{}{0:#,##0.##}'}" Width="1.5*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}"/>
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="TỒN LŨY KẾ" Binding="{Binding BalanceQty, StringFormat=N0}" Width="1.5*">
+                                        <DataGridTextColumn Header="{loc:Tr Key=finance.703e3221d2a6}" Binding="{Binding BalanceQty, StringFormat=N0}" Width="1.5*">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}">
                                                     <Setter Property="FontWeight" Value="SemiBold"/>
@@ -307,7 +307,7 @@
                 </TabItem>
 
                 <!-- TAB 4: TRUY VẾT LỊCH SỬ SERIAL -->
-                <TabItem Header="TRUY VẾT LỊCH SỬ SERIAL" FontSize="13" FontWeight="SemiBold">
+                <TabItem Header="{loc:Tr Key=finance.56b3f43fe99c}" FontSize="13" FontWeight="SemiBold">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- Search Filter -->
@@ -322,7 +322,7 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBox Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                     materialDesign:HintAssist.Hint="Nhập số Serial để tìm kiếm vòng đời..."
+                                     materialDesign:HintAssist.Hint="{loc:Tr Key=finance.5a5651122f9b}"
                                      Text="{Binding SearchSerialText, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding RefreshCommand}"/>
@@ -330,7 +330,7 @@
                             </TextBox>
 
                             <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Height="40" Command="{Binding RefreshCommand}">
-                                <TextBlock Text="TRUY VẾT SERIAL"/>
+                                <TextBlock Text="{loc:Tr Key=finance.7f64279aae5a}"/>
                             </Button>
                         </Grid>
 
@@ -340,16 +340,16 @@
                                       CanUserAddRows="False" IsReadOnly="True" BorderThickness="0" RowHeight="42" Background="Transparent">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="SERIAL / IMEI" Binding="{Binding SerialNumber}" Width="200" ElementStyle="{DynamicResource AppDataGridText}"/>
-                                    <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductName}" Width="*" ElementStyle="{DynamicResource AppDataGridText}"/>
-                                    <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding CurrentStatus}" Width="140" ElementStyle="{DynamicResource AppDataGridTextCenter}"/>
-                                    <DataGridTextColumn Header="KHO HIỆN TẠI" Binding="{Binding CurrentWarehouseName}" Width="180" ElementStyle="{DynamicResource AppDataGridText}"/>
-                                    <DataGridTextColumn Header="KHÁCH HÀNG" Binding="{Binding DisplayCustomerName}" Width="200" ElementStyle="{DynamicResource AppDataGridText}"/>
-                                    <DataGridTemplateColumn Header="THAO TÁC" Width="100">
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.f1ec73b3ccdf}" Binding="{Binding ProductName}" Width="*" ElementStyle="{DynamicResource AppDataGridText}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.090049da4179}" Binding="{loc:Display Path=CurrentStatus}" Width="140" ElementStyle="{DynamicResource AppDataGridTextCenter}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.fdaff10645d5}" Binding="{Binding CurrentWarehouseName}" Width="180" ElementStyle="{DynamicResource AppDataGridText}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=finance.6ccd74861a1a}" Binding="{Binding DisplayCustomerName}" Width="200" ElementStyle="{DynamicResource AppDataGridText}"/>
+                                    <DataGridTemplateColumn Header="{loc:Tr Key=finance.94990912fc25}" Width="100">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Style="{StaticResource ProMaxIconButtonStyle}"
                                                         Command="{Binding DataContext.ViewSerialTraceDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
-                                                        CommandParameter="{Binding}" ToolTip="Xem chi tiết">
+                                                        CommandParameter="{Binding}" ToolTip="{loc:Tr Key=finance.f6f88b0f5fb9}">
                                                     <materialDesign:PackIcon Kind="EyeOutline" Width="18" Height="18" Foreground="{StaticResource AppSecondaryBrush}"/>
                                                 </Button>
                                             </DataTemplate>

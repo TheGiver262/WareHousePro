@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using QuanLyHangHoa.Configuration;
 using QuanLyHangHoa.Services;
 using QuanLyHangHoa.Startup;
@@ -60,8 +61,8 @@ namespace QuanLyHangHoa
                     ready.SetException(failure);
                     CrashLogger.Write(failure, "SQL credential startup");
                     MessageBox.Show(
-                        $"{failure.UserMessage}\n\nMã lỗi: {failure.Code}",
-                        "WarePro chưa thể khởi động",
+                        Loc.Format("{0}\n\nMã lỗi: {1}", Loc.Message(failure.UserMessage), failure.Code),
+                        Loc.T("WarePro chưa thể khởi động"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
                     Shutdown(-1);
@@ -112,8 +113,8 @@ namespace QuanLyHangHoa
                 CrashLogger.Write(failure, "Application startup");
                 Trace.WriteLine($"[STARTUP] Failed after {startup.ElapsedMilliseconds} ms: {result.ErrorCode}");
                 MessageBox.Show(
-                    $"{result.UserMessage}\n\nMã lỗi: {result.ErrorCode}\nLog: {result.LogPath}",
-                    "WarePro chưa thể khởi động",
+                    Loc.Format("{0}\n\nMã lỗi: {1}\nLog: {2}", Loc.Message(result.UserMessage), result.ErrorCode, result.LogPath),
+                    Loc.T("WarePro chưa thể khởi động"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
                 Shutdown(-1);

@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System.Windows;
 using System.Windows.Input;
 
@@ -40,14 +41,14 @@ namespace QuanLyHangHoa.Views
         {
             if (string.IsNullOrWhiteSpace(Username))
             {
-                MessageBox.Show("Vui lòng nhập tên đăng nhập của tài xế.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập tên đăng nhập của tài xế."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 UsernameBox.Focus();
                 return;
             }
 
             if (string.IsNullOrEmpty(Password))
             {
-                MessageBox.Show("Vui lòng nhập mật khẩu của tài xế.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập mật khẩu của tài xế."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 PasswordBox.Focus();
                 return;
             }

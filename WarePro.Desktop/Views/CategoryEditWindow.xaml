@@ -1,8 +1,8 @@
-<Window x:Class="QuanLyHangHoa.Views.CategoryEditWindow"
+<Window xmlns:loc="clr-namespace:QuanLyHangHoa.Localization" x:Class="QuanLyHangHoa.Views.CategoryEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-        Title="{Binding WindowTitle}" Height="400" Width="450"
+        Title="{loc:Display Path=WindowTitle}" Height="400" Width="450"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent">
     
@@ -18,29 +18,29 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,24">
                 <materialDesign:PackIcon Kind="TagOutline" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                 <StackPanel Margin="16,0,0,0">
-                    <TextBlock Text="{Binding WindowTitle}" Style="{StaticResource TypographyH1}"/>
-                    <TextBlock Text="Cập nhật thông tin phân loại sản phẩm" Style="{StaticResource TypographyCaption}"/>
+                    <TextBlock Text="{loc:Display Path=WindowTitle}" Style="{StaticResource TypographyH1}"/>
+                    <TextBlock Text="{loc:Tr Key=inventory.80c3d8d7fe9d}" Style="{StaticResource TypographyCaption}"/>
                 </StackPanel>
             </StackPanel>
 
             <!-- Form -->
             <StackPanel Grid.Row="1">
-                <TextBlock Text="Mã danh mục" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                <TextBlock Text="{loc:Tr Key=inventory.a88c066bd043}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                 <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                         materialDesign:HintAssist.Hint="Nhập mã (ví dụ: CAT001)"
+                         materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.e20ae2616d6e}"
                          materialDesign:HintAssist.IsFloating="False"
                          MaxLength="50" Text="{Binding CategoryCode, UpdateSourceTrigger=PropertyChanged}"
                          Height="50" Margin="0,0,0,20"
                          IsReadOnly="{Binding IsEditMode}"/>
 
-                <TextBlock Text="Tên danh mục" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                <TextBlock Text="{loc:Tr Key=inventory.347e4b997b88}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                 <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                         materialDesign:HintAssist.Hint="Nhập tên hiển thị"
+                         materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.0eec62e870d3}"
                          materialDesign:HintAssist.IsFloating="False"
                          MaxLength="200" Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
                          Height="50" Margin="0,0,0,20"/>
 
-                <CheckBox Content="Hoạt động" 
+                <CheckBox Content="{loc:Tr Key=inventory.28086b8189bb}"
                           IsChecked="{Binding IsActive}"
                           Style="{StaticResource MaterialDesignCheckBox}"
                           Margin="0,0,0,10"/>
@@ -54,11 +54,11 @@
                 </Grid.ColumnDefinitions>
                 <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" 
                         Margin="0,0,8,0" Click="Cancel_Click" Height="32">
-                    <TextBlock Text="HUỶ BỎ" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=inventory.bb745c3d0261}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
                 <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" 
                         Margin="8,0,0,0" Click="Confirm_Click" IsEnabled="{Binding CanConfirm}" Height="32">
-                    <TextBlock Text="XÁC NHẬN" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=inventory.17c2f4c5ee1f}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
             </Grid>
         </Grid>

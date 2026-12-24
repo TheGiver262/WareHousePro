@@ -50,13 +50,25 @@ public class UpdateServiceTests : IDisposable
         Assert.Equal(UpdateCheckStatus.InvalidRelease, result.Status);
     }
 
+    [Theory]
+    [InlineData("1.1.0-beta.1", "1.0.0")]
+    [InlineData("1.1.0", "1.0.0-beta.1")]
+    [InlineData("1.1.0", "1.2.0")]
+    public async Task Stable_channel_rejects_prerelease_versions_or_impossible_minimum(string version,string minimum)
+    {
+        var release = CreateRelease(version);
+        release.Manifest.MinimumClientVersion=minimum;
+        var service = CreateService(new FakeReleaseClient(release));
+        Assert.Equal(UpdateCheckStatus.InvalidRelease,(await service.CheckAsync("1.0.0",5,true,default)).Status);
+    }
+
     [Fact]
     public async Task Automatic_check_runs_at_most_once_per_24_hours_but_manual_check_always_runs()
     {
         var client = new FakeReleaseClient(CreateRelease("1.1.0"));
         var state = new FakeUpdateStateStore
         {
-            State = new UpdateState { LastAutomaticCheckUtc = new DateTimeOffset(2026, 7, 16, 2, 0, 0, TimeSpan.Zero) }
+            State = new UpdateState { AutomaticUpdatesEnabled = true, LastAutomaticCheckUtc = new DateTimeOffset(2026, 7, 16, 2, 0, 0, TimeSpan.Zero) }
         };
         var service = CreateService(client, state, utcNow: new DateTimeOffset(2026, 7, 16, 3, 0, 0, TimeSpan.Zero));
 
@@ -69,9 +81,21 @@ public class UpdateServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Successful_automatic_check_is_throttled_across_service_restarts()
+    {
+        var at = new DateTimeOffset(2026,7,16,2,0,0,TimeSpan.Zero);
+        var state = new FakeUpdateStateStore { State = new UpdateState { AutomaticUpdatesEnabled = true } };
+        var client = new FakeReleaseClient(CreateRelease("1.1.0"));
+        Assert.Equal(UpdateCheckStatus.UpdateAvailable,(await CreateService(client,state,utcNow:at).CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.Equal(UpdateCheckStatus.Skipped,(await CreateService(client,state,utcNow:at.AddHours(1)).CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.Equal(UpdateCheckStatus.UpdateAvailable,(await CreateService(client,state,utcNow:at.AddHours(25)).CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.Equal(2,client.GetLatestCount);
+    }
+
+    [Fact]
     public async Task Offline_check_does_not_fail_the_compatible_application()
     {
-        var service = CreateService(new FakeReleaseClient(new HttpRequestException("offline")));
+        var service = CreateService(new FakeReleaseClient(new HttpRequestException("offline")), new FakeUpdateStateStore { State = new UpdateState { AutomaticUpdatesEnabled = true } });
 
         var result = await service.CheckAsync("1.0.0", 5, manual: false, CancellationToken.None);
 
@@ -137,6 +161,20 @@ public class UpdateServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Publisher_mismatch_and_schema_or_version_mismatch_are_rejected()
+    {
+        var bytes = "installer"u8.ToArray();
+        var release = CreateRelease("1.1.0",bytes);
+        var verifier = new FakeAuthenticodeVerifier(new(true,true,true,"DIFFERENT"));
+        var service=CreateService(new FakeReleaseClient(release,bytes), verifier:verifier);
+        Assert.Equal(UpdateCheckStatus.InvalidRelease,(await service.CheckAsync("1.0.0",99,true,default)).Status);
+        Assert.Equal(UpdateCheckStatus.NoUpdate,(await service.CheckAsync("1.2.0",5,true,default)).Status);
+        var candidate=(await service.CheckAsync("1.0.0",5,true,default)).Candidate!;
+        var error=await Assert.ThrowsAsync<UpdateSecurityException>(()=>service.DownloadAndPrepareAsync(candidate,_directory,default));
+        Assert.Equal("UPD-PUBLISHER-MISMATCH",error.Code);
+    }
+
+    [Fact]
     public async Task Cancellation_removes_the_partial_download()
     {
         var bytes = "installer"u8.ToArray();
@@ -152,17 +190,54 @@ public class UpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public void Launch_arguments_contain_only_safe_installer_switches_and_log_path()
+    public async Task Revoked_or_changed_cache_is_not_launched_and_can_be_downloaded_again()
+    {
+        var bytes = "installer QA"u8.ToArray();
+        var release = CreateRelease("1.1.0", bytes);
+        var client = new FakeReleaseClient(release, bytes);
+        var launcher = new FakeInstallerLauncher();
+        var service = CreateService(client, launcher: launcher);
+        var package = await service.DownloadAndPrepareAsync(new UpdateCandidate(release, false), _directory, default);
+        await File.WriteAllBytesAsync(package.InstallerPath, "installer XX"u8.ToArray());
+        Assert.Throws<UpdateSecurityException>(() => service.LaunchPreparedInstaller(package, Path.Combine(_directory,"update.log")));
+        Assert.Equal(string.Empty,launcher.FileName);
+        var repaired = await service.DownloadAndPrepareAsync(new UpdateCandidate(release, false), _directory, default);
+        service.LaunchPreparedInstaller(repaired,Path.Combine(_directory,"update.log"));
+        Assert.Equal(repaired.InstallerPath, launcher.FileName);
+    }
+
+    [Fact]
+    public async Task Off_prevents_service_automatic_check_and_offline_does_not_consume_successful_interval()
+    {
+        var state = new FakeUpdateStateStore();
+        var client = new FakeReleaseClient(CreateRelease("1.1.0"));
+        var service = CreateService(client, state);
+        Assert.Equal(UpdateCheckStatus.Skipped,(await service.CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.Equal(0,client.GetLatestCount);
+        state.State.AutomaticUpdatesEnabled = true;
+        var offline = CreateService(new FakeReleaseClient(new HttpRequestException("offline")), state);
+        Assert.Equal(UpdateCheckStatus.Offline,(await offline.CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.Null(state.State.LastAutomaticCheckUtc);
+        Assert.Equal(UpdateCheckStatus.UpdateAvailable,(await service.CheckAsync("1.0.0",5,false,default)).Status);
+        Assert.NotNull(state.State.LastAutomaticCheckUtc);
+    }
+
+    [Fact]
+    public async Task Launch_arguments_contain_only_safe_installer_switches_and_log_path()
     {
         var launcher = new FakeInstallerLauncher();
-        var service = CreateService(new FakeReleaseClient(CreateRelease("1.1.0")), launcher: launcher);
+        var bytes = "installer QA"u8.ToArray();
+        var release = CreateRelease("1.1.0", bytes);
+        var service = CreateService(new FakeReleaseClient(release, bytes), launcher: launcher);
+        var package = await service.DownloadAndPrepareAsync(new UpdateCandidate(release, false), _directory, default);
         var installer = Path.Combine(_directory, "WarePro-Setup-1.1.0.exe");
         var log = Path.Combine(_directory, "update.log");
 
-        service.LaunchPreparedInstaller(new PreparedUpdate("1.1.0", installer), log);
+        service.LaunchPreparedInstaller(package, log);
 
         Assert.Equal(installer, launcher.FileName);
-        Assert.Contains("/CLOSEAPPLICATIONS", launcher.Arguments, StringComparison.Ordinal);
+        Assert.Contains("/NOCLOSEAPPLICATIONS", launcher.Arguments, StringComparison.Ordinal);
+        Assert.DoesNotContain("/CLOSEAPPLICATIONS", launcher.Arguments, StringComparison.Ordinal);
         Assert.Contains("/NORESTART", launcher.Arguments, StringComparison.Ordinal);
         Assert.Contains("/WAREPROMODE=upgrade", launcher.Arguments, StringComparison.Ordinal);
         Assert.Contains("/TYPE=client", launcher.Arguments, StringComparison.Ordinal);

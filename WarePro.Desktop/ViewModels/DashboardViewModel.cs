@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -84,6 +85,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             _dashboardService = dashboardService;
             _mainViewModel = mainViewModel;
+            Loc.ObserveLanguage(OnLanguageChanged);
             IsLoading = true;
         }
 
@@ -122,6 +124,24 @@ namespace QuanLyHangHoa.ViewModels
         }
 
         // chuyển DTO service thành series/axis bind UI; không truy vấn database trong bước vẽ
+        private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            // Keep data, chart instances, axes and paints even for cached views.
+            RenameSeries(RevenueExpenseSeries, 0, "Hóa đơn bán");
+            RenameSeries(RevenueExpenseSeries, 1, "Hóa đơn mua");
+            RenameSeries(StockMovementSeries, 0, "Phiếu nhập");
+            RenameSeries(StockMovementSeries, 1, "Phiếu xuất");
+            RenameSeries(TopProductsSeries, 0, "Số lượng đã bán");
+        }
+
+        private static void RenameSeries(ISeries[] series, int index, string source)
+        {
+            if (index >= series.Length) return;
+            var translated = Loc.T(source);
+            if (!string.Equals(series[index].Name, translated, StringComparison.Ordinal))
+                series[index].Name = translated;
+        }
+
         private void UpdateCharts()
         {
             // 1. Biểu đồ doanh thu & chi phí (Bar Chart)
@@ -135,13 +155,13 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     new ColumnSeries<double>
                     {
-                        Name = "Hóa đơn bán",
+                        Name = Loc.T("Hóa đơn bán"),
                         Values = revenues,
                         Fill = new SolidColorPaint(SKColors.CornflowerBlue)
                     },
                     new ColumnSeries<double>
                     {
-                        Name = "Hóa đơn mua",
+                        Name = Loc.T("Hóa đơn mua"),
                         Values = expenses,
                         Fill = new SolidColorPaint(SKColors.Tomato)
                     }
@@ -172,7 +192,7 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     new LineSeries<double>
                     {
-                        Name = "Phiếu nhập",
+                        Name = Loc.T("Phiếu nhập"),
                         Values = stockIns,
                         Stroke = new SolidColorPaint(SKColors.MediumSeaGreen) { StrokeThickness = 3 },
                         Fill = null,
@@ -180,7 +200,7 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     new LineSeries<double>
                     {
-                        Name = "Phiếu xuất",
+                        Name = Loc.T("Phiếu xuất"),
                         Values = stockOuts,
                         Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 3 },
                         Fill = null,
@@ -245,7 +265,7 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     new RowSeries<double>
                     {
-                        Name = "Số lượng đã bán",
+                        Name = Loc.T("Số lượng đã bán"),
                         Values = solds,
                         Fill = new SolidColorPaint(new SKColor(37, 99, 235))
                     }

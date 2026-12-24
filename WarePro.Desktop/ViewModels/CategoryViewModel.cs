@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -112,12 +113,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
             }
@@ -151,13 +152,13 @@ namespace QuanLyHangHoa.ViewModels
 
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -175,14 +176,14 @@ namespace QuanLyHangHoa.ViewModels
 
             if (isUsed)
             {
-                MessageBox.Show($"Không thể xoá danh mục '{category.DisplayName}' vì đang có sản phẩm thuộc danh mục này.\n\nVui lòng chuyển trạng thái danh mục sang 'Dừng' nếu không còn sử dụng.", 
-                    "Không thể xoá", MessageBoxButton.OK, MessageBoxImage.Stop);
+                MessageBox.Show(Loc.Format("Không thể xoá danh mục '{0}' vì đang có sản phẩm thuộc danh mục này.\n\nVui lòng chuyển trạng thái danh mục sang 'Dừng' nếu không còn sử dụng.", category.DisplayName),
+                    Loc.T("Không thể xoá"), MessageBoxButton.OK, MessageBoxImage.Stop);
                 return;
             }
 
             // 2. Xác nhận xoá (nếu không có ràng buộc)
-            var result = MessageBox.Show($"Danh mục '{category.DisplayName}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn danh mục này?", 
-                "Xác nhận xoá", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show(Loc.Format("Danh mục '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn danh mục này?", category.DisplayName),
+                Loc.T("Xác nhận xoá"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             
             if (result == MessageBoxResult.Yes)
             {
@@ -197,12 +198,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -244,13 +245,13 @@ namespace QuanLyHangHoa.ViewModels
                         worksheet.Columns().AdjustToContents();
                         workbook.SaveAs(saveFileDialog.FileName);
                     }
-                    MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Xuất file Excel thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

@@ -1,6 +1,7 @@
 <UserControl x:Class="QuanLyHangHoa.Views.SettingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid Margin="{StaticResource PagePadding}">
@@ -12,37 +13,39 @@
             <materialDesign:Card Grid.Row="0" Style="{StaticResource AppCard}" Padding="{StaticResource Spacing.md}" Margin="{StaticResource Margin.Bottom.lg}">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="Settings" Width="28" Height="28" Foreground="{StaticResource AppTertiaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="CẤU HÌNH HỆ THỐNG" Style="{StaticResource TypographyH1}" Margin="{StaticResource Margin.Left.md}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Key=shell.ca5cd587763b}" Style="{StaticResource TypographyH1}" Margin="{StaticResource Margin.Left.md}" VerticalAlignment="Center"/>
                 </StackPanel>
             </materialDesign:Card>
 
             <materialDesign:Card Grid.Row="1" Style="{StaticResource AppCard}" Padding="{StaticResource Spacing.lg}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="600" HorizontalAlignment="Left">
+                        <TextBlock Text="{loc:Tr Key=shell.3778f8b6b42b}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <loc:LanguagePicker HorizontalAlignment="Left" Margin="0,0,0,20"/>
                         
-                        <TextBlock Text="THÔNG TIN CỬA HÀNG" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppTertiaryBrush}" Margin="{StaticResource Margin.Bottom.lg}"/>
+                        <TextBlock Text="{loc:Tr Key=shell.23a579c7bee2}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppTertiaryBrush}" Margin="{StaticResource Margin.Bottom.lg}"/>
                         
                         <TextBox Text="{Binding StoreName}" 
-                                 materialDesign:HintAssist.Hint="Tên cửa hàng / Công ty" FontSize="14" Margin="{StaticResource Margin.Bottom.md}"/>
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=shell.87961f4f2950}" FontSize="14" Margin="{StaticResource Margin.Bottom.md}"/>
                         
                         <TextBox Text="{Binding StoreAddress}" 
-                                 materialDesign:HintAssist.Hint="Địa chỉ liên hệ" FontSize="14" Margin="{StaticResource Margin.Bottom.md}"/>
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=shell.34b4ee197a13}" FontSize="14" Margin="{StaticResource Margin.Bottom.md}"/>
                         
                         <TextBox Text="{Binding StorePhone}" 
-                                 materialDesign:HintAssist.Hint="Số điện thoại" FontSize="14" Margin="{StaticResource Margin.Bottom.lg}"/>
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=shell.5f382a957510}" FontSize="14" Margin="{StaticResource Margin.Bottom.lg}"/>
 
                         <Separator Margin="{StaticResource Margin.Bottom.lg}" Background="{StaticResource AppBorderBrush}"/>
 
-                        <TextBlock Text="CẤU HÌNH HÓA ĐƠN" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppTertiaryBrush}" Margin="{StaticResource Margin.Bottom.lg}"/>
+                        <TextBlock Text="{loc:Tr Key=shell.246d51ebf7eb}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppTertiaryBrush}" Margin="{StaticResource Margin.Bottom.lg}"/>
                         
                         <TextBox Text="{Binding InvoiceFooter}" 
-                                 materialDesign:HintAssist.Hint="Lời chúc / Ghi chú chân trang hóa đơn" 
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=shell.780c459e5a63}"
                                  Height="100" TextWrapping="Wrap" AcceptsReturn="True" FontSize="14" Margin="{StaticResource Margin.Bottom.lg}"/>
 
                         <Button Command="{Binding SaveSettingsCommand}" 
                                 Style="{StaticResource PrimaryButton}"
                                 HorizontalAlignment="Left" Height="32">
-                            <TextBlock Text="LƯU CẤU HÌNH" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=shell.a6a72bede448}" Style="{StaticResource TypographyButtonText}"/>
                         </Button>
                     </StackPanel>
                 </ScrollViewer>

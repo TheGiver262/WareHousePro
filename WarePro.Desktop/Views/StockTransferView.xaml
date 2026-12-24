@@ -1,4 +1,4 @@
-<UserControl x:Class="QuanLyHangHoa.Views.StockTransferView"
+<UserControl xmlns:loc="clr-namespace:QuanLyHangHoa.Localization" x:Class="QuanLyHangHoa.Views.StockTransferView"
              x:Name="RootStockTransferView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -11,7 +11,7 @@
 
     <Grid Background="{StaticResource AppBackgroundBrush}">
         <TextBlock Panel.ZIndex="10"
-                   Text="{Binding WriteStatus}"
+                   Text="{loc:Display Path=WriteStatus}"
                    Style="{StaticResource TypographyCaption}"
                    Foreground="{StaticResource AppSecondaryBrush}"
                    HorizontalAlignment="Center"
@@ -37,15 +37,15 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <materialDesign:PackIcon Kind="SwapHorizontal" Width="32" Height="32" Foreground="{StaticResource AppTertiaryBrush}" VerticalAlignment="Center"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="CHUYỂN KHO NỘI BỘ" Style="{StaticResource TypographyH1}"/>
-                        <TextBlock Text="Điều chuyển hàng hóa giữa các kho trong hệ thống" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.75333f7832da}" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.11d9dc568567}" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding CreateNewCommand}" Style="{StaticResource PrimaryButton}" Height="36">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Plus" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="TẠO PHIẾU MỚI" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.7ffc1c18348b}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -64,8 +64,8 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                            <TextBlock Text="TÌM KIẾM" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                            <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" materialDesign:HintAssist.Hint="Mã phiếu, ghi chú..."
+                            <TextBlock Text="{loc:Tr Key=inventory.3994c0269fc6}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.f931e43ad320}"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding LoadDataCommand}"/>
@@ -74,32 +74,32 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="0,0,16,0">
-                            <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.090049da4179}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <ComboBox Style="{StaticResource AppComboBoxStyle}" Height="40"
                                       ItemsSource="{Binding AvailableStatuses}"
                                       SelectedItem="{Binding SelectedStatus, UpdateSourceTrigger=PropertyChanged}"
-                                      materialDesign:HintAssist.Hint="Tất cả trạng thái"/>
+                                      materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.53b0861c2ee8}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Path=.}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
                             <Button Command="{Binding LoadDataCommand}"
                                     Style="{StaticResource AppRefreshButton}"
                                     Height="40" Margin="0,0,8,0"
-                                    ToolTip="Tải dữ liệu">
+                                    ToolTip="{loc:Tr Key=inventory.af1bf322305d}">
                                 <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
                             </Button>
                             <Button Style="{StaticResource AppRefreshButton}"
                                     Command="{Binding ResetFilterCommand}"
                                     Height="40"
                                     Margin="0,0,8,0"
-                                    ToolTip="Làm mới bộ lọc">
+                                    ToolTip="{loc:Tr Key=inventory.33cfb6b11d27}">
                                 <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
                             </Button>
                             <Button Style="{StaticResource AppExcelButton}"
                                     Command="{Binding ExportExcelCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="FileExcelOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="XUẤT EXCEL" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.f99d5203a37a}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -115,77 +115,77 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
-                    <DataGrid Grid.Row="0" ItemsSource="{Binding StockTransferList}" 
+                    <DataGrid Grid.Row="0" HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding StockTransferList}"
                               AutoGenerateColumns="False" CanUserAddRows="False" CanUserReorderColumns="False"
                               IsReadOnly="True" BorderThickness="0">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding DocumentCode}" Width="150" ElementStyle="{DynamicResource AppDataGridTextBold}">
+                            <DataGridTextColumn Binding="{Binding DocumentCode}" Width="150" MinWidth="145" ElementStyle="{DynamicResource AppDataGridTextBold}">
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="MÃ PHIẾU" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.976b1ec964a0}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Binding="{Binding FromWarehouse.DisplayName}" Width="*">
+                            <DataGridTextColumn Binding="{Binding FromWarehouse.DisplayName}" Width="*" MinWidth="180">
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="KHO ĐI" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.2a20d894c2ab}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Binding="{Binding ToWarehouse.DisplayName}" Width="*">
+                            <DataGridTextColumn Binding="{Binding ToWarehouse.DisplayName}" Width="*" MinWidth="205">
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="KHO ĐẾN" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.4173135c2ea6}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Binding="{Binding TransferDate, StringFormat='dd/MM/yyyy'}" Width="110" ElementStyle="{DynamicResource AppDataGridTextCenter}">
+                            <DataGridTextColumn Binding="{Binding TransferDate, StringFormat='dd/MM/yyyy'}" Width="140" MinWidth="132" ElementStyle="{DynamicResource AppDataGridTextCenter}">
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="NGÀY CHUYỂN" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.40606458f658}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Binding="{Binding TransporterUser.FullName}" Width="140">
+                            <DataGridTextColumn Binding="{Binding TransporterUser.FullName}" Width="140" MinWidth="120">
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="TruckOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="VẬN CHUYỂN" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.3148c2aba9ef}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Width="130" CellTemplate="{StaticResource InventoryStatusBadgeTemplate}">
+                            <DataGridTemplateColumn Width="130" MinWidth="130" CellTemplate="{StaticResource InventoryStatusBadgeTemplate}">
                                 <DataGridTemplateColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Key=inventory.090049da4179}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataGridTemplateColumn.Header>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="THAO TÁC" Width="120">
+                            <DataGridTemplateColumn Header="{loc:Tr Key=inventory.94990912fc25}" Width="120" MinWidth="120">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Button ToolTip="Xem chi tiết" Style="{StaticResource ProMaxIconButtonStyle}"
+                                            <Button ToolTip="{loc:Tr Key=inventory.f6f88b0f5fb9}" Style="{StaticResource ProMaxIconButtonStyle}"
                                                     Command="{Binding DataContext.ViewDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="EyeOutline" Width="20" Height="20" Foreground="{StaticResource AppPrimaryBrush}"/>
                                             </Button>
-                                            <Button ToolTip="Chỉnh sửa" Style="{StaticResource ProMaxIconButtonStyle}" Margin="4,0"
+                                            <Button ToolTip="{loc:Tr Key=inventory.7a77d7612e12}" Style="{StaticResource ProMaxIconButtonStyle}" Margin="4,0"
                                                     Command="{Binding DataContext.EditDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="PencilOutline" Width="20" Height="20" Foreground="{StaticResource AppSecondaryBrush}"/>
                                             </Button>
-                                            <Button ToolTip="Xóa phiếu nháp" Style="{StaticResource ProMaxIconButtonStyle}" Margin="4,0"
+                                            <Button ToolTip="{loc:Tr Key=inventory.149b600a0a8b}" Style="{StaticResource ProMaxIconButtonStyle}" Margin="4,0"
                                                     Command="{Binding DataContext.DeleteDocumentCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="20" Height="20" Foreground="{StaticResource AppErrorBrush}"/>
                                             </Button>
@@ -207,18 +207,18 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock FontSize="13" Foreground="{StaticResource AppSecondaryBrush}" Style="{StaticResource TypographyCaption}">
-                                    <Run Text="Tổng cộng: "/>
+                                    <Run Text="{loc:Tr Key=inventory.cc673f51273f}"/>
                                     <Run Text="{Binding TotalCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <Run Text=" phiếu"/>
+                                    <Run Text="{loc:Tr Key=inventory.00fd355c8814}"/>
                                 </TextBlock>
                                 <Border Width="1" Height="14" Background="{StaticResource AppBorderBrush}" Margin="12,0"/>
                                 <TextBlock FontSize="13" Foreground="{StaticResource AppSecondaryBrush}" Style="{StaticResource TypographyCaption}">
-                                    <Run Text="Bản nháp: "/>
+                                    <Run Text="{loc:Tr Key=inventory.bcbefe791520}"/>
                                     <Run Text="{Binding DraftCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                 </TextBlock>
                                 <Border Width="1" Height="14" Background="{StaticResource AppBorderBrush}" Margin="12,0"/>
                                 <TextBlock FontSize="13" Foreground="{StaticResource AppSecondaryBrush}" Style="{StaticResource TypographyCaption}">
-                                    <Run Text="Đã hoàn thành: "/>
+                                    <Run Text="{loc:Tr Key=inventory.1911fc0b16e1}"/>
                                     <Run Text="{Binding PostedCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource AppSuccessBrush}"/>
                                 </TextBlock>
                             </StackPanel>
@@ -252,9 +252,9 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <materialDesign:PackIcon Kind="SwapHorizontalBold" Width="32" Height="32" Foreground="{StaticResource AppTertiaryBrush}" VerticalAlignment="Center"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="CHI TIẾT PHIẾU CHUYỂN KHO" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.1a05818b3283}" Style="{StaticResource TypographyH1}"/>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding DocumentCode, StringFormat='Phiếu: {0}'}" Style="{StaticResource TypographyCaption}" Opacity="0.7" VerticalAlignment="Center"/>
+                            <TextBlock Style="{StaticResource TypographyCaption}" Opacity="0.7" VerticalAlignment="Center"><Run Text="{loc:Tr Key=inventory.63bf548a070e}"/><Run Text="{Binding DocumentCode}"/></TextBlock>
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InventoryStatusBadgeTemplate}" VerticalAlignment="Center" Margin="12,0,0,0"
                                             Visibility="{Binding IsDetailViewVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         </StackPanel>
@@ -266,7 +266,7 @@
                             Visibility="{Binding CanEdit, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="ContentSaveOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="LƯU NHÁP" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.5ba7a2ded886}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -275,7 +275,7 @@
                             Visibility="{Binding CanSubmit, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="SendCheckOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="GỬI DUYỆT" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.45d4a3032708}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -284,7 +284,7 @@
                             Visibility="{Binding CanApprove, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CheckDecagramOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Duyệt điều chuyển" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.27a9f4225e43}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -293,7 +293,7 @@
                             Visibility="{Binding CanReject, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CloseCircleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Từ chối" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.b61a0ebc42b8}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -302,7 +302,7 @@
                             Visibility="{Binding CanConfirmHandover, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="TruckDeliveryOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Xác nhận bàn giao" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.fe4a165066fb}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -311,7 +311,7 @@
                             Visibility="{Binding CanWithdrawHandover, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="UndoVariant" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Rút lại bàn giao" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.dd6d9fb87060}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -320,7 +320,7 @@
                             Visibility="{Binding CanAcceptCarrier, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="TruckCheckOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Xác nhận nhận bàn giao" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.dab37509b823}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -329,7 +329,7 @@
                             Visibility="{Binding CanReceive, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="PackageVariantClosedCheck" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Xác nhận nhận hàng" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.b77d060faedc}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -338,7 +338,7 @@
                             Visibility="{Binding CanRecordIncident, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="AlertCircleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Lập biên bản sự cố" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.ee5f8f92f7fd}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -347,7 +347,7 @@
                             Visibility="{Binding CanReturn, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="KeyboardReturn" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Trả về kho nguồn" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.8c86f0a8d50b}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -356,7 +356,7 @@
                             Visibility="{Binding CanReceiveReturn, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="ArchiveArrowDownOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Nhận hàng trả về" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.0540ee47cbb8}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
 
@@ -365,7 +365,7 @@
                             Visibility="{Binding CanCancel, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Cancel" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Hủy phiếu" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.317806ba4a60}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -431,7 +431,7 @@
                                             </materialDesign:PackIcon.Style>
                                         </materialDesign:PackIcon>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding StepTitle}" FontSize="12" FontWeight="SemiBold">
+                                            <TextBlock Text="{loc:Display Path=StepTitle}" FontSize="12" FontWeight="SemiBold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -482,42 +482,42 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                            <TextBlock Text="MÃ PHIẾU" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.976b1ec964a0}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <TextBox Style="{StaticResource DetailFormTextBoxStyle}" IsReadOnly="True"
                                      materialDesign:TextFieldAssist.HasClearButton="False"
                                      Text="{Binding DocumentCode}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                            <TextBlock Text="KHO ĐI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.2a20d894c2ab}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <ComboBox Style="{StaticResource DetailFormComboBoxStyle}" IsEnabled="{Binding CanEdit}"
                                       ItemsSource="{Binding AvailableWarehouses}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedFromWarehouse}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Margin="0,0,12,0">
-                            <TextBlock Text="KHO ĐẾN" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.4173135c2ea6}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <ComboBox Style="{StaticResource DetailFormComboBoxStyle}" IsEnabled="{Binding CanEdit}"
                                       ItemsSource="{Binding AvailableDestinationWarehouses}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedToWarehouse}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" Margin="0,0,12,0">
-                            <TextBlock Text="NGÀY CHUYỂN" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.40606458f658}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <DatePicker Style="{StaticResource DetailFormDatePickerStyle}" IsEnabled="{Binding CanEdit}" SelectedDate="{Binding TransferDate}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="4" Margin="0,0,12,0">
-                            <TextBlock Text="TÀI XẾ / VẬN CHUYỂN" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.724aebb78551}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <ComboBox Style="{StaticResource DetailFormComboBoxStyle}" IsEnabled="{Binding CanEdit}"
                                       ItemsSource="{Binding AvailableTransporters}" DisplayMemberPath="FullName" SelectedItem="{Binding SelectedTransporter}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="5" Margin="0,0,12,0">
-                            <TextBlock Text="SĐT TÀI XẾ" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.6e14dd075ea4}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <TextBox Style="{StaticResource DetailFormTextBoxStyle}" Text="{Binding TransporterPhone}" IsReadOnly="{Binding CanEdit, Converter={StaticResource InverseBooleanConverter}}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="6">
-                            <TextBlock Text="DỰ KIẾN ĐẾN" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.990f1fe07db0}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -540,7 +540,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="0,0,24,0">
-                            <TextBlock Text="GHI CHÚ" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Tr Key=inventory.6eec1f363b89}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                             <TextBox Style="{StaticResource DetailFormTextBoxStyle}" Text="{Binding Notes}" IsReadOnly="{Binding CanEdit, Converter={StaticResource InverseBooleanConverter}}"/>
                         </StackPanel>
 
@@ -548,7 +548,7 @@
                                 Visibility="{Binding CanEdit, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Plus" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="THÊM DÒNG" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Key=inventory.aafc400ed887}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -559,7 +559,7 @@
             <materialDesign:Card Grid.Row="3" Style="{StaticResource AppCard}" Padding="0">
                 <TabControl Background="Transparent">
                     <!-- Tab 1: Hàng hóa & Tổng hợp kết quả -->
-                    <TabItem Header="CHI TIẾT HÀNG HÓA &amp; KẾT QUẢ">
+                    <TabItem Header="{loc:Tr Key=inventory.a3d0a1714b81}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
@@ -574,7 +574,7 @@
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Width="*">
                                         <DataGridTemplateColumn.Header>
-                                            <TextBlock Text="SẢN PHẨM" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                            <TextBlock Text="{loc:Tr Key=inventory.f1ec73b3ccdf}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -587,7 +587,7 @@
 
                                     <DataGridTemplateColumn Width="120">
                                         <DataGridTemplateColumn.Header>
-                                            <TextBlock Text="ĐƠN VỊ" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                            <TextBlock Text="{loc:Tr Key=inventory.083b128f2725}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -600,7 +600,7 @@
 
                                     <DataGridTemplateColumn Width="120">
                                         <DataGridTemplateColumn.Header>
-                                            <TextBlock Text="SỐ LƯỢNG" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                            <TextBlock Text="{loc:Tr Key=inventory.a2081bf21059}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -613,7 +613,7 @@
 
                                     <DataGridTemplateColumn Width="180">
                                         <DataGridTemplateColumn.Header>
-                                            <TextBlock Text="SERIAL" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                            <TextBlock Text="{loc:Tr Key=inventory.1f2f95810b05}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -631,7 +631,7 @@
                                                                     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding SerialNumbers.Count}" Value="0">
-                                                                            <Setter Property="Text" Value="Chưa có Serial"/>
+                                                                            <Setter Property="Text" Value="{loc:Tr Key=inventory.2baa0eee26a7}"/>
                                                                             <Setter Property="FontStyle" Value="Italic"/>
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding IsSerialComplete}" Value="False">
@@ -659,7 +659,7 @@
 
                                     <DataGridTemplateColumn Width="140">
                                         <DataGridTemplateColumn.Header>
-                                            <TextBlock Text="THAO TÁC" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                            <TextBlock Text="{loc:Tr Key=inventory.94990912fc25}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -680,15 +680,15 @@
                                       BorderThickness="0" Background="Transparent" RowHeight="50" IsReadOnly="True"
                                       Visibility="{Binding CanEdit, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductDisplayName}" Width="*" FontWeight="SemiBold"/>
-                                    <DataGridTextColumn Header="ĐVT" Binding="{Binding UnitDisplayName}" Width="70"/>
-                                    <DataGridTextColumn Header="XUẤT" Binding="{Binding DispatchedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="80" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="ĐÃ NHẬN" Binding="{Binding ReceivedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="HÀNG HỎNG" Binding="{Binding DamagedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="95" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="THẤT LẠC" Binding="{Binding LostQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="HOÀN TRẢ" Binding="{Binding ReturnedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTextColumn Header="ĐANG CHUYỂN" Binding="{Binding RemainingInTransit, StringFormat='{}{0:#,##0.##}'}" Width="110" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
-                                    <DataGridTemplateColumn Header="SERIAL &amp; TRẠNG THÁI" Width="200">
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.f1ec73b3ccdf}" Binding="{Binding ProductDisplayName}" Width="*" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.ad3e867c0f34}" Binding="{Binding UnitDisplayName}" Width="70"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.8a2d4a0512d2}" Binding="{Binding DispatchedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="80" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.869dac328167}" Binding="{Binding ReceivedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.e90fa02434eb}" Binding="{Binding DamagedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="95" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.40623a0198d1}" Binding="{Binding LostQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.9afdba315ab1}" Binding="{Binding ReturnedQuantity, StringFormat='{}{0:#,##0.##}'}" Width="90" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.96d4bee03027}" Binding="{Binding RemainingInTransit, StringFormat='{}{0:#,##0.##}'}" Width="110" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnRightElementStyle}"/>
+                                    <DataGridTemplateColumn Header="{loc:Tr Key=inventory.c9be84fa0f59}" Width="200">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <ItemsControl ItemsSource="{Binding SerialSummary}">
@@ -707,42 +707,42 @@
                             <!-- Footer -->
                             <Border Grid.Row="1" Padding="20,12" Background="{StaticResource AppFooterBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,1,0,0">
                                 <TextBlock FontSize="13" Foreground="{StaticResource AppSecondaryBrush}" Style="{StaticResource TypographyCaption}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <Run Text="Tổng cộng: "/>
+                                    <Run Text="{loc:Tr Key=inventory.cc673f51273f}"/>
                                     <Run Text="{Binding Lines.Count, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <Run Text=" mặt hàng trong phiếu"/>
+                                    <Run Text="{loc:Tr Key=inventory.24aa2182d18f}"/>
                                 </TextBlock>
                             </Border>
                         </Grid>
                     </TabItem>
 
                     <!-- Tab 2: Lịch sử nhận hàng (Receipts) -->
-                    <TabItem Header="LỊCH SỬ NHẬN HÀNG">
+                    <TabItem Header="{loc:Tr Key=inventory.c5dcc1a5d95c}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Receipts}" AutoGenerateColumns="False" CanUserAddRows="False"
                                       BorderThickness="0" Background="Transparent" RowHeight="46" IsReadOnly="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="MÃ ĐỢT NHẬN" Binding="{Binding Id, StringFormat='#RC-{0}'}" Width="120" FontWeight="SemiBold"/>
-                                    <DataGridTextColumn Header="THỜI GIAN NHẬN" Binding="{Binding ReceivedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150"/>
-                                    <DataGridTextColumn Header="NGƯỜI NHẬN" Binding="{Binding Receiver.FullName}" Width="160"/>
-                                    <DataGridTextColumn Header="GHI CHÚ" Binding="{Binding Notes}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.f15c92d40b15}" Binding="{Binding Id, StringFormat='#RC-{0}'}" Width="120" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.539c3d8468b3}" Binding="{Binding ReceivedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.844b488bc2e2}" Binding="{Binding Receiver.FullName}" Width="160"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.6eec1f363b89}" Binding="{Binding Notes}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
                     </TabItem>
 
                     <!-- Tab 3: Biên bản sự cố (Incidents) -->
-                    <TabItem Header="BIÊN BẢN SỰ CỐ">
+                    <TabItem Header="{loc:Tr Key=inventory.a3f680d5f5c1}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Incidents}" AutoGenerateColumns="False" CanUserAddRows="False"
                                       BorderThickness="0" Background="Transparent" RowHeight="54" IsReadOnly="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="MÃ SỰ CỐ" Binding="{Binding Id, StringFormat='#INC-{0}'}" Width="100" FontWeight="SemiBold"/>
-                                    <DataGridTextColumn Header="LOẠI SỰ CỐ" Binding="{Binding Type}" Width="120"/>
-                                    <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="120" FontWeight="Bold"/>
-                                    <DataGridTextColumn Header="TÀI XẾ BÁO CÁO" Binding="{Binding ReportedTransporter.FullName}" Width="150"/>
-                                    <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding OccurredAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="140"/>
-                                    <DataGridTextColumn Header="MÔ TẢ" Binding="{Binding Description}" Width="*"/>
-                                    <DataGridTemplateColumn Header="BẰNG CHỨNG" Width="140">
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.c8397e3f7052}" Binding="{Binding Id, StringFormat='#INC-{0}'}" Width="100" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.25de7ee4face}" Binding="{loc:Display Path=Type}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.090049da4179}" Binding="{loc:Display Path=Status}" Width="120" FontWeight="Bold"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.3e1b687ccef1}" Binding="{Binding ReportedTransporter.FullName}" Width="150"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.17fd6dbc04f5}" Binding="{Binding OccurredAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="140"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.3cd7dda569b6}" Binding="{Binding Description}" Width="*"/>
+                                    <DataGridTemplateColumn Header="{loc:Tr Key=inventory.fe5b8126f864}" Width="140">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -752,16 +752,16 @@
                                                             Visibility="{Binding HasAttachments, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="ImageMultipleOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding Attachments.Count, StringFormat='{}Xem {0} ảnh'}" FontSize="11" VerticalAlignment="Center"/>
+                                                            <TextBlock FontSize="11" VerticalAlignment="Center"><Run Text="{loc:Tr Key=inventory.e7ed16f82c9f}"/><Run Text="{Binding Attachments.Count}"/><Run Text="{loc:Tr Key=inventory.60ffff84163b}"/></TextBlock>
                                                         </StackPanel>
                                                     </Button>
-                                                    <TextBlock Text="Không có ảnh" FontStyle="Italic" Foreground="{StaticResource TextDisabledBrush}" FontSize="11"
+                                                    <TextBlock Text="{loc:Tr Key=inventory.d3e6da95b4d5}" FontStyle="Italic" Foreground="{StaticResource TextDisabledBrush}" FontSize="11"
                                                                Visibility="{Binding HasAttachments, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="THAO TÁC DUYỆT" Width="170">
+                                    <DataGridTemplateColumn Header="{loc:Tr Key=inventory.fda5eb833452}" Width="170">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Grid HorizontalAlignment="Center">
@@ -771,18 +771,18 @@
                                                                     Visibility="{Binding DataContext.IsAdminOrManager, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                             <Button Command="{Binding DataContext.ApproveIncidentCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                                     CommandParameter="{Binding}" Style="{StaticResource PrimaryButton}" Height="30" Padding="8,0" Margin="0,0,6,0">
-                                                                <TextBlock Text="Duyệt" FontSize="11"/>
+                                                                <TextBlock Text="{loc:Tr Key=inventory.272ec77cad27}" FontSize="11"/>
                                                             </Button>
                                                             <Button Command="{Binding DataContext.RejectIncidentCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                                     CommandParameter="{Binding}" Style="{StaticResource AppDangerButton}" Height="30" Padding="8,0">
-                                                                <TextBlock Text="Từ chối" FontSize="11"/>
+                                                                <TextBlock Text="{loc:Tr Key=inventory.b61a0ebc42b8}" FontSize="11"/>
                                                             </Button>
                                                         </StackPanel>
-                                                        <TextBlock Text="Chờ quản lý duyệt" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"
+                                                        <TextBlock Text="{loc:Tr Key=inventory.5607b7991d16}" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"
                                                                    Visibility="{Binding DataContext.IsAdminOrManager, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
                                                     </StackPanel>
 
-                                                    <TextBlock Text="Đã xử lý" Foreground="{StaticResource TextDisabledBrush}" FontSize="11" VerticalAlignment="Center"
+                                                    <TextBlock Text="{loc:Tr Key=inventory.6023373b15b2}" Foreground="{StaticResource TextDisabledBrush}" FontSize="11" VerticalAlignment="Center"
                                                                Visibility="{Binding IsPending, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
                                                 </Grid>
                                             </DataTemplate>
@@ -794,15 +794,15 @@
                     </TabItem>
 
                     <!-- Tab 4: Nhật ký thao tác (Audit Logs) -->
-                    <TabItem Header="NHẬT KÝ THAO TÁC">
+                    <TabItem Header="{loc:Tr Key=inventory.8902df8cfe6a}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding AuditLogs}" AutoGenerateColumns="False" CanUserAddRows="False"
                                       BorderThickness="0" Background="Transparent" RowHeight="44" IsReadOnly="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding PerformedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="160"/>
-                                    <DataGridTextColumn Header="HÀNH ĐỘNG" Binding="{Binding ActionCode}" Width="200" FontWeight="SemiBold"/>
-                                    <DataGridTextColumn Header="NGƯỜI THỰC HIỆN" Binding="{Binding Performer.FullName}" Width="160"/>
-                                    <DataGridTextColumn Header="CHI TIẾT" Binding="{Binding AfterJson}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.17fd6dbc04f5}" Binding="{Binding PerformedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="160"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.e3af053e879f}" Binding="{loc:Display Path=ActionCode}" Width="200" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.7637a4fefa7d}" Binding="{Binding Performer.FullName}" Width="160"/>
+                                    <DataGridTextColumn Header="{loc:Tr Key=inventory.735d1990bf58}" Binding="{Binding AfterJson}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>

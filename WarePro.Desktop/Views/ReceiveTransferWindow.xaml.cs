@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -42,7 +43,7 @@ namespace QuanLyHangHoa.Views
 
         public ObservableCollection<SerialOptionItem> Serials { get; } = new();
         public List<int> SelectedSerialIds => Serials.Where(s => s.IsSelected).Select(s => s.Id).ToList();
-        public string SerialSelectionSummary => IsSerialTracked ? $"Đã chọn {SelectedSerialIds.Count}/{Serials.Count} serial" : string.Empty;
+        public string SerialSelectionSummary => IsSerialTracked ? Loc.Format("Đã chọn {0}/{1} serial", SelectedSerialIds.Count, Serials.Count) : string.Empty;
 
         public void UpdateSerialCount()
         {
@@ -126,7 +127,7 @@ namespace QuanLyHangHoa.Views
             var active = ReceivedLines;
             if (active.Count == 0)
             {
-                MessageBox.Show("Vui lòng nhập số lượng hoặc chọn Serial nhận lớn hơn 0 cho ít nhất một sản phẩm.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập số lượng hoặc chọn Serial nhận lớn hơn 0 cho ít nhất một sản phẩm."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -134,7 +135,7 @@ namespace QuanLyHangHoa.Views
             {
                 if (l.ReceivedQuantity > l.InTransitQuantity)
                 {
-                    MessageBox.Show($"Số lượng nhận cho {l.ProductName} ({l.ReceivedQuantity}) vượt quá số lượng đang chuyển ({l.InTransitQuantity}).", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Format("Số lượng nhận cho {0} ({1}) vượt quá số lượng đang chuyển ({2}).", l.ProductName, l.ReceivedQuantity, l.InTransitQuantity), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -142,7 +143,7 @@ namespace QuanLyHangHoa.Views
                 {
                     if (l.SelectedSerialIds.Count != (int)l.ReceivedQuantity)
                     {
-                        MessageBox.Show($"Số lượng serial được chọn ({l.SelectedSerialIds.Count}) không khớp với số lượng nhận ({l.ReceivedQuantity}) cho sản phẩm {l.ProductName}.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(Loc.Format("Số lượng serial được chọn ({0}) không khớp với số lượng nhận ({1}) cho sản phẩm {2}.", l.SelectedSerialIds.Count, l.ReceivedQuantity, l.ProductName), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
                 }
@@ -160,7 +161,7 @@ namespace QuanLyHangHoa.Views
 
         public PhysicalSerialSelectDialog(string productName, IEnumerable<SerialOptionItem> serials)
         {
-            Title = $"Chọn Serial - {productName}";
+            Title = Loc.Format("Chọn Serial - {0}", productName);
             Width = 450;
             Height = 420;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -183,7 +184,7 @@ namespace QuanLyHangHoa.Views
 
             var header = new TextBlock
             {
-                Text = $"Tích chọn các mã Serial thực tế đã tiếp nhận ({productName}):",
+                Text = Loc.Format("Tích chọn các mã Serial thực tế đã tiếp nhận ({0}):", productName),
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 0, 10)
             };
@@ -214,7 +215,7 @@ namespace QuanLyHangHoa.Views
 
             var selectAllBtn = new Button
             {
-                Content = "Chọn tất cả",
+                Content = Loc.T("Chọn tất cả"),
                 Margin = new Thickness(0, 0, 8, 0),
                 Height = 30,
                 Padding = new Thickness(10, 0, 10, 0)
@@ -223,7 +224,7 @@ namespace QuanLyHangHoa.Views
 
             var unselectAllBtn = new Button
             {
-                Content = "Bỏ chọn tất cả",
+                Content = Loc.T("Bỏ chọn tất cả"),
                 Margin = new Thickness(0, 0, 16, 0),
                 Height = 30,
                 Padding = new Thickness(10, 0, 10, 0)
@@ -232,7 +233,7 @@ namespace QuanLyHangHoa.Views
 
             var okBtn = new Button
             {
-                Content = "Xác nhận",
+                Content = Loc.T("Xác nhận"),
                 IsDefault = true,
                 Height = 30,
                 Padding = new Thickness(16, 0, 16, 0)

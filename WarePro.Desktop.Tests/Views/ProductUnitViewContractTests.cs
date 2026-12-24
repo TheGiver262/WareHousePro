@@ -2,6 +2,8 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
+using System.Xml.Linq;
+using QuanLyHangHoa.Localization;
 using QuanLyHangHoa.Models;
 using QuanLyHangHoa.Services;
 using QuanLyHangHoa.ViewModels;
@@ -50,8 +52,16 @@ public class ProductUnitViewContractTests
         Assert.Contains("SelectedValue=\"{Binding SelectedUnitId}\"", xaml);
         Assert.Contains("Text=\"{Binding ConversionFactor, UpdateSourceTrigger=PropertyChanged}\"", xaml);
         Assert.Contains("Command=\"{Binding SaveCommand}\"", xaml);
-        Assert.Contains("QU\u1EA2N L\u00DD \u0110\u01A0N V\u1ECA", xaml);
-        Assert.DoesNotContain("TH\u00CAM \u0110\u01A0N V\u1ECA", xaml);
+        var commandButton = XDocument.Parse(xaml).Descendants().Single(e =>
+            e.Name.LocalName == "Button" && (string?)e.Attribute("Command") == "{Binding OpenAddUnitWindowCommand}");
+        var caption = commandButton.Descendants().Single(e => e.Name.LocalName == "TextBlock");
+        Assert.Equal("{loc:Tr Key=inventory.35c05014c142}", (string?)caption.Attribute("Text"));
+        var locale = new Localizer(null);
+        locale.Language = "vi";
+        Assert.Equal("QUẢN LÝ ĐƠN VỊ", locale["inventory.35c05014c142"]);
+        Assert.DoesNotContain("THÊM ĐƠN VỊ", locale["inventory.35c05014c142"]);
+        locale.Language = "en";
+        Assert.Equal("MANAGE UNITS", locale["inventory.35c05014c142"]);
     }
 
     [Fact]

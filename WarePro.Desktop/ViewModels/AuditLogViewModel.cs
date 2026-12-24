@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -58,6 +59,12 @@ namespace QuanLyHangHoa.ViewModels
             _userService = new AppUserService(contextFactory);
             LoadMetadata();
             LoadLogs();
+            Loc.ObserveLanguage(OnLanguageChanged);
+        }
+
+        private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            DiffResult = GenerateDetailedResult(SelectedLog);
         }
 
         private void LoadMetadata()
@@ -109,7 +116,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (Logs == null || !Logs.Any())
             {
-                MessageBox.Show("Không có dữ liệu để xuất Excel.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Không có dữ liệu để xuất Excel."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -117,7 +124,7 @@ namespace QuanLyHangHoa.ViewModels
             {
                 Filter = "Excel Files (*.xlsx)|*.xlsx",
                 FileName = $"NhatKyHeThong_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx",
-                Title = "Xuất nhật ký hệ thống"
+                Title = Loc.T("Xuất nhật ký hệ thống")
             };
 
             if (saveFileDialog.ShowDialog() == true)
@@ -125,11 +132,11 @@ namespace QuanLyHangHoa.ViewModels
                 try
                 {
                     ExportLogsToExcel(Logs, saveFileDialog.FileName);
-                    MessageBox.Show("Xuất dữ liệu thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Xuất dữ liệu thành công!"), Loc.T("Thành công"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Lỗi khi xuất Excel: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Format("Lỗi khi xuất Excel: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -174,12 +181,12 @@ namespace QuanLyHangHoa.ViewModels
                 var oldLogs = _auditService.GetLogsBetween(ArchiveFromDate, ArchiveToDate);
                 if (!oldLogs.Any())
                 {
-                    MessageBox.Show($"Không có nhật ký nào từ {ArchiveFromDate:dd/MM/yyyy} đến {ArchiveToDate:dd/MM/yyyy} để lưu trữ.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.Format("Không có nhật ký nào từ {0:dd/MM/yyyy} đến {1:dd/MM/yyyy} để lưu trữ.", ArchiveFromDate, ArchiveToDate), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
-                var confirm = MessageBox.Show($"Tìm thấy {oldLogs.Count} bản ghi. Bạn có muốn xuất ra Excel sau đó xóa chúng khỏi hệ thống không?",
-                    "Xác nhận lưu trữ", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                var confirm = MessageBox.Show(Loc.Format("Tìm thấy {0} bản ghi. Bạn có muốn xuất ra Excel sau đó xóa chúng khỏi hệ thống không?", oldLogs.Count),
+                    Loc.T("Xác nhận lưu trữ"), MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                 if (confirm != MessageBoxResult.Yes) return;
 
@@ -188,7 +195,7 @@ namespace QuanLyHangHoa.ViewModels
                 {
                     Filter = "Excel Files (*.xlsx)|*.xlsx",
                     FileName = $"AuditLog_Archive_{ArchiveFromDate:yyyyMMdd}_{ArchiveToDate:yyyyMMdd}.xlsx",
-                    Title = "Lưu tệp nhật ký lưu trữ"
+                    Title = Loc.T("Lưu tệp nhật ký lưu trữ")
                 };
 
                 if (saveFileDialog.ShowDialog() != true) return;
@@ -208,13 +215,13 @@ namespace QuanLyHangHoa.ViewModels
                     _archiveOperationId.Value);
                 int count = manifest.RowCount;
                 ResetArchiveOperation();
-                MessageBox.Show($"Đã xuất tệp thành công và xóa {count} bản ghi nhật ký khỏi hệ thống.", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.Format("Đã xuất tệp thành công và xóa {0} bản ghi nhật ký khỏi hệ thống.", count), Loc.T("Thành công"), MessageBoxButton.OK, MessageBoxImage.Information);
                 IsArchiveDialogOpen = false;
                 LoadLogs();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi trong quá trình lưu trữ: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Format("Lỗi trong quá trình lưu trữ: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -231,13 +238,13 @@ namespace QuanLyHangHoa.ViewModels
 
             // Headers
             worksheet.Cell(1, 1).Value = "ID";
-            worksheet.Cell(1, 2).Value = "Thời gian";
-            worksheet.Cell(1, 3).Value = "Nhân viên";
-            worksheet.Cell(1, 4).Value = "Đối tượng";
-            worksheet.Cell(1, 5).Value = "ID Đối tượng";
-            worksheet.Cell(1, 6).Value = "Hành động";
-            worksheet.Cell(1, 7).Value = "Dữ liệu trước";
-            worksheet.Cell(1, 8).Value = "Dữ liệu sau";
+            worksheet.Cell(1, 2).Value = Loc.T("Thời gian");
+            worksheet.Cell(1, 3).Value = Loc.T("Nhân viên");
+            worksheet.Cell(1, 4).Value = Loc.T("Đối tượng");
+            worksheet.Cell(1, 5).Value = Loc.T("ID Đối tượng");
+            worksheet.Cell(1, 6).Value = Loc.T("Hành động");
+            worksheet.Cell(1, 7).Value = Loc.T("Dữ liệu trước");
+            worksheet.Cell(1, 8).Value = Loc.T("Dữ liệu sau");
 
             var headerRow = worksheet.Row(1);
             headerRow.Style.Font.Bold = true;
@@ -273,7 +280,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (value == null)
             {
-                DiffResult = "Chọn một bản ghi để xem chi tiết thay đổi.";
+                DiffResult = Loc.T("Chọn một bản ghi để xem chi tiết thay đổi.");
                 return;
             }
 
@@ -283,43 +290,43 @@ namespace QuanLyHangHoa.ViewModels
         // chuyển before/after JSON thành mô tả đọc được; dữ liệu gốc trong log không bị sửa
         private string GenerateDetailedResult(AuditLog? log)
         {
-            if (log == null) return "Chọn một bản ghi để xem chi tiết.";
+            if (log == null) return Loc.T("Chọn một bản ghi để xem chi tiết.");
 
             try
             {
-                var performerName = log.Performer?.FullName ?? "Hệ thống";
+                var performerName = log.Performer?.FullName ?? Loc.T("Hệ thống");
                 var actionCode = (log.ActionCode ?? "UNKNOWN").ToUpperInvariant();
 
                 string actionText = actionCode switch
                 {
-                    "CREATE" => "đã thêm mới",
-                    "UPDATE" => "đã chỉnh sửa",
-                    "DELETE" => "đã xoá",
-                    "DEACTIVATE" => "đã dừng hoạt động",
-                    "ACTIVATE" => "đã cho phép hoạt động",
-                    "LOGIN" => "đã đăng nhập",
-                    "LOGOUT" => "đã đăng xuất",
-                    "IMPORT" => "đã nhập",
-                    "POST" => "đã chốt sổ",
-                    _ => $"đã thực hiện thao tác {actionCode} trên"
+                    "CREATE" => Loc.T("đã thêm mới"),
+                    "UPDATE" => Loc.T("đã chỉnh sửa"),
+                    "DELETE" => Loc.T("đã xoá"),
+                    "DEACTIVATE" => Loc.T("đã dừng hoạt động"),
+                    "ACTIVATE" => Loc.T("đã cho phép hoạt động"),
+                    "LOGIN" => Loc.T("đã đăng nhập"),
+                    "LOGOUT" => Loc.T("đã đăng xuất"),
+                    "IMPORT" => Loc.T("đã nhập"),
+                    "POST" => Loc.T("đã chốt sổ"),
+                    _ => Loc.Format("đã thực hiện thao tác {0} trên", actionCode)
                 };
 
                 string entityNameText = log.EntityName switch
                 {
-                    "AppUser" => "tài khoản",
-                    "Product" => "sản phẩm",
-                    "Category" => "danh mục",
-                    "Customer" => "khách hàng",
-                    "Supplier" => "nhà cung cấp",
-                    "Brand" => "thương hiệu",
-                    "Warehouse" => "kho",
-                    "Unit" => "đơn vị tính",
-                    "PurchaseInvoice" => "đơn nhập hàng",
-                    "SalesInvoice" => "đơn bán hàng",
-                    "StockAdjustment" => "phiếu kiểm kho",
-                    "OpeningBalanceImport" => "tồn đầu kỳ từ file",
-                    "StockCountSession" => "phiên kiểm kê kho",
-                    _ => log.EntityName ?? "đối tượng"
+                    "AppUser" => Loc.T("tài khoản"),
+                    "Product" => Loc.T("sản phẩm"),
+                    "Category" => Loc.T("danh mục"),
+                    "Customer" => Loc.T("khách hàng"),
+                    "Supplier" => Loc.T("nhà cung cấp"),
+                    "Brand" => Loc.T("thương hiệu"),
+                    "Warehouse" => Loc.T("kho"),
+                    "Unit" => Loc.T("đơn vị tính"),
+                    "PurchaseInvoice" => Loc.T("đơn nhập hàng"),
+                    "SalesInvoice" => Loc.T("đơn bán hàng"),
+                    "StockAdjustment" => Loc.T("phiếu kiểm kho"),
+                    "OpeningBalanceImport" => Loc.T("tồn đầu kỳ từ file"),
+                    "StockCountSession" => Loc.T("phiên kiểm kê kho"),
+                    _ => log.EntityName ?? Loc.T("đối tượng")
                 };
 
                 // Try to find a descriptive name for the target entity
@@ -335,16 +342,16 @@ namespace QuanLyHangHoa.ViewModels
                 }
 
                 var sb = new StringBuilder();
-                sb.AppendLine($"{performerName} {actionText} {entityNameText}: {targetName}");
+                sb.AppendLine($"{performerName} {actionText} {entityNameText}: {(targetName == "không xác định" ? Loc.T(targetName) : targetName)}");
                 sb.AppendLine();
-                sb.AppendLine("--- CHI TIẾT ---");
+                sb.AppendLine(Loc.T("--- CHI TIẾT ---"));
                 sb.Append(GenerateDiff(log.BeforeJson, log.AfterJson));
 
                 return sb.ToString();
             }
             catch (Exception ex)
             {
-                return $"Lỗi khi hiển thị chi tiết: {ex.Message}";
+                return Loc.Format("Lỗi khi hiển thị chi tiết: {0}", Loc.Message(ex.Message));
             }
         }
 
@@ -373,16 +380,16 @@ namespace QuanLyHangHoa.ViewModels
         // so theo tên property để chỉ hiển thị field thay đổi thay vì hai khối JSON đầy đủ
         private string GenerateDiff(string? before, string? after)
         {
-            if (string.IsNullOrEmpty(before) && string.IsNullOrEmpty(after)) return "Không có dữ liệu chi tiết.";
-            if (string.IsNullOrEmpty(before)) return $"[THÊM MỚI]\n{FormatJson(after)}";
-            if (string.IsNullOrEmpty(after)) return $"[XÓA BỎ]\n{FormatJson(before)}";
+            if (string.IsNullOrEmpty(before) && string.IsNullOrEmpty(after)) return Loc.T("Không có dữ liệu chi tiết.");
+            if (string.IsNullOrEmpty(before)) return Loc.Format("[THÊM MỚI]\n{0}", FormatJson(after));
+            if (string.IsNullOrEmpty(after)) return Loc.Format("[XÓA BỎ]\n{0}", FormatJson(before));
 
             try
             {
                 var beforeDict = JsonSerializer.Deserialize<Dictionary<string, object>>(before!);
                 var afterDict = JsonSerializer.Deserialize<Dictionary<string, object>>(after!);
 
-                if (beforeDict == null || afterDict == null) return "Lỗi phân tích dữ liệu JSON.";
+                if (beforeDict == null || afterDict == null) return Loc.T("Lỗi phân tích dữ liệu JSON.");
 
                 var changes = new List<string>();
                 var allKeys = beforeDict.Keys.Union(afterDict.Keys);
@@ -398,11 +405,11 @@ namespace QuanLyHangHoa.ViewModels
                     }
                 }
 
-                return changes.Count > 0 ? string.Join("\n", changes) : "Không có thay đổi dữ liệu giữa hai phiên bản.";
+                return changes.Count > 0 ? string.Join("\n", changes) : Loc.T("Không có thay đổi dữ liệu giữa hai phiên bản.");
             }
             catch
             {
-                return "Lỗi khi so sánh dữ liệu JSON.";
+                return Loc.T("Lỗi khi so sánh dữ liệu JSON.");
             }
         }
 

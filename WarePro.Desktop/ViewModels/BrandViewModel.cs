@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
@@ -156,7 +157,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(EditBrandCode) || string.IsNullOrWhiteSpace(EditDisplayName))
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ Mã và Tên thương hiệu.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập đầy đủ Mã và Tên thương hiệu."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -207,12 +208,12 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (InventoryDomainException ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -232,14 +233,14 @@ namespace QuanLyHangHoa.ViewModels
 
             if (isUsed)
             {
-                MessageBox.Show($"Không thể xoá thương hiệu '{brand.DisplayName}' vì đang có sản phẩm thuộc thương hiệu này.\n\nVui lòng chuyển trạng thái thương hiệu sang 'Dừng' nếu không còn sử dụng.", 
-                    "Không thể xoá", MessageBoxButton.OK, MessageBoxImage.Stop);
+                MessageBox.Show(Loc.Format("Không thể xoá thương hiệu '{0}' vì đang có sản phẩm thuộc thương hiệu này.\n\nVui lòng chuyển trạng thái thương hiệu sang 'Dừng' nếu không còn sử dụng.", brand.DisplayName),
+                    Loc.T("Không thể xoá"), MessageBoxButton.OK, MessageBoxImage.Stop);
                 return;
             }
 
             // 2. Xác nhận xoá (nếu không có ràng buộc)
-            var result = MessageBox.Show($"Thương hiệu '{brand.DisplayName}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn thương hiệu này?", 
-                "Xác nhận xoá", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show(Loc.Format("Thương hiệu '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn thương hiệu này?", brand.DisplayName),
+                Loc.T("Xác nhận xoá"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             
             if (result == MessageBoxResult.Yes)
             {
@@ -261,12 +262,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -310,13 +311,13 @@ namespace QuanLyHangHoa.ViewModels
                         worksheet.Columns().AdjustToContents();
                         workbook.SaveAs(saveFileDialog.FileName);
                     }
-                    MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Xuất file Excel thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

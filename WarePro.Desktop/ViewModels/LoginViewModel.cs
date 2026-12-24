@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Threading.Tasks;
 using System.Windows;
@@ -87,7 +88,7 @@ namespace QuanLyHangHoa.ViewModels
                             var passwordVm = new ChangePasswordViewModel(result.User, () => new AppDbContext());
                             var passwordDialog = new Window
                             {
-                                Title = "Đổi mật khẩu bắt buộc",
+                                Title = Loc.T("Đổi mật khẩu bắt buộc"),
                                 Owner = currentWindow,
                                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                                 Width = 640,

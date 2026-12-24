@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -182,7 +183,7 @@ namespace QuanLyHangHoa.ViewModels
             catch (Exception ex)
             {
                 if (!cancellationToken.IsCancellationRequested && generation == Volatile.Read(ref _loadGeneration))
-                    LoadErrorMessage = ex.Message;
+                    LoadErrorMessage = Loc.Message(ex.Message);
             }
         }
 
@@ -222,19 +223,19 @@ namespace QuanLyHangHoa.ViewModels
                     selected.RowVersion,
                     _actorId,
                     operationId);
-                MessageBox.Show("Cập nhật thông tin bảo hành thành công!", "Thông báo");
+                MessageBox.Show(Loc.T("Cập nhật thông tin bảo hành thành công!"), Loc.T("Thông báo"));
                 IsDetailPanelOpen = false;
                 await LoadData();
             }
             catch (DatabaseWriteConflictException)
             {
-                MessageBox.Show("Thông tin bảo hành đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.", "Dữ liệu đã thay đổi");
+                MessageBox.Show(Loc.T("Thông tin bảo hành đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại."), Loc.T("Dữ liệu đã thay đổi"));
                 IsDetailPanelOpen = false;
                 await LoadData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi");
+                MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"));
             }
         }
 
@@ -242,7 +243,7 @@ namespace QuanLyHangHoa.ViewModels
         private async Task DeleteCoverageAsync(WarrantyCoverage coverage)
         {
             if (coverage == null) return;
-            if (MessageBox.Show("Xóa thông tin bảo hành này?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (MessageBox.Show(Loc.T("Xóa thông tin bảo hành này?"), Loc.T("Xác nhận"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             {
                 return;
             }
@@ -260,13 +261,13 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (DatabaseWriteConflictException)
             {
-                MessageBox.Show("Thông tin bảo hành đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.", "Dữ liệu đã thay đổi");
+                MessageBox.Show(Loc.T("Thông tin bảo hành đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại."), Loc.T("Dữ liệu đã thay đổi"));
                 IsDetailPanelOpen = false;
                 await LoadData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi");
+                MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"));
             }
         }
 

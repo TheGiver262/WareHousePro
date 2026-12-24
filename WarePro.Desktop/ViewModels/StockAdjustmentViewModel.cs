@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -157,7 +158,7 @@ namespace QuanLyHangHoa.ViewModels
                 value => IsWriting = value,
                 value => WriteStatus = value,
                 LoadData,
-                message => MessageBox.Show(message, "Lỗi"),
+                message => MessageBox.Show(Loc.Message(message), Loc.T("Lỗi")),
                 cancellationToken);
 
         public StockAdjustmentViewModel(AppUser currentUser, Func<AppDbContext>? contextFactory = null)
@@ -243,12 +244,12 @@ namespace QuanLyHangHoa.ViewModels
             if (item == null) return;
             if (!CanUserEdit)
             {
-                MessageBox.Show("Bạn không có quyền chỉnh sửa phiếu này.", "Thông báo");
+                MessageBox.Show(Loc.T("Bạn không có quyền chỉnh sửa phiếu này."), Loc.T("Thông báo"));
                 return;
             }
             if (!StockDocumentUiLifecycle.IsDraft(item.Status))
             {
-                MessageBox.Show("Chỉ có thể sửa phiếu nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Chỉ có thể sửa phiếu nháp."), Loc.T("Thông báo"));
                 return;
             }
             LoadForEditing(item.Id, true);
@@ -259,22 +260,22 @@ namespace QuanLyHangHoa.ViewModels
             if (document == null) return;
             if (!CanUserEdit)
             {
-                MessageBox.Show("Bạn không có quyền xóa phiếu này.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Bạn không có quyền xóa phiếu này."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (!StockDocumentUiLifecycle.IsDraft(document.Status))
             {
-                MessageBox.Show("Chỉ có thể xóa phiếu điều chỉnh ở trạng thái nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Chỉ có thể xóa phiếu điều chỉnh ở trạng thái nháp."), Loc.T("Thông báo"));
                 return;
             }
-            var confirm = MessageBox.Show($"Xóa vĩnh viễn phiếu điều chỉnh nháp {document.DocumentCode}?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var confirm = MessageBox.Show(Loc.Format("Xóa vĩnh viễn phiếu điều chỉnh nháp {0}?", document.DocumentCode), Loc.T("Xác nhận xóa"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
             var operationId = Guid.NewGuid();
             if (!await ExecuteWriteAsync(
                 async _ => await _adjustmentService.DeleteAsync(document.Id, document.RowVersion, _currentUser.Id, operationId, cancellationToken),
                 cancellationToken)) return;
             LoadData();
-            MessageBox.Show("Đã xóa phiếu điều chỉnh nháp.", "Thông báo");
+            MessageBox.Show(Loc.T("Đã xóa phiếu điều chỉnh nháp."), Loc.T("Thông báo"));
         }
         private bool CanDeleteDocument(StockAdjustment? document) =>
             document != null && CanUserEdit && StockDocumentUiLifecycle.IsDraft(document.Status);
@@ -347,7 +348,7 @@ namespace QuanLyHangHoa.ViewModels
 
             if (line.BaseQuantity <= 0 || line.BaseQuantity != decimal.Truncate(line.BaseQuantity))
             {
-                MessageBox.Show("Số lượng cơ sở của sản phẩm theo dõi serial phải là số nguyên dương.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Số lượng cơ sở của sản phẩm theo dõi serial phải là số nguyên dương."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -375,14 +376,14 @@ namespace QuanLyHangHoa.ViewModels
             if (serialNumbers.Count != expectedCount)
             {
                 MessageBox.Show(
-                    $"Sản phẩm {line.SelectedProduct.DisplayName} yêu cầu {expectedCount} serial, nhưng hiện có {serialNumbers.Count}.",
-                    "Cảnh báo");
+                    Loc.Format("Sản phẩm {0} yêu cầu {1} serial, nhưng hiện có {2}.", line.SelectedProduct.DisplayName, expectedCount, serialNumbers.Count),
+                    Loc.T("Cảnh báo"));
                 return;
             }
 
             if (serialNumbers.Distinct(StringComparer.OrdinalIgnoreCase).Count() != serialNumbers.Count)
             {
-                MessageBox.Show("Danh sách serial không được trùng lặp.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Danh sách serial không được trùng lặp."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -426,13 +427,13 @@ namespace QuanLyHangHoa.ViewModels
                     cancellationToken)) return;
                 _editingRowVersion = adj.RowVersion.ToArray();
                 DocumentCode = adj.DocumentCode;
-                MessageBox.Show("Đã lưu bản nháp.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã lưu bản nháp."), Loc.T("Thông báo"));
                 EditingId = adj.Id;
                 Status = adj.Status;
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -445,22 +446,22 @@ namespace QuanLyHangHoa.ViewModels
             var isDraft = StockDocumentUiLifecycle.IsDraft(Status);
             if (isDraft && !CanUserEdit)
             {
-                MessageBox.Show("Bạn không có quyền gửi duyệt phiếu.", "Thông báo");
+                MessageBox.Show(Loc.T("Bạn không có quyền gửi duyệt phiếu."), Loc.T("Thông báo"));
                 return;
             }
             if (!isDraft && (!IsAdminOrManager ||
                 (!StockDocumentUiLifecycle.IsPendingApproval(Status) && !StockDocumentUiLifecycle.IsApproved(Status))))
             {
-                MessageBox.Show("Bạn không có quyền duyệt và ghi sổ phiếu.", "Thông báo");
+                MessageBox.Show(Loc.T("Bạn không có quyền duyệt và ghi sổ phiếu."), Loc.T("Thông báo"));
                 return;
             }
 
             if (isDraft && !Validate()) return;
 
             var confirmMessage = isDraft && !IsAdminOrManager
-                ? "Bạn có chắc chắn muốn gửi duyệt phiếu điều chỉnh này? Sau khi gửi sẽ không thể chỉnh sửa."
-                : "Bạn có chắc chắn muốn duyệt và ghi sổ phiếu điều chỉnh này? Sau khi gửi duyệt sẽ không thể chỉnh sửa.";
-            var result = MessageBox.Show(confirmMessage, "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                ? Loc.T("Bạn có chắc chắn muốn gửi duyệt phiếu điều chỉnh này? Sau khi gửi sẽ không thể chỉnh sửa.")
+                : Loc.T("Bạn có chắc chắn muốn duyệt và ghi sổ phiếu điều chỉnh này? Sau khi gửi duyệt sẽ không thể chỉnh sửa.");
+            var result = MessageBox.Show(confirmMessage, Loc.T("Xác nhận"), MessageBoxButton.YesNo, MessageBoxImage.Question);
 
             if (result != MessageBoxResult.Yes) return;
 
@@ -504,7 +505,7 @@ namespace QuanLyHangHoa.ViewModels
                     Status = DocumentStatus.PendingApproval;
                     if (!IsAdminOrManager)
                     {
-                        MessageBox.Show("Đã gửi phiếu điều chỉnh chờ duyệt.", "Thông báo");
+                        MessageBox.Show(Loc.T("Đã gửi phiếu điều chỉnh chờ duyệt."), Loc.T("Thông báo"));
                         BackToList();
                         return;
                     }
@@ -526,12 +527,12 @@ namespace QuanLyHangHoa.ViewModels
                     },
                     cancellationToken)) return;
                 Status = DocumentStatus.Posted;
-                MessageBox.Show("Đã ghi sổ thành công.", "Thông báo");
+                MessageBox.Show(Loc.T("Đã ghi sổ thành công."), Loc.T("Thông báo"));
                 BackToList();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -577,12 +578,12 @@ namespace QuanLyHangHoa.ViewModels
                 if (saveDialog.ShowDialog() == true)
                 {
                     workbook.SaveAs(saveDialog.FileName);
-                    MessageBox.Show("Xuất Excel thành công!", "Thông báo");
+                    MessageBox.Show(Loc.T("Xuất Excel thành công!"), Loc.T("Thông báo"));
                 }
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi");
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"));
             }
         }
 
@@ -600,7 +601,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (!Lines.Any())
             {
-                MessageBox.Show("Vui lòng thêm ít nhất một dòng hàng.", "Cảnh báo");
+                MessageBox.Show(Loc.T("Vui lòng thêm ít nhất một dòng hàng."), Loc.T("Cảnh báo"));
                 return false;
             }
 
@@ -608,19 +609,19 @@ namespace QuanLyHangHoa.ViewModels
             {
                 if (line.SelectedProduct == null)
                 {
-                    MessageBox.Show("Vui lòng chọn sản phẩm cho tất cả các dòng.", "Cảnh báo");
+                    MessageBox.Show(Loc.T("Vui lòng chọn sản phẩm cho tất cả các dòng."), Loc.T("Cảnh báo"));
                     return false;
                 }
                 if (line.Quantity <= 0)
                 {
-                    MessageBox.Show($"Số lượng của sản phẩm {line.SelectedProduct.DisplayName} phải lớn hơn 0.", "Cảnh báo");
+                    MessageBox.Show(Loc.Format("Số lượng của sản phẩm {0} phải lớn hơn 0.", line.SelectedProduct.DisplayName), Loc.T("Cảnh báo"));
                     return false;
                 }
                 if (line.IsSerialTracked)
                 {
                     if (line.BaseQuantity != decimal.Truncate(line.BaseQuantity))
                     {
-                        MessageBox.Show($"Số lượng cơ sở của sản phẩm {line.SelectedProduct.DisplayName} phải là số nguyên.", "Cảnh báo");
+                        MessageBox.Show(Loc.Format("Số lượng cơ sở của sản phẩm {0} phải là số nguyên.", line.SelectedProduct.DisplayName), Loc.T("Cảnh báo"));
                         return false;
                     }
 
@@ -628,13 +629,13 @@ namespace QuanLyHangHoa.ViewModels
                     var requiredCount = (int)line.BaseQuantity;
                     if (serialNumbers.Count != requiredCount)
                     {
-                        MessageBox.Show($"Sản phẩm {line.SelectedProduct.DisplayName} yêu cầu {requiredCount} serial, nhưng hiện có {serialNumbers.Count}.", "Cảnh báo");
+                        MessageBox.Show(Loc.Format("Sản phẩm {0} yêu cầu {1} serial, nhưng hiện có {2}.", line.SelectedProduct.DisplayName, requiredCount, serialNumbers.Count), Loc.T("Cảnh báo"));
                         return false;
                     }
 
                     if (serialNumbers.Distinct(StringComparer.OrdinalIgnoreCase).Count() != serialNumbers.Count)
                     {
-                        MessageBox.Show($"Serial của sản phẩm {line.SelectedProduct.DisplayName} không được trùng lặp.", "Cảnh báo");
+                        MessageBox.Show(Loc.Format("Serial của sản phẩm {0} không được trùng lặp.", line.SelectedProduct.DisplayName), Loc.T("Cảnh báo"));
                         return false;
                     }
 
@@ -647,7 +648,7 @@ namespace QuanLyHangHoa.ViewModels
                             .ToList();
                         if (existingSerials.Count > 0)
                         {
-                            MessageBox.Show($"Serial [{string.Join(", ", existingSerials)}] đã tồn tại trong hệ thống.", "Cảnh báo");
+                            MessageBox.Show(Loc.Format("Serial [{0}] đã tồn tại trong hệ thống.", string.Join(", ", existingSerials)), Loc.T("Cảnh báo"));
                             return false;
                         }
                     }
@@ -660,7 +661,7 @@ namespace QuanLyHangHoa.ViewModels
                             item.CurrentStatus == "InStock");
                         if (validSerialCount != serialNumbers.Count)
                         {
-                            MessageBox.Show($"Một hoặc nhiều serial của sản phẩm {line.SelectedProduct.DisplayName} không còn tồn tại trong kho đã chọn.", "Cảnh báo");
+                            MessageBox.Show(Loc.Format("Một hoặc nhiều serial của sản phẩm {0} không còn tồn tại trong kho đã chọn.", line.SelectedProduct.DisplayName), Loc.T("Cảnh báo"));
                             return false;
                         }
                     }

@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -119,14 +120,14 @@ namespace QuanLyHangHoa.Views
             if (IsReadOnly)
             {
                 PreviewLabel.Text = parsed.Count > 0
-                    ? $"→ Có {parsed.Count} serial number."
-                    : "Không có serial number.";
+                    ? Loc.Format("→ Có {0} serial number.", parsed.Count)
+                    : Loc.T("Không có serial number.");
             }
             else
             {
                 PreviewLabel.Text = parsed.Count > 0
-                    ? $"→ Sẽ chọn {parsed.Count} serial number."
-                    : "Nhập serial để xem trước.";
+                    ? Loc.Format("→ Sẽ chọn {0} serial number.", parsed.Count)
+                    : Loc.T("Nhập serial để xem trước.");
             }
         }
         private void CheckBox_Click(object sender, RoutedEventArgs e)

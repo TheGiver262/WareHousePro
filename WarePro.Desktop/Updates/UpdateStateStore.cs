@@ -12,6 +12,7 @@ namespace QuanLyHangHoa.Updates;
 public sealed class UpdateState
 {
     public DateTimeOffset? LastAutomaticCheckUtc { get; set; }
+    public bool AutomaticUpdatesEnabled { get; set; }
 }
 
 /// <summary>
@@ -21,6 +22,7 @@ public interface IUpdateStateStore
 {
     UpdateState Load();
     void Save(UpdateState state);
+    void Change(Action<UpdateState> change) { var state = Load(); change(state); Save(state); }
 }
 
 /// <summary>
@@ -28,6 +30,7 @@ public interface IUpdateStateStore
 /// </summary>
 public sealed class UpdateStateStore : IUpdateStateStore
 {
+    private static readonly object Gate = new();
     private readonly string _path;
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -36,7 +39,9 @@ public sealed class UpdateStateStore : IUpdateStateStore
         _path = Path.GetFullPath(path ?? WareProPaths.Current.UpdateStatePath);
     }
 
-    public UpdateState Load()
+    public UpdateState Load() { lock (Gate) return LoadCore(); }
+
+    private UpdateState LoadCore()
     {
         if (!File.Exists(_path))
         {
@@ -49,18 +54,25 @@ public sealed class UpdateStateStore : IUpdateStateStore
                 ?? new UpdateState();
         }
         // state hỏng không phải dữ liệu nghiệp vụ; quay về state mới để lần kiểm tra sau vẫn hoạt động.
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
             return new UpdateState();
         }
     }
 
-    public void Save(UpdateState state)
+    public void Change(Action<UpdateState> change)
+    {
+        lock (Gate) { var state = LoadCore(); change(state); SaveCore(state); }
+    }
+
+    public void Save(UpdateState state) { lock (Gate) SaveCore(state); }
+
+    private void SaveCore(UpdateState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         // ghi file cùng thư mục rồi replace để không để JSON chính ở trạng thái viết dở.
-        var temporaryPath = _path + ".tmp";
+        var temporaryPath = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllText(

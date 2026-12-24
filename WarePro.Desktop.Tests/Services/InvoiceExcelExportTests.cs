@@ -1,4 +1,6 @@
 using ClosedXML.Excel;
+using QuanLyHangHoa.Localization;
+using System.Reflection;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
 using Microsoft.Data.Sqlite;
@@ -12,9 +14,11 @@ namespace QuanLyHangHoa.Tests.Services;
 public sealed class InvoiceExcelExportTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Export_includes_all_103_filtered_headers_even_after_first_100_and_keeps_document_status(bool purchase)
+    [InlineData(false,"vi")]
+    [InlineData(false,"en")]
+    [InlineData(true,"vi")]
+    [InlineData(true,"en")]
+    public void Export_includes_all_103_filtered_headers_even_after_first_100_and_keeps_document_status(bool purchase, string language)
     {
         using var c=new SqliteConnection("Data Source=:memory:");
         c.Open(); AppDbContext Db()=>DatabaseHelper.CreateContext(c);
@@ -37,7 +41,10 @@ public sealed class InvoiceExcelExportTests
         try
         {
             var filter=new InvoiceExportFilter("QA",purchase?"General Supplier":"General Customer",day,day,"",100m,101m);
-            int count=new InvoiceService(Db).ExportInvoiceList(path,purchase,filter);
+            var localization = (Localizer)Activator.CreateInstance(typeof(Localizer), BindingFlags.NonPublic | BindingFlags.Instance, null, new object?[] { null, null }, null)!;
+            localization.Language = language;
+            int count=new InvoiceService(Db).ExportInvoiceList(path,purchase,filter,localization);
+            Assert.Equal("QA103", localization.Display("QA103"));
             Assert.Equal(103,count);
             using(var doc=SpreadsheetDocument.Open(path,false))
                 Assert.Empty(new OpenXmlValidator().Validate(doc));
@@ -47,9 +54,10 @@ public sealed class InvoiceExcelExportTests
             Assert.Equal("QA001",sheet.Cell("A104").GetString());
             Assert.Equal(100.25m,sheet.Cell("F104").GetValue<decimal>());
             Assert.Equal(day,sheet.Cell("B104").GetDateTime());
-            Assert.Equal("Đã hủy",sheet.Cell("I2").GetString());
-            Assert.Equal("Không áp dụng",sheet.Cell("H2").GetString());
-            Assert.Equal("Có hiệu lực",sheet.Cell("I104").GetString());
+            Assert.Equal(language=="en"?"Voided":"Đã hủy",sheet.Cell("I2").GetString());
+            Assert.Equal(language=="en"?"Not applicable":"Không áp dụng",sheet.Cell("H2").GetString());
+            Assert.Equal(language=="en"?"Active":"Có hiệu lực",sheet.Cell("I104").GetString());
+            Assert.Equal(language=="en"?"Invoice number":"Số hóa đơn",sheet.Cell("A1").GetString());
             Assert.Equal(103,sheet.Column(1).CellsUsed().Skip(1).Select(cell=>cell.GetString()).Distinct().Count());
         }
         finally{if(File.Exists(path))File.Delete(path);}

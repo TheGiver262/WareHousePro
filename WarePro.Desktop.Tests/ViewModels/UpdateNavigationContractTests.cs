@@ -1,3 +1,5 @@
+using QuanLyHangHoa.Localization;
+using System.Xml.Linq;
 using QuanLyHangHoa.ViewModels;
 
 namespace QuanLyHangHoa.Tests.ViewModels;
@@ -10,7 +12,15 @@ public class UpdateNavigationContractTests
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         var xaml = File.ReadAllText(Path.Combine(root, "WarePro.Desktop", "MainWindow.xaml"));
 
-        Assert.Contains("Cập nhật WarePro", xaml, StringComparison.Ordinal);
+        var menu = XDocument.Parse(xaml).Descendants().Single(e =>
+            e.Name.LocalName == "RadioButton" && ((string?)e.Attribute("Command"))?.Contains("OpenUpdateViewCommand", StringComparison.Ordinal) == true);
+        var localized = (string?)menu.Attribute("Content") ?? string.Empty;
+        Assert.StartsWith("{loc:Tr Key=", localized, StringComparison.Ordinal);
+        var key = localized["{loc:Tr Key=".Length..^1];
+        var loc = new Localizer(null);
+        Assert.Equal("Cập nhật WarePro", loc[key]);
+        loc.Language = "en";
+        Assert.Equal("WarePro updates", loc[key]);
         Assert.Contains("OpenUpdateViewCommand", xaml, StringComparison.Ordinal);
         Assert.Contains("HasUpdateAvailable", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("WebBrowser", xaml, StringComparison.OrdinalIgnoreCase);

@@ -1,0 +1,906 @@
+{
+  "shell.1ea2461961bb": {
+    "vi": "DANH MỤC",
+    "en": "MASTER DATA"
+  },
+  "shell.438b22621387": {
+    "vi": "Loại sản phẩm",
+    "en": "Product categories"
+  },
+  "shell.39fd58220285": {
+    "vi": "Thương hiệu",
+    "en": "Brands"
+  },
+  "shell.6af0c374d074": {
+    "vi": "Đơn vị tính",
+    "en": "Units of measure"
+  },
+  "shell.039d667495cd": {
+    "vi": "Nhà cung cấp",
+    "en": "Suppliers"
+  },
+  "shell.fb2a8cd3ec8a": {
+    "vi": "Khách hàng",
+    "en": "Customers"
+  },
+  "shell.f1ec73b3ccdf": {
+    "vi": "SẢN PHẨM",
+    "en": "PRODUCTS"
+  },
+  "shell.9ba23f0e6b4a": {
+    "vi": "Danh sách sản phẩm",
+    "en": "Products"
+  },
+  "shell.c240d6630848": {
+    "vi": "Đơn vị quy đổi",
+    "en": "Unit conversions"
+  },
+  "shell.5a1d64ba2705": {
+    "vi": "Quản lý Serial",
+    "en": "Serial management"
+  },
+  "shell.f287306ad876": {
+    "vi": "KHO",
+    "en": "WAREHOUSE"
+  },
+  "shell.baac5c24e7a6": {
+    "vi": "Nhập kho",
+    "en": "Stock receipts"
+  },
+  "shell.d121ba4872bc": {
+    "vi": "Xuất kho",
+    "en": "Stock issues"
+  },
+  "shell.a9dc836fea1d": {
+    "vi": "Chuyển kho",
+    "en": "Stock transfers"
+  },
+  "shell.aa3ec007f15d": {
+    "vi": "Tồn kho",
+    "en": "Inventory"
+  },
+  "shell.b8071b296882": {
+    "vi": "Nhập tồn đầu kỳ",
+    "en": "Opening stock"
+  },
+  "shell.c57dc092ed7e": {
+    "vi": "Kiểm kê",
+    "en": "Stock counts"
+  },
+  "shell.2056ed633fe3": {
+    "vi": "HÓA ĐƠN",
+    "en": "INVOICES"
+  },
+  "shell.f33d96ab0dfc": {
+    "vi": "Hóa đơn mua",
+    "en": "Purchase invoices"
+  },
+  "shell.efcf309e6671": {
+    "vi": "Hóa đơn bán",
+    "en": "Sales invoices"
+  },
+  "shell.b3ef96153abe": {
+    "vi": "BẢO HÀNH",
+    "en": "WARRANTY"
+  },
+  "shell.dcf3de2a6bf2": {
+    "vi": "Quyền bảo hành",
+    "en": "Warranty coverage"
+  },
+  "shell.d39cdb891107": {
+    "vi": "Quản lý bảo hành",
+    "en": "Warranty claims"
+  },
+  "shell.1beae08eb43f": {
+    "vi": "HỆ THỐNG",
+    "en": "SYSTEM"
+  },
+  "shell.4313a744536a": {
+    "vi": "Báo cáo",
+    "en": "Reports"
+  },
+  "shell.9e9519eb042d": {
+    "vi": "Người dùng",
+    "en": "Users"
+  },
+  "shell.860e5baefe84": {
+    "vi": "Nhật ký hệ thống",
+    "en": "Audit log"
+  },
+  "shell.4598a6662fd1": {
+    "vi": "Đổi mật khẩu",
+    "en": "Change password"
+  },
+  "shell.8999c396ffe7": {
+    "vi": "Cập nhật WarePro",
+    "en": "WarePro updates"
+  },
+  "shell.c9e0facd692a": {
+    "vi": "Đăng xuất",
+    "en": "Sign out"
+  },
+  "shell.bee6c52fb7fc": {
+    "vi": "Thu gọn/Mở rộng menu",
+    "en": "Collapse/expand menu"
+  },
+  "shell.5b7a757dbda2": {
+    "vi": "Mở bản cập nhật WarePro",
+    "en": "Open WarePro updates"
+  },
+  "shell.ae714fcb85cf": {
+    "vi": "Có cập nhật",
+    "en": "Update available"
+  },
+  "shell.d3f5f4538547": {
+    "vi": "Đăng nhập - WarePro",
+    "en": "Sign in - WarePro"
+  },
+  "shell.47ac383f85b8": {
+    "vi": "PHẦN MỀM QUẢN LÝ KHO HÀNG",
+    "en": "INVENTORY MANAGEMENT SOFTWARE"
+  },
+  "shell.a45ac9c0d06a": {
+    "vi": "Tên đăng nhập",
+    "en": "Username"
+  },
+  "shell.3803f86ee0e4": {
+    "vi": "Mật khẩu",
+    "en": "Password"
+  },
+  "shell.9151a399e0d9": {
+    "vi": "ĐĂNG NHẬP",
+    "en": "SIGN IN"
+  },
+  "shell.7e6ac7718c74": {
+    "vi": "Quên mật khẩu? Liên hệ quản trị viên",
+    "en": "Forgot your password? Contact your administrator"
+  },
+  "shell.ca5cd587763b": {
+    "vi": "CẤU HÌNH HỆ THỐNG",
+    "en": "SYSTEM SETTINGS"
+  },
+  "shell.23a579c7bee2": {
+    "vi": "THÔNG TIN CỬA HÀNG",
+    "en": "STORE INFORMATION"
+  },
+  "shell.87961f4f2950": {
+    "vi": "Tên cửa hàng / Công ty",
+    "en": "Store / Company name"
+  },
+  "shell.34b4ee197a13": {
+    "vi": "Địa chỉ liên hệ",
+    "en": "Contact address"
+  },
+  "shell.5f382a957510": {
+    "vi": "Số điện thoại",
+    "en": "Phone number"
+  },
+  "shell.246d51ebf7eb": {
+    "vi": "CẤU HÌNH HÓA ĐƠN",
+    "en": "INVOICE SETTINGS"
+  },
+  "shell.780c459e5a63": {
+    "vi": "Lời chúc / Ghi chú chân trang hóa đơn",
+    "en": "Invoice footer / notes"
+  },
+  "shell.a6a72bede448": {
+    "vi": "LƯU CẤU HÌNH",
+    "en": "SAVE SETTINGS"
+  },
+  "shell.c82f40446ca7": {
+    "vi": "ĐỔI MẬT KHẨU",
+    "en": "CHANGE PASSWORD"
+  },
+  "shell.0374c7d42287": {
+    "vi": "Cập nhật mật khẩu đăng nhập của tài khoản",
+    "en": "Update your account password"
+  },
+  "shell.7f06b3a56c45": {
+    "vi": "Mật khẩu hiện tại",
+    "en": "Current password"
+  },
+  "shell.8f6cace33974": {
+    "vi": "Mật khẩu mới",
+    "en": "New password"
+  },
+  "shell.7a0fe0f45113": {
+    "vi": "Xác nhận mật khẩu mới",
+    "en": "Confirm new password"
+  },
+  "shell.ea66441b8dd6": {
+    "vi": "CẬP NHẬT MẬT KHẨU",
+    "en": "UPDATE PASSWORD"
+  },
+  "shell.7d48ce4351f2": {
+    "vi": "Lưu ý: Để đảm bảo an toàn, hãy sử dụng mật khẩu mạnh và không chia sẻ cho người khác.",
+    "en": "For your safety, use a strong password and do not share it with others."
+  },
+  "shell.3932ab2bc2cc": {
+    "vi": "Kết nối cơ sở dữ liệu - WarePro",
+    "en": "Database connection - WarePro"
+  },
+  "shell.5d77a1ffe23c": {
+    "vi": "Đăng nhập SQL Server",
+    "en": "SQL Server sign-in"
+  },
+  "shell.8dc702476d23": {
+    "vi": "Nhập tài khoản được quản trị viên cấp. Mật khẩu được lưu an toàn cho tài khoản Windows hiện tại.",
+    "en": "Enter the account provided by your administrator. The password is stored securely for your current Windows account."
+  },
+  "shell.d3b7ce388310": {
+    "vi": "Tên đăng nhập SQL Server",
+    "en": "SQL Server username"
+  },
+  "shell.74fcd3522be7": {
+    "vi": "Hủy",
+    "en": "Cancel"
+  },
+  "shell.d6508bc851f3": {
+    "vi": "Lưu và tiếp tục",
+    "en": "Save and continue"
+  },
+  "shell.fc9a3aeb817f": {
+    "vi": "HOẠT ĐỘNG",
+    "en": "ACTIVE"
+  },
+  "shell.1da4036bc78b": {
+    "vi": "DỪNG",
+    "en": "INACTIVE"
+  },
+  "shell.16147585c31b": {
+    "vi": "CHƯA TT",
+    "en": "UNPAID"
+  },
+  "shell.5d0f66701049": {
+    "vi": "ĐÃ TT",
+    "en": "PAID"
+  },
+  "shell.6de5d9246d0b": {
+    "vi": "TT 1 PHẦN",
+    "en": "PARTLY PAID"
+  },
+  "shell.64ec305505f9": {
+    "vi": "QUÁ HẠN",
+    "en": "OVERDUE"
+  },
+  "shell.361eca9bf7f4": {
+    "vi": "TRONG KHO",
+    "en": "IN STOCK"
+  },
+  "shell.bbf9b38a480a": {
+    "vi": "ĐÃ BÁN",
+    "en": "SOLD"
+  },
+  "shell.ff5666ab0065": {
+    "vi": "ĐÃ ĐẶT",
+    "en": "RESERVED"
+  },
+  "shell.d8852f1c911b": {
+    "vi": "ĐANG BẢO HÀNH",
+    "en": "IN WARRANTY"
+  },
+  "shell.4f3adeb10eff": {
+    "vi": "LỖI BẢO HÀNH",
+    "en": "WARRANTY DEFECT"
+  },
+  "shell.d6dc17badcca": {
+    "vi": "ĐÃ TRẢ HÀNG",
+    "en": "RETURNED"
+  },
+  "shell.11c00f0bf4c0": {
+    "vi": "TRẢ LẠI NCC",
+    "en": "RETURNED TO SUPPLIER"
+  },
+  "shell.1542638fc716": {
+    "vi": "ĐÃ THANH LÝ",
+    "en": "SCRAPPED"
+  },
+  "shell.430685f051a1": {
+    "vi": "ĐÃ ĐỔI MỚI",
+    "en": "REPLACED"
+  },
+  "shell.3778f8b6b42b": {
+    "vi": "Ngôn ngữ giao diện",
+    "en": "Interface language"
+  },
+  "shell.ac18577aac87": {
+    "vi": "Tài khoản: ",
+    "en": "Account: "
+  },
+  "shell.f259e4c93399": {
+    "vi": "Đang kết nối cơ sở dữ liệu...",
+    "en": "Connecting to the database..."
+  },
+  "shell.be6aeb0404c2": {
+    "vi": "Không thể kết nối cơ sở dữ liệu. Vui lòng kiểm tra SQL Server và mở lại ứng dụng.",
+    "en": "Cannot connect to the database. Check SQL Server and reopen the application."
+  },
+  "shell.095ccb8327b5": {
+    "vi": "Vui lòng nhập tên tài khoản và mật khẩu!",
+    "en": "Enter your username and password."
+  },
+  "shell.f72e6e3708b4": {
+    "vi": "Tài khoản vừa thay đổi trên máy khác. Vui lòng thử đăng nhập lại.",
+    "en": "This account was just changed on another computer. Please sign in again."
+  },
+  "shell.2d2d715bf2ba": {
+    "vi": "Đổi mật khẩu bắt buộc",
+    "en": "Password change required"
+  },
+  "shell.8f9edcfde5c6": {
+    "vi": "Đổi mật khẩu thành công. Hãy đăng nhập lại bằng mật khẩu mới.",
+    "en": "Password changed successfully. Sign in with your new password."
+  },
+  "shell.d76ee77405d5": {
+    "vi": "Bạn phải đổi mật khẩu trước khi sử dụng WarePro.",
+    "en": "You must change your password before using WarePro."
+  },
+  "shell.bc4ed7ad59ba": {
+    "vi": "Tên tài khoản hoặc mật khẩu không đúng hoặc tài khoản đang tạm khóa!",
+    "en": "Incorrect username or password, or the account is temporarily locked."
+  },
+  "shell.7badcdabf309": {
+    "vi": "Tên tài khoản hoặc mật khẩu không đúng!",
+    "en": "Incorrect username or password."
+  },
+  "shell.840cc08159de": {
+    "vi": "Vui lòng nhập mật khẩu hiện tại.",
+    "en": "Enter your current password."
+  },
+  "shell.e84c98023b66": {
+    "vi": "Vui lòng nhập mật khẩu mới.",
+    "en": "Enter your new password."
+  },
+  "shell.6630fef5c0e7": {
+    "vi": "Mật khẩu mới và xác nhận không khớp.",
+    "en": "The new password and confirmation do not match."
+  },
+  "shell.565ccceb93e9": {
+    "vi": "Đã đổi mật khẩu thành công.",
+    "en": "Password changed successfully."
+  },
+  "shell.5b00248b4bca": {
+    "vi": "Tài khoản đã thay đổi trên máy khác. Hãy đóng màn hình này và mở lại trước khi đổi mật khẩu.",
+    "en": "The account has changed on another computer. Close and reopen this screen before changing the password."
+  },
+  "shell.a7acbcf4907d": {
+    "vi": "Cảnh báo",
+    "en": "Warning"
+  },
+  "shell.a9b656f50b4e": {
+    "vi": "Thông báo",
+    "en": "Notice"
+  },
+  "shell.67e2ab0922fa": {
+    "vi": "Dữ liệu đã thay đổi",
+    "en": "Data has changed"
+  },
+  "shell.edb9ba1ca0e8": {
+    "vi": "Lỗi đổi mật khẩu",
+    "en": "Password change failed"
+  },
+  "shell.62b4a9c45b60": {
+    "vi": "Mật khẩu mới phải có ít nhất 12 ký tự và không vượt quá 72 byte UTF-8.",
+    "en": "The new password must be at least 12 characters and at most 72 UTF-8 bytes."
+  },
+  "shell.dc13280a09c4": {
+    "vi": "Mật khẩu mới không được trùng với mật khẩu cũ.",
+    "en": "The new password must differ from the old password."
+  },
+  "shell.e189d011a83b": {
+    "vi": "Tài khoản không còn hoạt động.",
+    "en": "The account is no longer active."
+  },
+  "shell.b175a8a0af5f": {
+    "vi": "Mật khẩu mới không được trùng tên tài khoản.",
+    "en": "The new password must not match the username."
+  },
+  "shell.fc67c099ecb5": {
+    "vi": "Mật khẩu hiện tại không chính xác.",
+    "en": "The current password is incorrect."
+  },
+  "shell.482197a2a63e": {
+    "vi": "Nhập tên đăng nhập SQL Server.",
+    "en": "Enter the SQL Server username."
+  },
+  "shell.4e0f66fa38bc": {
+    "vi": "Nhập mật khẩu SQL Server.",
+    "en": "Enter the SQL Server password."
+  },
+  "shell.ea3a0d2aaa56": {
+    "vi": "Bạn không có quyền truy cập!",
+    "en": "You do not have permission to access this feature."
+  },
+  "shell.793c1d40fce5": {
+    "vi": "Không thể đọc hoặc lưu tài khoản SQL trong Windows Credential Manager.",
+    "en": "Cannot read or save the SQL account in Windows Credential Manager."
+  },
+  "shell.9e15b4d04af1": {
+    "vi": "WarePro chưa thể khởi động",
+    "en": "WarePro could not start"
+  },
+  "shell.38778a3cb6b8": {
+    "vi": "{0}\n\nMã lỗi: {1}",
+    "en": "{0}\n\nError code: {1}"
+  },
+  "shell.edeb6a4a4d7b": {
+    "vi": "{0}\n\nMã lỗi: {1}\nLog: {2}",
+    "en": "{0}\n\nError code: {1}\nLog: {2}"
+  },
+  "shell.09e466aa80a1": {
+    "vi": "Tổng quan hoạt động kinh doanh",
+    "en": "Business overview"
+  },
+  "shell.0ef3e891bb9f": {
+    "vi": "KHO HÀNG",
+    "en": "WAREHOUSE"
+  },
+  "shell.b7004d6a03cf": {
+    "vi": "Quản lý danh mục sản phẩm và tồn kho",
+    "en": "Manage products and inventory"
+  },
+  "shell.b68ba62607ed": {
+    "vi": "XUẤT KHO",
+    "en": "STOCK ISSUES"
+  },
+  "shell.4b359adc5102": {
+    "vi": "Lập phiếu xuất kho và quản lý hàng xuất",
+    "en": "Create and manage stock issues"
+  },
+  "shell.6f366e080ea0": {
+    "vi": "NHẬP KHO",
+    "en": "STOCK RECEIPTS"
+  },
+  "shell.0616759dd6b9": {
+    "vi": "Lập phiếu nhập kho và quản lý hàng nhập",
+    "en": "Create and manage stock receipts"
+  },
+  "shell.99c1ef219223": {
+    "vi": "CHUYỂN KHO",
+    "en": "STOCK TRANSFERS"
+  },
+  "shell.4128186b1bf6": {
+    "vi": "Điều chuyển hàng hóa giữa các kho nội bộ",
+    "en": "Transfer goods between internal warehouses"
+  },
+  "shell.ee60a0e7f910": {
+    "vi": "ĐIỀU CHỈNH",
+    "en": "ADJUSTMENTS"
+  },
+  "shell.c38c79ea6686": {
+    "vi": "Điều chỉnh số lượng tồn kho thực tế",
+    "en": "Adjust actual stock quantities"
+  },
+  "shell.ead89b4e0610": {
+    "vi": "KIỂM KÊ",
+    "en": "STOCK COUNTS"
+  },
+  "shell.7dbd0541bdd7": {
+    "vi": "Kiểm kê định kỳ và đối soát hàng hóa",
+    "en": "Periodically count and reconcile stock"
+  },
+  "shell.ce367a8e3d6f": {
+    "vi": "HÓA ĐƠN MUA",
+    "en": "PURCHASE INVOICES"
+  },
+  "shell.913df10c4bb5": {
+    "vi": "Quản lý hóa đơn nhập hàng từ NCC",
+    "en": "Manage supplier purchase invoices"
+  },
+  "shell.98d382a71167": {
+    "vi": "HÓA ĐƠN BÁN",
+    "en": "SALES INVOICES"
+  },
+  "shell.a74096d27ea4": {
+    "vi": "Quản lý hóa đơn bán lẻ cho khách hàng",
+    "en": "Manage customer sales invoices"
+  },
+  "shell.62c59ec06fb6": {
+    "vi": "Quản lý phiếu bảo hành và sửa chữa",
+    "en": "Manage warranty claims and repairs"
+  },
+  "shell.57a2a2d576e3": {
+    "vi": "QUYỀN BẢO HÀNH",
+    "en": "WARRANTY COVERAGE"
+  },
+  "shell.5d123682fd98": {
+    "vi": "Quản lý thời hạn và trạng thái bảo hành",
+    "en": "Manage warranty periods and status"
+  },
+  "shell.a79f9ce11749": {
+    "vi": "Quản lý nhóm phân loại sản phẩm",
+    "en": "Manage product category groups"
+  },
+  "shell.dda293706304": {
+    "vi": "THƯƠNG HIỆU",
+    "en": "BRANDS"
+  },
+  "shell.22b5d3f319a7": {
+    "vi": "Quản lý các hãng sản xuất",
+    "en": "Manage manufacturers and brands"
+  },
+  "shell.b5a81d6020f8": {
+    "vi": "ĐƠN VỊ TÍNH",
+    "en": "UNITS OF MEASURE"
+  },
+  "shell.95a441884d85": {
+    "vi": "Quản lý đơn vị đo lường",
+    "en": "Manage units of measure"
+  },
+  "shell.8d2c6ab4caf8": {
+    "vi": "NHÀ CUNG CẤP",
+    "en": "SUPPLIERS"
+  },
+  "shell.0eb5ea6818e5": {
+    "vi": "Quản lý đối tác nhập hàng",
+    "en": "Manage suppliers"
+  },
+  "shell.6ccd74861a1a": {
+    "vi": "KHÁCH HÀNG",
+    "en": "CUSTOMERS"
+  },
+  "shell.b5cd2bdc79a3": {
+    "vi": "Quản lý thông tin khách hàng",
+    "en": "Manage customer information"
+  },
+  "shell.45b9ee84c33d": {
+    "vi": "TỒN KHO",
+    "en": "INVENTORY"
+  },
+  "shell.7a49f7813f98": {
+    "vi": "Theo dõi số lượng và giá trị hàng hóa hiện có",
+    "en": "Track current stock quantity and value"
+  },
+  "shell.f307f9024fa2": {
+    "vi": "QUẢN LÝ SERIAL",
+    "en": "SERIAL MANAGEMENT"
+  },
+  "shell.447c94b79728": {
+    "vi": "Quản lý số Serial và IMEI sản phẩm",
+    "en": "Manage product serial numbers and IMEIs"
+  },
+  "shell.3086052d6f5c": {
+    "vi": "NHẬP TỒN ĐẦU KỲ",
+    "en": "OPENING STOCK"
+  },
+  "shell.9b8daf4d1e21": {
+    "vi": "Import số dư đầu kỳ từ file Excel/CSV",
+    "en": "Import opening balances from Excel/CSV"
+  },
+  "shell.37502f8693b0": {
+    "vi": "BÁO CÁO",
+    "en": "REPORTS"
+  },
+  "shell.b4a41453c366": {
+    "vi": "Phân tích hiệu quả kinh doanh và tài chính",
+    "en": "Analyze business and financial results"
+  },
+  "shell.30f4e80cd2c4": {
+    "vi": "NGƯỜI DÙNG",
+    "en": "USERS"
+  },
+  "shell.5617f8171904": {
+    "vi": "Quản lý tài khoản hệ thống",
+    "en": "Manage system accounts"
+  },
+  "shell.9d48148289a5": {
+    "vi": "NHẬT KÝ HỆ THỐNG",
+    "en": "AUDIT LOG"
+  },
+  "shell.f67397ff3f31": {
+    "vi": "Theo dõi lịch sử thay đổi dữ liệu toàn hệ thống",
+    "en": "Track system-wide data change history"
+  },
+  "shell.d5c38d869d6f": {
+    "vi": "Cập nhật mật khẩu truy cập",
+    "en": "Update account password"
+  },
+  "shell.bbdc5eb587ed": {
+    "vi": "CẬP NHẬT WAREPRO",
+    "en": "WAREPRO UPDATES"
+  },
+  "shell.97529475c5f2": {
+    "vi": "Kiểm tra và cài bản vá hoặc tính năng mới",
+    "en": "Check and install fixes or features"
+  },
+  "shell.516a1c827b23": {
+    "vi": "Đã TT",
+    "en": "Paid"
+  },
+  "shell.215c6671f5e3": {
+    "vi": "TT 1 phần",
+    "en": "Partly paid"
+  },
+  "shell.c0d70e987be9": {
+    "vi": "Chưa TT",
+    "en": "Unpaid"
+  },
+  "shell.fe9a7c359f57": {
+    "vi": "Quá hạn",
+    "en": "Overdue"
+  },
+  "shell.88e08e8c7382": {
+    "vi": "Đã ghi sổ",
+    "en": "Posted"
+  },
+  "shell.46f88779a34e": {
+    "vi": "Nháp",
+    "en": "Draft"
+  },
+  "shell.e788184430ff": {
+    "vi": "Đã duyệt",
+    "en": "Approved"
+  },
+  "shell.871f88cb44d4": {
+    "vi": "Đã khóa",
+    "en": "Locked"
+  },
+  "shell.6089d18c2316": {
+    "vi": "Đã kiểm kê",
+    "en": "Counted"
+  },
+  "shell.dd60b0975e0b": {
+    "vi": "Đang kiểm kê",
+    "en": "Counting"
+  },
+  "shell.b80dac528650": {
+    "vi": "Đã điều chỉnh",
+    "en": "Adjusted"
+  },
+  "shell.6af966137c52": {
+    "vi": "Chờ duyệt",
+    "en": "Pending approval"
+  },
+  "shell.2f777a90af0f": {
+    "vi": "Đã hủy",
+    "en": "Cancelled"
+  },
+  "shell.5eb36f8c9acb": {
+    "vi": "Hoàn thành",
+    "en": "Completed"
+  },
+  "shell.12959d481a24": {
+    "vi": "Đã trả khách",
+    "en": "Returned to customer"
+  },
+  "shell.a0c627842acc": {
+    "vi": "Đang sửa",
+    "en": "Under repair"
+  },
+  "shell.bf2f92426a85": {
+    "vi": "Tiếp nhận",
+    "en": "Received"
+  },
+  "shell.bd5b89812d86": {
+    "vi": "Đã nhập kho",
+    "en": "Received into stock"
+  },
+  "shell.916e06390874": {
+    "vi": "Đã xuất kho",
+    "en": "Issued from stock"
+  },
+  "shell.ec500ae7b557": {
+    "vi": "Đã chuyển",
+    "en": "Transferred"
+  },
+  "shell.7c254b69f6a7": {
+    "vi": "Còn hàng",
+    "en": "In stock"
+  },
+  "shell.c1dbf7ce99d1": {
+    "vi": "Sắp hết",
+    "en": "Low stock"
+  },
+  "shell.10ece62c9624": {
+    "vi": "Đã thanh lý",
+    "en": "Scrapped"
+  },
+  "shell.e84898db736f": {
+    "vi": "Đang xử lý",
+    "en": "In progress"
+  },
+  "shell.a39ff08093f8": {
+    "vi": "Chờ trả khách",
+    "en": "Ready for pickup"
+  },
+  "shell.42d8cd36b7cb": {
+    "vi": "Đang gửi hãng",
+    "en": "With manufacturer"
+  },
+  "shell.9105476608e4": {
+    "vi": "Từ chối BH",
+    "en": "Warranty rejected"
+  },
+  "shell.b7872d7ca23f": {
+    "vi": "Hiệu lực",
+    "en": "Active"
+  },
+  "shell.035eb4b6f4f8": {
+    "vi": "Chưa hiệu lực",
+    "en": "Not yet active"
+  },
+  "shell.28fd3c5133cd": {
+    "vi": "Ngừng hiệu lực",
+    "en": "Inactive"
+  },
+  "shell.a45e2ce1eb77": {
+    "vi": "Hết hạn",
+    "en": "Expired"
+  },
+  "shell.c1f255dbf96b": {
+    "vi": "Vô hiệu",
+    "en": "Voided"
+  },
+  "shell.f9e0e651fa8c": {
+    "vi": "HĐ",
+    "en": "ACTIVE"
+  },
+  "shell.ca809a953e92": {
+    "vi": "Tên tài khoản hoặc mật khẩu không đúng!\n(Nhập sai tên đăng nhập/mật khẩu liên tiếp sẽ bị khóa tài khoản tạm thời)",
+    "en": "Incorrect username or password.\n(Repeated unsuccessful sign-in attempts temporarily lock the account.)"
+  },
+  "shell.120adc28a8f8": {
+    "vi": "Tổng quan",
+    "en": "Dashboard"
+  },
+  "display.Paid": {
+    "vi": "Đã TT",
+    "en": "Paid"
+  },
+  "display.PartiallyPaid": {
+    "vi": "TT 1 phần",
+    "en": "Partly paid"
+  },
+  "display.Partial": {
+    "vi": "TT 1 phần",
+    "en": "Partly paid"
+  },
+  "display.Unpaid": {
+    "vi": "Chưa TT",
+    "en": "Unpaid"
+  },
+  "display.Overdue": {
+    "vi": "Quá hạn",
+    "en": "Overdue"
+  },
+  "display.Posted": {
+    "vi": "Đã ghi sổ",
+    "en": "Posted"
+  },
+  "display.Draft": {
+    "vi": "Nháp",
+    "en": "Draft"
+  },
+  "display.Approved": {
+    "vi": "Đã duyệt",
+    "en": "Approved"
+  },
+  "display.Locked": {
+    "vi": "Đã khóa",
+    "en": "Locked"
+  },
+  "display.Counted": {
+    "vi": "Đã kiểm kê",
+    "en": "Counted"
+  },
+  "display.Adjusted": {
+    "vi": "Đã điều chỉnh",
+    "en": "Adjusted"
+  },
+  "display.Pending": {
+    "vi": "Chờ duyệt",
+    "en": "Pending approval"
+  },
+  "display.Cancelled": {
+    "vi": "Đã hủy",
+    "en": "Cancelled"
+  },
+  "display.Deleted": {
+    "vi": "Đã xóa",
+    "en": "Deleted"
+  },
+  "display.Completed": {
+    "vi": "Hoàn thành",
+    "en": "Completed"
+  },
+  "display.Complete": {
+    "vi": "Hoàn thành",
+    "en": "Completed"
+  },
+  "display.InStock": {
+    "vi": "Còn hàng",
+    "en": "In stock"
+  },
+  "display.LowStock": {
+    "vi": "Sắp hết",
+    "en": "Low stock"
+  },
+  "display.Scrapped": {
+    "vi": "Đã thanh lý",
+    "en": "Scrapped"
+  },
+  "display.Open": {
+    "vi": "Đang xử lý",
+    "en": "In progress"
+  },
+  "display.Ready": {
+    "vi": "Chờ trả khách",
+    "en": "Ready for pickup"
+  },
+  "display.ManufacturerWait": {
+    "vi": "Đang gửi hãng",
+    "en": "With manufacturer"
+  },
+  "display.Closed": {
+    "vi": "Đã trả khách",
+    "en": "Returned to customer"
+  },
+  "display.Rejected": {
+    "vi": "Từ chối",
+    "en": "Rejected"
+  },
+  "display.Active": {
+    "vi": "Hiệu lực",
+    "en": "Active"
+  },
+  "display.NotStarted": {
+    "vi": "Chưa hiệu lực",
+    "en": "Not yet active"
+  },
+  "display.Inactive": {
+    "vi": "Không hoạt động",
+    "en": "Inactive"
+  },
+  "display.Expired": {
+    "vi": "Hết hạn",
+    "en": "Expired"
+  },
+  "display.Voided": {
+    "vi": "Vô hiệu",
+    "en": "Voided"
+  },
+  "display.Sold": {
+    "vi": "ĐÃ BÁN",
+    "en": "SOLD"
+  },
+  "display.Reserved": {
+    "vi": "ĐÃ ĐẶT",
+    "en": "RESERVED"
+  },
+  "display.InWarrantyProcess": {
+    "vi": "ĐANG BẢO HÀNH",
+    "en": "IN WARRANTY"
+  },
+  "display.WarrantyDefective": {
+    "vi": "LỖI BẢO HÀNH",
+    "en": "WARRANTY DEFECT"
+  },
+  "display.Returned": {
+    "vi": "ĐÃ TRẢ HÀNG",
+    "en": "RETURNED"
+  },
+  "display.ReturnedToManufacturer": {
+    "vi": "ĐÃ GỬI HÃNG",
+    "en": "RETURNED TO MANUFACTURER"
+  },
+  "display.Replaced": {
+    "vi": "ĐÃ ĐỔI MỚI",
+    "en": "REPLACED"
+  },
+  "shell.language": {
+    "vi": "Ngôn ngữ giao diện",
+    "en": "Interface language"
+  },
+  "error.shell_startup_code": {
+    "vi": "{0}\n\nMã lỗi: {1}",
+    "en": "{0}\n\nError code: {1}"
+  },
+  "error.shell_startup_log": {
+    "vi": "{0}\n\nMã lỗi: {1}\nLog: {2}",
+    "en": "{0}\n\nError code: {1}\nLog: {2}"
+  },
+  "shell.retry_status": {
+    "vi": "Đang kết nối lại.",
+    "en": "Reconnecting."
+  }
+}

@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -33,7 +34,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(Username))
             {
-                MessageBox.Show("Vui lòng điền đầy đủ Tên và Tên tài khoản!", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng điền đầy đủ Tên và Tên tài khoản!"), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -52,7 +53,7 @@ namespace QuanLyHangHoa.ViewModels
 
                 await _userService.AddUserAsync(newUser, _currentUserId, Guid.NewGuid());
                 newUser.PasswordHash = string.Empty;
-                MessageBox.Show($"Mật khẩu tạm (chỉ hiển thị lần này):\n{temporaryPassword}\nHãy chuyển riêng cho người dùng; họ phải đổi khi đăng nhập.", "Tài khoản đã tạo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.Format("Mật khẩu tạm (chỉ hiển thị lần này):\n{0}\nHãy chuyển riêng cho người dùng; họ phải đổi khi đăng nhập.", temporaryPassword), Loc.T("Tài khoản đã tạo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 
                 if (window != null)
                 {
@@ -62,7 +63,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Không thể tạo người dùng", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Không thể tạo người dùng"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

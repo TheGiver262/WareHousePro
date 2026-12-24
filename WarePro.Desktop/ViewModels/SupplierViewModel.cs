@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.Linq;
@@ -124,12 +125,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), Loc.T("Chưa lưu"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Chưa lưu"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
             }
@@ -162,13 +163,13 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), Loc.T("Chưa lưu"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Chưa lưu", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Chưa lưu"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -187,14 +188,14 @@ namespace QuanLyHangHoa.ViewModels
 
             if (isUsed)
             {
-                MessageBox.Show($"Không thể xoá nhà cung cấp '{supplier.DisplayName}' vì đang có dữ liệu liên quan (Hóa đơn mua hoặc Phiếu nhập kho).\n\nVui lòng chuyển trạng thái nhà cung cấp sang 'Dừng' nếu không còn sử dụng.", 
-                    "Không thể xoá", MessageBoxButton.OK, MessageBoxImage.Stop);
+                MessageBox.Show(Loc.Format("Không thể xoá nhà cung cấp '{0}' vì đang có dữ liệu liên quan (Hóa đơn mua hoặc Phiếu nhập kho).\n\nVui lòng chuyển trạng thái nhà cung cấp sang 'Dừng' nếu không còn sử dụng.", supplier.DisplayName),
+                    Loc.T("Không thể xoá"), MessageBoxButton.OK, MessageBoxImage.Stop);
                 return;
             }
 
             // 2. Xác nhận xoá (nếu không có ràng buộc)
-            var result = MessageBox.Show($"Nhà cung cấp '{supplier.DisplayName}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn nhà cung cấp này?", 
-                "Xác nhận xoá", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show(Loc.Format("Nhà cung cấp '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn nhà cung cấp này?", supplier.DisplayName),
+                Loc.T("Xác nhận xoá"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             
             if (result == MessageBoxResult.Yes)
             {
@@ -209,12 +210,12 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (InventoryDomainException ex)
                 {
-                    MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -235,12 +236,12 @@ namespace QuanLyHangHoa.ViewModels
                     using (var workbook = new XLWorkbook())
                     {
                         var worksheet = workbook.Worksheets.Add("Suppliers");
-                        worksheet.Cell(1, 1).Value = "Mã Nhà Cung Cấp";
-                        worksheet.Cell(1, 2).Value = "Tên Nhà Cung Cấp";
-                        worksheet.Cell(1, 3).Value = "Số Điện Thoại";
+                        worksheet.Cell(1, 1).Value = Loc.T("Mã Nhà Cung Cấp");
+                        worksheet.Cell(1, 2).Value = Loc.T("Tên Nhà Cung Cấp");
+                        worksheet.Cell(1, 3).Value = Loc.T("Số Điện Thoại");
                         worksheet.Cell(1, 4).Value = "Email";
-                        worksheet.Cell(1, 5).Value = "Địa Chỉ";
-                        worksheet.Cell(1, 6).Value = "Trạng Thái";
+                        worksheet.Cell(1, 5).Value = Loc.T("Địa Chỉ");
+                        worksheet.Cell(1, 6).Value = Loc.T("Trạng Thái");
 
                         var headerRange = worksheet.Range(1, 1, 1, 6);
                         headerRange.Style.Font.Bold = true;
@@ -253,19 +254,19 @@ namespace QuanLyHangHoa.ViewModels
                             worksheet.Cell(i + 2, 3).Value = Suppliers[i].Phone;
                             worksheet.Cell(i + 2, 4).Value = Suppliers[i].Email;
                             worksheet.Cell(i + 2, 5).Value = Suppliers[i].Address;
-                            worksheet.Cell(i + 2, 6).Value = Suppliers[i].IsActive ? "Hoạt động" : "Dừng";
+                            worksheet.Cell(i + 2, 6).Value = Suppliers[i].IsActive ? Loc.T("Hoạt động") : Loc.T("Dừng");
                         }
 
                         worksheet.Columns().AdjustToContents();
                         workbook.SaveAs(saveFileDialog.FileName);
                     }
-                    MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Xuất file Excel thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

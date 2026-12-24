@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -67,7 +68,17 @@ namespace QuanLyHangHoa.ViewModels
         {
             _contextFactory = contextFactory;
             _traceService = new ReportTraceService(contextFactory);
+            Loc.ObserveLanguage(OnLanguageChanged);
             _ = InitializeAsync();
+        }
+
+        private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (RevenueExpenseSeries.Length >= 2)
+            {
+                RevenueExpenseSeries[0].Name = Loc.T("Hóa đơn bán");
+                RevenueExpenseSeries[1].Name = Loc.T("Hóa đơn mua");
+            }
         }
 
         // nạp lookup một lần rồi chạy refresh; lần gọi mới hủy token của lần trước
@@ -249,7 +260,7 @@ namespace QuanLyHangHoa.ViewModels
                     [
                         new LineSeries<decimal>
                         {
-                            Name = "Hóa đơn bán",
+                            Name = Loc.T("Hóa đơn bán"),
                             Values = tempReports.Select(r => r.Revenue).ToArray(),
                             Stroke = new SolidColorPaint(SKColors.ForestGreen, 3),
                             GeometryStroke = new SolidColorPaint(SKColors.ForestGreen, 3),
@@ -258,7 +269,7 @@ namespace QuanLyHangHoa.ViewModels
                         },
                         new LineSeries<decimal>
                         {
-                            Name = "Hóa đơn mua",
+                            Name = Loc.T("Hóa đơn mua"),
                             Values = tempReports.Select(r => r.Cost).ToArray(),
                             Stroke = new SolidColorPaint(SKColors.Crimson, 3),
                             GeometryStroke = new SolidColorPaint(SKColors.Crimson, 3),

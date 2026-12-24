@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,13 +41,13 @@ namespace QuanLyHangHoa.ViewModels
                 value => IsWriting = value,
                 value => WriteStatus = value,
                 ResetAfterWriteFailure,
-                message => _showMessage(message, "Lỗi"),
+                message => _showMessage(message, Loc.T("Lỗi")),
                 cancellationToken);
         public StockReversalViewModel(AppUser currentUser, Func<AppDbContext>? contextFactory = null)
             : this(
                 currentUser,
                 new StockReversalService(contextFactory ?? (() => new QuanLyHangHoa.Data.AppDbContext())).ReverseDocumentAsync,
-                (message, title) => MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information))
+                (message, title) => MessageBox.Show(Loc.Message(message), title, MessageBoxButton.OK, MessageBoxImage.Information))
         {
         }
 
@@ -68,15 +69,15 @@ namespace QuanLyHangHoa.ViewModels
             var operationId = Guid.NewGuid();
             if (string.IsNullOrWhiteSpace(DocumentIdText))
             {
-                StatusMessage = "Vui lòng nhập mã hoặc ID chứng từ.";
-                _showMessage(StatusMessage, "Cảnh báo");
+                StatusMessage = Loc.T("Vui lòng nhập mã hoặc ID chứng từ.");
+                _showMessage(StatusMessage, Loc.T("Cảnh báo"));
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(Reason))
             {
-                StatusMessage = "Vui lòng nhập lý do đảo chứng từ.";
-                _showMessage(StatusMessage, "Cảnh báo");
+                StatusMessage = Loc.T("Vui lòng nhập lý do đảo chứng từ.");
+                _showMessage(StatusMessage, Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -91,18 +92,18 @@ namespace QuanLyHangHoa.ViewModels
                     cancellationToken)) return;
                 if (adjustmentId <= 0)
                 {
-                    StatusMessage = "Không tìm thấy chứng từ kho đã ghi sổ.";
-                    _showMessage(StatusMessage, "Lỗi đảo chứng từ");
+                    StatusMessage = Loc.T("Không tìm thấy chứng từ kho đã ghi sổ.");
+                    _showMessage(StatusMessage, Loc.T("Lỗi đảo chứng từ"));
                     return;
                 }
 
-                StatusMessage = $"Đã đảo chứng từ kho, adjustment #{adjustmentId}.";
-                _showMessage(StatusMessage, "Thông báo");
+                StatusMessage = Loc.Format("Đã đảo chứng từ kho, adjustment #{0}.", adjustmentId);
+                _showMessage(StatusMessage, Loc.T("Thông báo"));
             }
             catch (Exception)
             {
                 StatusMessage = DatabaseWriteUi.TechnicalErrorMessage;
-                _showMessage(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi đảo chứng từ");
+                _showMessage(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi đảo chứng từ"));
             }
         }
     }

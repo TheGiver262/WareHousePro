@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,7 +18,7 @@ public partial class InvoiceService
 {
     private sealed record ExportRow(string Code, DateTime Date,string Partner,decimal Subtotal,decimal Tax,decimal Total,decimal Paid,string Payment,string Status,DateTime? Due);
 
-    public int ExportInvoiceList(string destination, bool purchases, InvoiceExportFilter filter)
+    public int ExportInvoiceList(string destination, bool purchases, InvoiceExportFilter filter, Localizer? localization = null)
     {
         using var db=_contextFactory();
         // A single filtered query projects header columns only. No invoice lines or UI pages are loaded.
@@ -32,14 +33,14 @@ public partial class InvoiceService
         var tmp=Path.Combine(Path.GetDirectoryName(full)!, $".warepro-export-{Guid.NewGuid():N}.tmp");
         try
         {
-            var count=WriteInvoiceWorkbook(tmp,rows,purchases);
+            var count=WriteInvoiceWorkbook(tmp,rows,purchases, localization ?? Loc.Current);
             File.Move(tmp,full,overwrite:true);
             return count;
         }
         finally { if(File.Exists(tmp)) File.Delete(tmp); }
     }
 
-    private static int WriteInvoiceWorkbook(string path,IEnumerable<ExportRow> rows,bool purchases)
+    private static int WriteInvoiceWorkbook(string path,IEnumerable<ExportRow> rows,bool purchases, Localizer localization)
     {
         using var file=SpreadsheetDocument.Create(path,SpreadsheetDocumentType.Workbook);
         var wb=file.AddWorkbookPart(); wb.Workbook=new Workbook();
@@ -52,13 +53,16 @@ public partial class InvoiceService
         st.Stylesheet.Save();
         var sheet=wb.AddNewPart<WorksheetPart>();
         uint rowNumber=1;
+        string[] labels = ["Số hóa đơn","Ngày","Nhà cung cấp","Khách hàng","Trước thuế","Thuế","Tổng tiền","Đã trả","Thanh toán","Hiệu lực hóa đơn","Không áp dụng","Chưa thanh toán","Đã thanh toán","Thanh toán một phần","Quá hạn","Đã hủy","Có hiệu lực"];
+        var translated = labels.ToDictionary(label => label, localization.Translate);
+        string T(string label) => translated[label];
         using(var writer=OpenXmlWriter.Create(sheet))
         {
             writer.WriteStartElement(new Worksheet());
             writer.WriteElement(new Columns(new Column{Min=1,Max=9,Width=22,CustomWidth=true}));
             writer.WriteStartElement(new SheetData());
             writer.WriteStartElement(new Row{RowIndex=rowNumber});
-            string[] headers=["Số hóa đơn","Ngày",purchases?"Nhà cung cấp":"Khách hàng","Trước thuế","Thuế","Tổng tiền","Đã trả","Thanh toán","Hiệu lực hóa đơn"];
+            string[] headers=[T("Số hóa đơn"),T("Ngày"),purchases?T("Nhà cung cấp"):T("Khách hàng"),T("Trước thuế"),T("Thuế"),T("Tổng tiền"),T("Đã trả"),T("Thanh toán"),T("Hiệu lực hóa đơn")];
             foreach(var h in headers) writer.WriteElement(TextCell(h));
             writer.WriteEndElement();
             foreach(var v in rows)
@@ -70,11 +74,11 @@ public partial class InvoiceService
                 writer.WriteElement(TextCell(v.Partner));
                 foreach(var amount in new[]{v.Subtotal,v.Tax,v.Total,v.Paid})
                     writer.WriteElement(new Cell{StyleIndex=2,CellValue=new CellValue(amount.ToString(CultureInfo.InvariantCulture))});
-                writer.WriteElement(TextCell(v.Status==InvoiceStatus.Voided?"Không áp dụng": (IsEffectivelyOverdue(v.Due,v.Payment)?PaymentStatus.Overdue:v.Payment) switch
+                writer.WriteElement(TextCell(v.Status==InvoiceStatus.Voided?T("Không áp dụng"): (IsEffectivelyOverdue(v.Due,v.Payment)?PaymentStatus.Overdue:v.Payment) switch
                 {
-                    PaymentStatus.Unpaid=>"Chưa thanh toán",PaymentStatus.Paid=>"Đã thanh toán",PaymentStatus.PartiallyPaid=>"Thanh toán một phần",PaymentStatus.Overdue=>"Quá hạn",var other=>other
+                    PaymentStatus.Unpaid=>T("Chưa thanh toán"),PaymentStatus.Paid=>T("Đã thanh toán"),PaymentStatus.PartiallyPaid=>T("Thanh toán một phần"),PaymentStatus.Overdue=>T("Quá hạn"),var other=>other
                 }));
-                writer.WriteElement(TextCell(v.Status==InvoiceStatus.Voided?"Đã hủy":"Có hiệu lực"));
+                writer.WriteElement(TextCell(v.Status==InvoiceStatus.Voided?T("Đã hủy"):T("Có hiệu lực")));
                 writer.WriteEndElement();
             }
             writer.WriteEndElement(); writer.WriteEndElement();

@@ -75,9 +75,9 @@ function OnSqlDownloadProgress(
 begin
   if ProgressMax > 0 then
     WizardForm.StatusLabel.Caption := Format(
-      'Đang tải SQL Server Express: %d%%', [Progress * 100 div ProgressMax])
+      CustomMessage('WpSqlDownloadProgress'), [Progress * 100 div ProgressMax])
   else
-    WizardForm.StatusLabel.Caption := 'Đang tải SQL Server Express...';
+    WizardForm.StatusLabel.Caption := CustomMessage('WpSqlDownloading');
   Result := True;
 end;
 
@@ -160,8 +160,8 @@ begin
     begin
       if not SqlInstanceSupported then
         RaiseException(
-          'SQLEXPRESS hiện có không phải SQL Server 2022 Express hoặc mới hơn.');
-      Log('SQLEXPRESS đã đúng phiên bản; bỏ qua cài SQL.');
+          CustomMessage('WpSqlVersionError'));
+      Log(CustomMessage('WpSqlAlreadyInstalled'));
       Exit;
     end;
 
@@ -172,20 +172,20 @@ begin
       @OnSqlDownloadProgress);
     BootstrapperPath := ExpandConstant('{tmp}\{#SqlExpressBootstrapper}');
     if not VerifyMicrosoftSignature(BootstrapperPath) then
-      RaiseException('Chữ ký bootstrapper SQL Server không hợp lệ.');
+      RaiseException(CustomMessage('WpSqlBootstrapSignature'));
 
     MediaDirectory := ExpandConstant('{tmp}\WareProSqlMedia');
     if not DownloadSqlMedia(BootstrapperPath, MediaDirectory) then
-      RaiseException('Không tải được media SQL Server Express.');
+      RaiseException(CustomMessage('WpSqlMediaError'));
 
     MediaPackage := MediaDirectory + '\SQLEXPR_x64_ENU.exe';
     if not FileExists(MediaPackage) then
-      RaiseException('Không tìm thấy gói SQLEXPR_x64_ENU.exe đã tải.');
+      RaiseException(CustomMessage('WpSqlPackageMissing'));
     if not VerifyMicrosoftSignature(MediaPackage) then
-      RaiseException('Chữ ký gói SQL Server Express không hợp lệ.');
+      RaiseException(CustomMessage('WpSqlPackageSignature'));
 
     if not InstallSqlMedia(MediaPackage, SqlRestartRequired) then
-      RaiseException('SQL Server Express cài đặt không thành công.');
+      RaiseException(CustomMessage('WpSqlInstallError'));
   except
     ErrorMessage := GetExceptionMessage;
     Result := False;

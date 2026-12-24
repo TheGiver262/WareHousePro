@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -439,8 +440,8 @@ namespace QuanLyHangHoa.ViewModels
                     _currentUser.Id,
                     Guid.NewGuid());
                 MessageBox.Show(
-                    "Đã hủy hóa đơn. Bản ghi và các dòng hóa đơn vẫn được giữ lại.",
-                    "Hủy hóa đơn",
+                    Loc.T("Đã hủy hóa đơn. Bản ghi và các dòng hóa đơn vẫn được giữ lại."),
+                    Loc.T("Hủy hóa đơn"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 LoadData();
@@ -448,20 +449,20 @@ namespace QuanLyHangHoa.ViewModels
             catch (DatabaseWriteConflictException)
             {
                 MessageBox.Show(
-                    "Hóa đơn đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.",
-                    "Dữ liệu đã thay đổi",
+                    Loc.T("Hóa đơn đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại."),
+                    Loc.T("Dữ liệu đã thay đổi"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 LoadData();
             }
             catch (InvalidOperationException ex)
             {
-                MessageBox.Show(ex.Message, "Không thể hủy hóa đơn", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.Message(ex.Message), Loc.T("Không thể hủy hóa đơn"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 LoadData();
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -504,13 +505,13 @@ namespace QuanLyHangHoa.ViewModels
 
             if (SelectedCustomer == null)
             {
-                MessageBox.Show("Vui lòng chọn khách hàng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng chọn khách hàng!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (!Lines.Any(l => l.SelectedProduct != null))
             {
-                MessageBox.Show("Vui lòng thêm ít nhất một mặt hàng hợp lệ!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng thêm ít nhất một mặt hàng hợp lệ!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -553,7 +554,7 @@ namespace QuanLyHangHoa.ViewModels
 
                 var operationId = Guid.NewGuid();
                 await _invoiceService.SaveSalesInvoiceAsync(invoice, _currentUser.Id, operationId);
-                MessageBox.Show("Lưu hoá đơn thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Lưu hoá đơn thành công!"), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
 
                 ResetForm();
                 LoadData();
@@ -561,14 +562,14 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (DatabaseWriteConflictException)
             {
-                MessageBox.Show("Hóa đơn đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.", "Dữ liệu đã thay đổi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Hóa đơn đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại."), Loc.T("Dữ liệu đã thay đổi"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 ResetForm();
                 LoadData();
                 SelectedTabIndex = 0;
             }
             catch (Exception)
             {
-                MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -631,11 +632,11 @@ namespace QuanLyHangHoa.ViewModels
                     FilterMinTotal, FilterMaxTotal);
                 var path = dialog.FileName;
                 var count = await Task.Run(() => _invoiceService.ExportInvoiceList(path, purchases: false, filter));
-                MessageBox.Show($"Đã xuất {count} hóa đơn khớp bộ lọc.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.Format("Đã xuất {0} hóa đơn khớp bộ lọc.", count), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi xuất Excel: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.T("Lỗi khi xuất Excel: ") + Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -667,7 +668,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể mở bản in hóa đơn: {ex.Message}", "Lỗi",
+                MessageBox.Show(Loc.Format("Không thể mở bản in hóa đơn: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

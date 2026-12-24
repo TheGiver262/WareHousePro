@@ -121,18 +121,17 @@ Với môi trường được quản trị tập trung, biến `WAREPRO_CONNECTI
 
 ## 7. Cập nhật phiên bản trong WarePro
 
-WarePro tự kiểm tra tối đa một lần trong 24 giờ. Mất internet không chặn đăng nhập nếu database vẫn tương thích.
+Mặc định **Tự động kiểm tra và tải bản cập nhật** tắt. Bạn vẫn kiểm tra thủ công bất kỳ lúc nào. Khi bật, WarePro kiểm tra kết nối mạng định kỳ và khi kết nối trở lại, tối đa một lần kiểm tra thành công trong 24 giờ theo cấu hình; lỗi mạng được thử lại có giới hạn. Ứng dụng tự tải bộ cài hợp lệ, nhưng không tự chạy bộ cài, không tự đóng cửa sổ, không tự nâng cấp cơ sở dữ liệu. Lựa chọn bật/tắt được lưu trong hồ sơ Windows hiện tại. Mất internet không chặn đăng nhập nếu database vẫn tương thích.
 
 Cập nhật thủ công:
 
-1. mở **Hệ thống > Cập nhật WarePro**.
-2. chọn **Kiểm tra cập nhật**.
-3. đọc version mới, dung lượng và nội dung thay đổi.
-4. chọn **Tải và cài đặt**.
-5. WarePro tải vào file `.partial` và kiểm tra size, SHA-256, Authenticode, certificate chain, timestamp và publisher.
-6. chỉ khi mọi kiểm tra đạt, WarePro mở installer bằng quyền Administrator.
-7. lưu công việc đang làm và đóng các cửa sổ WarePro khi được yêu cầu.
-8. sau cài, mở lại app và kiểm tra version.
+1. Mở **Hệ thống > Cập nhật WarePro**.
+2. Chọn **Kiểm tra**; đọc version, dung lượng và nội dung thay đổi.
+3. Chọn **Tải bản cập nhật** để chuẩn bị bộ cài.
+4. WarePro kiểm tra size, SHA-256, Authenticode, certificate chain, timestamp và publisher trước khi báo sẵn sàng.
+5. Chỉ quản trị viên đang có quyền hợp lệ, sau khi lưu công việc và lên lịch bảo trì, mới được chọn **Mở trình cài** và xác nhận. Hệ điều hành yêu cầu UAC. File đã tải được xác minh lại ở thời điểm mở.
+6. Đóng WarePro thủ công và bảo đảm tất cả máy khách đã thoát trước khi tiếp tục cài; trình cài giữ nguyên các kiểm tra phiên và khóa bảo trì cơ sở dữ liệu.
+7. Sau cài, mở lại app và kiểm tra version. Khi đăng nhập lại, có thể dùng kiểm tra thủ công để nhận diện lại bộ cài đã tải hợp lệ từ cache; không cần tải lại nếu file khớp.
 
 Nếu update là bắt buộc do schema, không dùng app cũ để cố mở database mới hơn.
 

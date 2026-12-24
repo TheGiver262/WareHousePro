@@ -1,0 +1,1466 @@
+{
+  "warranty.776f979de65b": {
+    "vi": "Thêm người dùng mới",
+    "en": "Add new user"
+  },
+  "warranty.4d69860ba084": {
+    "vi": "THÊM NGƯỜI DÙNG",
+    "en": "ADD USER"
+  },
+  "warranty.33290bc8ef22": {
+    "vi": "Điền thông tin để tạo tài khoản mới",
+    "en": "Enter the details to create a new account"
+  },
+  "warranty.03de764f1e86": {
+    "vi": "Họ và tên",
+    "en": "Full name"
+  },
+  "warranty.74f21d690f4c": {
+    "vi": "Nhập họ và tên đầy đủ",
+    "en": "Enter full name"
+  },
+  "warranty.4c1976fc2d2a": {
+    "vi": "Tên tài khoản",
+    "en": "Username"
+  },
+  "warranty.cd108d73c4fe": {
+    "vi": "Nhập username đăng nhập",
+    "en": "Enter login username"
+  },
+  "warranty.35195dea4e87": {
+    "vi": "Vai trò",
+    "en": "Role"
+  },
+  "warranty.67cd08319b5f": {
+    "vi": "Chọn vai trò",
+    "en": "Select a role"
+  },
+  "warranty.1dc082d1dbf2": {
+    "vi": "* Mật khẩu tạm ngẫu nhiên sẽ được hiển thị một lần sau khi tạo.",
+    "en": "* A random temporary password will be shown once after creation."
+  },
+  "warranty.bb745c3d0261": {
+    "vi": "HUỶ BỎ",
+    "en": "CANCEL"
+  },
+  "warranty.17c2f4c5ee1f": {
+    "vi": "XÁC NHẬN",
+    "en": "CONFIRM"
+  },
+  "warranty.df23d2e0612b": {
+    "vi": "QUẢN TRỊ NGƯỜI DÙNG",
+    "en": "USER ADMINISTRATION"
+  },
+  "warranty.5cd34eeae995": {
+    "vi": "Thiết lập tài khoản, phân quyền và bảo mật hệ thống",
+    "en": "Manage accounts, permissions and system security"
+  },
+  "warranty.94d8b7123469": {
+    "vi": "PHÂN CÔNG KHO",
+    "en": "ASSIGN WAREHOUSES"
+  },
+  "warranty.57d5a8e9d4fd": {
+    "vi": "HỌ VÀ TÊN",
+    "en": "FULL NAME"
+  },
+  "warranty.d782b61c3e40": {
+    "vi": "Tìm theo tên...",
+    "en": "Search by name..."
+  },
+  "warranty.9a18a8dacbd6": {
+    "vi": "TÀI KHOẢN",
+    "en": "USERNAME"
+  },
+  "warranty.b6856cbdd700": {
+    "vi": "Tìm tài khoản...",
+    "en": "Search username..."
+  },
+  "warranty.3576695cc5ba": {
+    "vi": "VAI TRÒ",
+    "en": "ROLE"
+  },
+  "warranty.6b83441a68c4": {
+    "vi": "NGÀY TẠO",
+    "en": "CREATED DATE"
+  },
+  "warranty.090049da4179": {
+    "vi": "TRẠNG THÁI",
+    "en": "STATUS"
+  },
+  "warranty.33cfb6b11d27": {
+    "vi": "Làm mới bộ lọc",
+    "en": "Reset filters"
+  },
+  "warranty.f99d5203a37a": {
+    "vi": "XUẤT EXCEL",
+    "en": "EXPORT EXCEL"
+  },
+  "warranty.e0737ffaf913": {
+    "vi": "MK MẶC ĐỊNH",
+    "en": "TEMP PASSWORD"
+  },
+  "warranty.94990912fc25": {
+    "vi": "THAO TÁC",
+    "en": "ACTIONS"
+  },
+  "warranty.742ee105f802": {
+    "vi": "Phân công kho",
+    "en": "Assign warehouses"
+  },
+  "warranty.7a77d7612e12": {
+    "vi": "Chỉnh sửa",
+    "en": "Edit"
+  },
+  "warranty.a97c622d9153": {
+    "vi": "Xoá người dùng",
+    "en": "Delete user"
+  },
+  "warranty.f333ac2ea630": {
+    "vi": "Hiện có ",
+    "en": "There are "
+  },
+  "warranty.aac0ac338db3": {
+    "vi": " người dùng trong hệ thống",
+    "en": " users in the system"
+  },
+  "warranty.eb58e099ac4d": {
+    "vi": "CHỈNH SỬA NGƯỜI DÙNG",
+    "en": "EDIT USER"
+  },
+  "warranty.1b1a69404530": {
+    "vi": "Nhập họ và tên",
+    "en": "Enter full name"
+  },
+  "warranty.abb86734d215": {
+    "vi": "Lưu ý: Tên tài khoản là duy nhất và không thể thay đổi sau khi tạo.",
+    "en": "Note: Usernames are unique and cannot be changed after creation."
+  },
+  "warranty.28086b8189bb": {
+    "vi": "Hoạt động",
+    "en": "Active"
+  },
+  "warranty.257c9c271af2": {
+    "vi": "HUỶ",
+    "en": "CANCEL"
+  },
+  "warranty.a714b467bcd8": {
+    "vi": "LƯU THAY ĐỔI",
+    "en": "SAVE CHANGES"
+  },
+  "warranty.9d48148289a5": {
+    "vi": "NHẬT KÝ HỆ THỐNG",
+    "en": "SYSTEM AUDIT LOG"
+  },
+  "warranty.41408a7d4734": {
+    "vi": "Theo dõi lịch sử thao tác và thay đổi dữ liệu",
+    "en": "Track activity history and data changes"
+  },
+  "warranty.57fd4db99a1f": {
+    "vi": "LƯU TRỮ",
+    "en": "ARCHIVE"
+  },
+  "warranty.b4c61340c8f4": {
+    "vi": "Làm mới",
+    "en": "Refresh"
+  },
+  "warranty.fa98a15fcbda": {
+    "vi": "ĐỐI TƯỢNG",
+    "en": "ENTITY"
+  },
+  "warranty.e3af053e879f": {
+    "vi": "HÀNH ĐỘNG",
+    "en": "ACTION"
+  },
+  "warranty.aacf6a797536": {
+    "vi": "NHÂN VIÊN",
+    "en": "EMPLOYEE"
+  },
+  "warranty.bb5d588e2726": {
+    "vi": "KHOẢNG NGÀY",
+    "en": "DATE RANGE"
+  },
+  "warranty.17fd6dbc04f5": {
+    "vi": "THỜI GIAN",
+    "en": "TIME"
+  },
+  "warranty.c51a450e4eb1": {
+    "vi": "CHI TIẾT THAY ĐỔI",
+    "en": "CHANGE DETAILS"
+  },
+  "warranty.41851cc73489": {
+    "vi": " bản ghi nhật ký hệ thống",
+    "en": " system audit records"
+  },
+  "warranty.f4275ec09820": {
+    "vi": "LƯU TRỮ NHẬT KÝ",
+    "en": "ARCHIVE LOGS"
+  },
+  "warranty.190da18e6057": {
+    "vi": "Chọn khoảng thời gian để lưu trữ (phải trên 1 năm):",
+    "en": "Choose the archival date range (must be older than 1 year):"
+  },
+  "warranty.695f892aecf7": {
+    "vi": "Từ ngày",
+    "en": "From date"
+  },
+  "warranty.d650a93468b8": {
+    "vi": "Đến ngày",
+    "en": "To date"
+  },
+  "warranty.965decf9066c": {
+    "vi": "HỦY",
+    "en": "CANCEL"
+  },
+  "warranty.b720caab4621": {
+    "vi": "Tạo phiếu bảo hành",
+    "en": "Create warranty claim"
+  },
+  "warranty.abac79efb648": {
+    "vi": "TẠO MỚI PHIẾU",
+    "en": "NEW CLAIM"
+  },
+  "warranty.efac68df9de8": {
+    "vi": "Điền thông tin tiếp nhận bảo hành sản phẩm",
+    "en": "Enter warranty intake details"
+  },
+  "warranty.1f411c7e8515": {
+    "vi": "MÃ PHIẾU BẢO HÀNH",
+    "en": "WARRANTY CLAIM CODE"
+  },
+  "warranty.536a293a9179": {
+    "vi": "SỐ SERIAL / IMEI",
+    "en": "SERIAL / IMEI"
+  },
+  "warranty.4b292690c56d": {
+    "vi": "Nhập hoặc chọn số Serial/IMEI...",
+    "en": "Enter or select serial/IMEI..."
+  },
+  "warranty.875d6e57c9fb": {
+    "vi": "MÔ TẢ LỖI / YÊU CẦU",
+    "en": "FAULT DESCRIPTION / REQUEST"
+  },
+  "warranty.708914cb3ec1": {
+    "vi": "Mô tả chi tiết lỗi của sản phẩm...",
+    "en": "Describe the product fault in detail..."
+  },
+  "warranty.f20cab3cb5bc": {
+    "vi": "Phân công kho vật lý",
+    "en": "Warehouse assignments"
+  },
+  "warranty.8e8cdfce2279": {
+    "vi": "PHÂN CÔNG KHO VẬT LÝ",
+    "en": "WAREHOUSE ASSIGNMENTS"
+  },
+  "warranty.04bdad9d3378": {
+    "vi": "Quản trị viên có toàn quyền truy cập",
+    "en": "Administrators have full access"
+  },
+  "warranty.ecffbb009019": {
+    "vi": "HỦY BỎ",
+    "en": "CANCEL"
+  },
+  "warranty.8bff468be404": {
+    "vi": "LƯU PHÂN CÔNG",
+    "en": "SAVE ASSIGNMENTS"
+  },
+  "warranty.ac18577aac87": {
+    "vi": "Tài khoản: ",
+    "en": "Username: "
+  },
+  "warranty.1f33acdcad7e": {
+    "vi": "Vai trò: ",
+    "en": "Role: "
+  },
+  "warranty.c77a1b45cd38": {
+    "vi": "Mã: ",
+    "en": "Code: "
+  },
+  "warranty.57a2a2d576e3": {
+    "vi": "QUYỀN BẢO HÀNH",
+    "en": "WARRANTY COVERAGE"
+  },
+  "warranty.3f2d677249ef": {
+    "vi": "Tra cứu, thiết lập các gói và điều kiện bảo hành của sản phẩm",
+    "en": "Search and manage product warranty plans and conditions"
+  },
+  "warranty.2ea526d3c737": {
+    "vi": "Tìm số serial...",
+    "en": "Search serial number..."
+  },
+  "warranty.6ccd74861a1a": {
+    "vi": "KHÁCH HÀNG",
+    "en": "CUSTOMER"
+  },
+  "warranty.69dc63d5e6c3": {
+    "vi": "Tìm khách hàng...",
+    "en": "Search customers..."
+  },
+  "warranty.f1ec73b3ccdf": {
+    "vi": "SẢN PHẨM",
+    "en": "PRODUCT"
+  },
+  "warranty.0e1fdb36aed0": {
+    "vi": "Tìm sản phẩm...",
+    "en": "Search products..."
+  },
+  "warranty.e90662918a55": {
+    "vi": "Reset bộ lọc",
+    "en": "Reset filters"
+  },
+  "warranty.30e4276ad259": {
+    "vi": "SERIAL / IMEI",
+    "en": "SERIAL / IMEI"
+  },
+  "warranty.c182b0aa8778": {
+    "vi": "BẮT ĐẦU",
+    "en": "START DATE"
+  },
+  "warranty.7be32c7490bb": {
+    "vi": "KẾT THÚC",
+    "en": "END DATE"
+  },
+  "warranty.de34e2045d4d": {
+    "vi": "Xoá quyền bảo hành",
+    "en": "Delete coverage"
+  },
+  "warranty.ac3d23f53e15": {
+    "vi": " quyền bảo hành trong hệ thống · ",
+    "en": " warranty records in the system · "
+  },
+  "warranty.2903b33eb31b": {
+    "vi": " Hoạt động · ",
+    "en": " Active · "
+  },
+  "warranty.b19eb3730002": {
+    "vi": " Chưa hiệu lực · ",
+    "en": " Not started · "
+  },
+  "warranty.bc463fb3e08d": {
+    "vi": " Ngừng hiệu lực · ",
+    "en": " Inactive · "
+  },
+  "warranty.dd07438f3a98": {
+    "vi": " Hết hạn · ",
+    "en": " Expired · "
+  },
+  "warranty.4675fa496c69": {
+    "vi": " Bị hủy",
+    "en": " Voided"
+  },
+  "warranty.6808027dd6e8": {
+    "vi": "CẬP NHẬT QUYỀN BẢO HÀNH",
+    "en": "UPDATE COVERAGE"
+  },
+  "warranty.579abf61c27c": {
+    "vi": "SỐ SERIAL/IMEI",
+    "en": "SERIAL / IMEI"
+  },
+  "warranty.ccf6483a92e3": {
+    "vi": "NGÀY BẮT ĐẦU",
+    "en": "START DATE"
+  },
+  "warranty.d680e2a41bf0": {
+    "vi": "NGÀY KẾT THÚC",
+    "en": "END DATE"
+  },
+  "warranty.dbeef8f89fb9": {
+    "vi": "XÓA QUYỀN BẢO HÀNH",
+    "en": "DELETE COVERAGE"
+  },
+  "warranty.b7872d7ca23f": {
+    "vi": "Hiệu lực",
+    "en": "Active"
+  },
+  "warranty.a45e2ce1eb77": {
+    "vi": "Hết hạn",
+    "en": "Expired"
+  },
+  "warranty.c1f255dbf96b": {
+    "vi": "Vô hiệu",
+    "en": "Voided"
+  },
+  "warranty.8cb18b56c463": {
+    "vi": "Phiếu Bảo Hành",
+    "en": "Warranty receipt"
+  },
+  "warranty.cd814008c892": {
+    "vi": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ",
+    "en": "TRADING AND SERVICES CO., LTD."
+  },
+  "warranty.986acdbc207a": {
+    "vi": "Địa chỉ: ...",
+    "en": "Address: ..."
+  },
+  "warranty.f4025638b6bf": {
+    "vi": "Điện thoại: ... | Email: ...",
+    "en": "Phone: ... | Email: ..."
+  },
+  "warranty.80d327fef558": {
+    "vi": "Số phiếu:",
+    "en": "Receipt no.:"
+  },
+  "warranty.29f3cd9ae567": {
+    "vi": "PHIẾU TIẾP NHẬN BẢO HÀNH",
+    "en": "WARRANTY INTAKE RECEIPT"
+  },
+  "warranty.1c29fd45603c": {
+    "vi": "THÔNG TIN KHÁCH HÀNG",
+    "en": "CUSTOMER INFORMATION"
+  },
+  "warranty.4ef3254103b4": {
+    "vi": "Khách hàng: ",
+    "en": "Customer: "
+  },
+  "warranty.2cce62a6ba32": {
+    "vi": "Điện thoại: ",
+    "en": "Phone: "
+  },
+  "warranty.ecf4ff87e574": {
+    "vi": "Ngày nhận: ",
+    "en": "Received: "
+  },
+  "warranty.461443151867": {
+    "vi": "Hẹn trả: ",
+    "en": "Due date: "
+  },
+  "warranty.27419e7eed71": {
+    "vi": "THÔNG TIN SẢN PHẨM",
+    "en": "PRODUCT INFORMATION"
+  },
+  "warranty.fc0c8ef5ffcb": {
+    "vi": "Sản phẩm: ",
+    "en": "Product: "
+  },
+  "warranty.6fef19ce3bda": {
+    "vi": "Serial/IMEI: ",
+    "en": "Serial/IMEI: "
+  },
+  "warranty.3e42566a7b2f": {
+    "vi": "Bảo hành đến: ",
+    "en": "Warranty until: "
+  },
+  "warranty.ab552534d768": {
+    "vi": "Trạng thái: ",
+    "en": "Status: "
+  },
+  "warranty.081fc3498029": {
+    "vi": "MÔ TẢ TÌNH TRẠNG / HIỆN TƯỢNG LỖI",
+    "en": "CONDITION / FAULT DESCRIPTION"
+  },
+  "warranty.ff4fac8a9df5": {
+    "vi": "KẾT LUẬN KỸ THUẬT / PHƯƠNG ÁN XỬ LÝ",
+    "en": "TECHNICAL CONCLUSION / RESOLUTION"
+  },
+  "warranty.2fafc253f009": {
+    "vi": "ĐIỀU KHOẢN BẢO HÀNH",
+    "en": "WARRANTY TERMS"
+  },
+  "warranty.b600a791e363": {
+    "vi": "1. Thời gian bảo hành được tính từ ngày mua hàng ghi trên hóa đơn.",
+    "en": "1. The warranty period begins on the purchase date shown on the invoice."
+  },
+  "warranty.3c84a0ccce5d": {
+    "vi": "2. Sản phẩm được bảo hành miễn phí khi bị lỗi kỹ thuật do nhà sản xuất.",
+    "en": "2. Products with manufacturer defects are repaired under warranty at no charge."
+  },
+  "warranty.bb11a3ac957e": {
+    "vi": "3. KHÔNG bảo hành các trường hợp: hư hỏng do va đập, rơi vỡ, vào nước; tự ý tháo lắp, sửa chữa bởi bên thứ ba; sử dụng sai hướng dẫn; hết thời hạn bảo hành.",
+    "en": "3. Warranty excludes impact damage, drops, liquid damage, unauthorized disassembly or third-party repairs, misuse, and expired coverage."
+  },
+  "warranty.f7bf90e839ec": {
+    "vi": "4. Thời gian xử lý bảo hành tối đa 15 ngày làm việc kể từ ngày tiếp nhận. Trường hợp phải gửi hãng sản xuất, thời gian có thể kéo dài và sẽ thông báo cho khách hàng.",
+    "en": "4. Warranty processing takes up to 15 business days from receipt. If the product is sent to the manufacturer, processing may take longer and the customer will be informed."
+  },
+  "warranty.514a3448ec9d": {
+    "vi": "5. Khách hàng vui lòng mang theo phiếu bảo hành này khi đến nhận sản phẩm.",
+    "en": "5. Please bring this warranty receipt when collecting the product."
+  },
+  "warranty.6528f3cb768b": {
+    "vi": "6. Cửa hàng không chịu trách nhiệm về dữ liệu cá nhân trên thiết bị bảo hành. Khách hàng vui lòng sao lưu dữ liệu trước khi gửi bảo hành.",
+    "en": "6. The store is not responsible for personal data on devices submitted for warranty. Please back up your data before submitting the device."
+  },
+  "warranty.6d137230b934": {
+    "vi": "7. Nếu sản phẩm không thể sửa chữa, cửa hàng sẽ trao đổi với khách hàng về phương án đổi mới hoặc hoàn tiền theo chính sách hiện hành.",
+    "en": "7. If repair is not possible, the store will discuss replacement or refund options with the customer in accordance with its current policy."
+  },
+  "warranty.bf0e7fc91c41": {
+    "vi": "8. Phiếu bảo hành này chỉ có giá trị khi có chữ ký của kỹ thuật viên và khách hàng.",
+    "en": "8. This receipt is valid only when signed by both the technician and the customer."
+  },
+  "warranty.8d0d5656738e": {
+    "vi": "KỸ THUẬT VIÊN",
+    "en": "TECHNICIAN"
+  },
+  "warranty.81627f118020": {
+    "vi": "(Ký và ghi rõ họ tên)",
+    "en": "(Sign and print full name)"
+  },
+  "warranty.85e3a8d25560": {
+    "vi": "🖨 IN PHIẾU",
+    "en": "🖨 PRINT RECEIPT"
+  },
+  "warranty.e8ecf5f597e3": {
+    "vi": "ĐÓNG",
+    "en": "CLOSE"
+  },
+  "warranty.ffb5c4d0eb6c": {
+    "vi": "QUẢN LÝ BẢO HÀNH",
+    "en": "WARRANTY CLAIMS"
+  },
+  "warranty.52f4020ff685": {
+    "vi": "Theo dõi tình trạng tiếp nhận, sửa chữa và trả máy",
+    "en": "Track intake, repairs and customer handoffs"
+  },
+  "warranty.7036d49b014e": {
+    "vi": "TẠO PHIẾU BẢO HÀNH",
+    "en": "CREATE WARRANTY CLAIM"
+  },
+  "warranty.2f220a187e44": {
+    "vi": "TỔNG TIẾP NHẬN",
+    "en": "TOTAL INTAKE"
+  },
+  "warranty.e79309142b2f": {
+    "vi": "ĐANG SỬA CHỮA",
+    "en": "UNDER REPAIR"
+  },
+  "warranty.e4b1c31dd71c": {
+    "vi": "CHỜ TRẢ KHÁCH",
+    "en": "AWAITING COLLECTION"
+  },
+  "warranty.c5d0f6c91652": {
+    "vi": "QUÁ HẠN HẸN",
+    "en": "OVERDUE"
+  },
+  "warranty.976b1ec964a0": {
+    "vi": "MÃ PHIẾU",
+    "en": "CLAIM CODE"
+  },
+  "warranty.afba7a089caf": {
+    "vi": "Tìm mã phiếu...",
+    "en": "Search claim code..."
+  },
+  "warranty.8edd6c378b19": {
+    "vi": "TỪ NGÀY",
+    "en": "FROM DATE"
+  },
+  "warranty.e93163102d45": {
+    "vi": "ĐẾN NGÀY",
+    "en": "TO DATE"
+  },
+  "warranty.2903cda482ac": {
+    "vi": "SẢN PHẨM / SERIAL",
+    "en": "PRODUCT / SERIAL"
+  },
+  "warranty.993ad3109004": {
+    "vi": "NGÀY NHẬN",
+    "en": "RECEIVED"
+  },
+  "warranty.978fb5932df9": {
+    "vi": "HẸN TRẢ",
+    "en": "DUE DATE"
+  },
+  "warranty.f6f88b0f5fb9": {
+    "vi": "Xem chi tiết",
+    "en": "View details"
+  },
+  "warranty.79927779b478": {
+    "vi": "In phiếu",
+    "en": "Print receipt"
+  },
+  "warranty.57435a5c8444": {
+    "vi": "Xóa",
+    "en": "Delete"
+  },
+  "warranty.6b45d86154ac": {
+    "vi": " phiếu bảo hành trong hệ thống · ",
+    "en": " warranty claims in the system · "
+  },
+  "warranty.6a9c25d61656": {
+    "vi": " Đang xử lý · ",
+    "en": " Open · "
+  },
+  "warranty.b65d65802d31": {
+    "vi": " Gửi hãng · ",
+    "en": " At manufacturer · "
+  },
+  "warranty.b2ad620a28db": {
+    "vi": " Chờ trả khách · ",
+    "en": " Awaiting collection · "
+  },
+  "warranty.0118d510354e": {
+    "vi": " Đã trả khách · ",
+    "en": " Returned to customer · "
+  },
+  "warranty.57fd52c9face": {
+    "vi": " Từ chối",
+    "en": " Rejected"
+  },
+  "warranty.b246048499ab": {
+    "vi": "XỬ LÝ PHIẾU BẢO HÀNH",
+    "en": "PROCESS WARRANTY CLAIM"
+  },
+  "warranty.1fe05ec2876c": {
+    "vi": "Mã phiếu bảo hành:",
+    "en": "Warranty claim code:"
+  },
+  "warranty.a7e7165aa194": {
+    "vi": "Sản phẩm tiếp nhận:",
+    "en": "Product received:"
+  },
+  "warranty.abdaf4653875": {
+    "vi": "Số Serial/IMEI gốc:",
+    "en": "Original serial/IMEI:"
+  },
+  "warranty.77e297332b7e": {
+    "vi": "Tên khách hàng:",
+    "en": "Customer name:"
+  },
+  "warranty.de2fc9a92c36": {
+    "vi": "Ngày tiếp nhận:",
+    "en": "Received date:"
+  },
+  "warranty.5124f85940ce": {
+    "vi": "Trạng thái hiện tại:",
+    "en": "Current status:"
+  },
+  "warranty.c6acaedc50f4": {
+    "vi": "Chi tiết mô tả lỗi:",
+    "en": "Fault details:"
+  },
+  "warranty.263a5de33126": {
+    "vi": "KẾT LUẬN KỸ THUẬT",
+    "en": "TECHNICAL CONCLUSION"
+  },
+  "warranty.bd48efb1d124": {
+    "vi": "Mô tả tình trạng lỗi kiểm tra thực tế và phương án giải quyết...",
+    "en": "Describe the observed fault and proposed resolution..."
+  },
+  "warranty.9efb101cc61c": {
+    "vi": "CÁC PHƯƠNG ÁN XỬ LÝ PHÙ HỢP",
+    "en": "AVAILABLE RESOLUTIONS"
+  },
+  "warranty.ebb0d270eda9": {
+    "vi": "XÁC NHẬN KHÁCH ĐÃ NHẬN MÁY",
+    "en": "CONFIRM CUSTOMER COLLECTION"
+  },
+  "warranty.b4938f52d4a6": {
+    "vi": "DUYỆT ĐỔI MÁY TỪ KHO",
+    "en": "APPROVE STOCK REPLACEMENT"
+  },
+  "warranty.b7b76375b241": {
+    "vi": "Chỉ phê duyệt; chưa xuất kho cho đến khi xác nhận serial thay thế.",
+    "en": "Approval only; stock is not issued until the replacement serial is confirmed."
+  },
+  "warranty.d29bbb464012": {
+    "vi": "Xử lý / Sửa chữa tại cửa hàng",
+    "en": "In-store troubleshooting / repair"
+  },
+  "warranty.aafe6a60b556": {
+    "vi": "Sửa chữa/khắc phục lỗi thành công tại chỗ. Máy chuyển trạng thái Chờ trả khách hàng.",
+    "en": "The repair has been completed in store. The device moves to Awaiting collection."
+  },
+  "warranty.0a50d5933b75": {
+    "vi": "HOÀN THÀNH SỬA CHỮA",
+    "en": "COMPLETE REPAIR"
+  },
+  "warranty.2d98172f11ce": {
+    "vi": "Gửi bảo hành lên Hãng sản xuất",
+    "en": "Send to manufacturer"
+  },
+  "warranty.c426c6a6825a": {
+    "vi": "Tên Hãng Sản Xuất",
+    "en": "Manufacturer name"
+  },
+  "warranty.6fad87f42d79": {
+    "vi": "Mã Vận Đơn Gửi",
+    "en": "Shipment tracking code"
+  },
+  "warranty.985a663d4dbe": {
+    "vi": "Hẹn Hãng Trả Máy Ngày",
+    "en": "Expected return from manufacturer"
+  },
+  "warranty.40a5cedbf465": {
+    "vi": "Ghi chú gửi kèm / Kết quả hãng",
+    "en": "Shipment notes / manufacturer result"
+  },
+  "warranty.cff3e6b70e2e": {
+    "vi": "XÁC NHẬN GỬI HÃNG",
+    "en": "CONFIRM SHIPMENT"
+  },
+  "warranty.1d1742167367": {
+    "vi": "Nhận sản phẩm từ Hãng trả về",
+    "en": "Receive product from manufacturer"
+  },
+  "warranty.885a10012bf3": {
+    "vi": "Khi hãng bảo hành xong và gửi trả lại máy về cho cửa hàng tiếp nhận.",
+    "en": "Accept the device back at the store once the manufacturer completes the warranty service."
+  },
+  "warranty.249426ea580c": {
+    "vi": "NHẬN MÁY ĐÃ SỬA XONG",
+    "en": "RECEIVE REPAIRED DEVICE"
+  },
+  "warranty.a4c897926d68": {
+    "vi": "Máy đổi mới: chỉ xác nhận khi bàn giao ngay cho khách. Chưa hỗ trợ giữ máy đổi từ hãng tại cửa hàng chờ khách nhận.",
+    "en": "Replacement device: confirm only when handing it directly to the customer. Holding a manufacturer's replacement at the store pending collection is not supported yet."
+  },
+  "warranty.e43ebfc1bf0e": {
+    "vi": "Số Serial Thiết Bị Mới từ Hãng",
+    "en": "New serial number from manufacturer"
+  },
+  "warranty.887d7bcecb11": {
+    "vi": "Nhập số serial thiết bị mới được đổi...",
+    "en": "Enter the serial number of the replacement device..."
+  },
+  "warranty.b57f9b78333e": {
+    "vi": "NHẬN TỪ HÃNG VÀ GIAO KHÁCH NGAY",
+    "en": "RECEIVE FROM MANUFACTURER AND HAND TO CUSTOMER NOW"
+  },
+  "warranty.5c554d7f6dae": {
+    "vi": "Đổi thiết bị mới từ Kho cửa hàng",
+    "en": "Replace with a new device from stock"
+  },
+  "warranty.8a7c7381dc37": {
+    "vi": "Xuất ngay 1 sản phẩm mới có serial sẵn trong kho để đổi mới cho khách hàng.",
+    "en": "Immediately issue an available serialized item from stock to replace the customer's device."
+  },
+  "warranty.8d2038902b6c": {
+    "vi": "Mã Serial thay thế trong Kho",
+    "en": "Replacement serial from stock"
+  },
+  "warranty.caa9ed6a109d": {
+    "vi": "Nhập serial thiết bị thay thế sẵn trong kho...",
+    "en": "Enter the replacement serial available in stock..."
+  },
+  "warranty.3580b2040a5c": {
+    "vi": "XÁC NHẬN ĐỔI MỚI TỪ KHO",
+    "en": "CONFIRM REPLACEMENT FROM STOCK"
+  },
+  "warranty.794da2b8e314": {
+    "vi": "Từ chối yêu cầu bảo hành",
+    "en": "Reject warranty claim"
+  },
+  "warranty.d66994730075": {
+    "vi": "Sản phẩm không đủ điều kiện bảo hành (rơi vỡ, ngập nước...). Trả lại máy cho khách hàng.",
+    "en": "The product is ineligible for warranty (impact, liquid damage, etc.). Return the device to the customer."
+  },
+  "warranty.3e2bb62513f7": {
+    "vi": "Lý do từ chối bảo hành",
+    "en": "Warranty rejection reason"
+  },
+  "warranty.ec2229e84d68": {
+    "vi": "Nhập lý do chi tiết từ chối bảo hành...",
+    "en": "Enter the detailed rejection reason..."
+  },
+  "warranty.558c5cfa25ab": {
+    "vi": "XÁC NHẬN TỪ CHỐI BẢO HÀNH",
+    "en": "CONFIRM WARRANTY REJECTION"
+  },
+  "warranty.8ee4085fd2da": {
+    "vi": "Vui lòng điền đầy đủ Tên và Tên tài khoản!",
+    "en": "Please enter the full name and username."
+  },
+  "warranty.a7acbcf4907d": {
+    "vi": "Cảnh báo",
+    "en": "Warning"
+  },
+  "warranty.67fed8b72e37": {
+    "vi": "Mật khẩu tạm (chỉ hiển thị lần này):\n{0}\nHãy chuyển riêng cho người dùng; họ phải đổi khi đăng nhập.",
+    "en": "Temporary password (shown once):\n{0}\nSend it privately to the user; they must change it when signing in."
+  },
+  "warranty.837b36544008": {
+    "vi": "Tài khoản đã tạo",
+    "en": "Account created"
+  },
+  "warranty.da43db6aacbb": {
+    "vi": "Không thể tạo người dùng",
+    "en": "Unable to create user"
+  },
+  "warranty.d00831ec1766": {
+    "vi": "Quản trị viên",
+    "en": "Administrator"
+  },
+  "warranty.93d18433f05a": {
+    "vi": "Quản lý",
+    "en": "Manager"
+  },
+  "warranty.c4ce43dfea5a": {
+    "vi": "Nhân viên bảo hành",
+    "en": "Warranty staff"
+  },
+  "warranty.d156d31cdffa": {
+    "vi": "Nhân viên bán hàng",
+    "en": "Sales staff"
+  },
+  "warranty.dea884423444": {
+    "vi": "Nhân viên kho",
+    "en": "Warehouse staff"
+  },
+  "warranty.49c73a3150d7": {
+    "vi": "Tất cả",
+    "en": "All"
+  },
+  "warranty.11554138c040": {
+    "vi": "Dừng",
+    "en": "Inactive"
+  },
+  "warranty.04d3d2499924": {
+    "vi": "Vui lòng chọn người dùng cần phân công kho!",
+    "en": "Please select a user to assign warehouses to."
+  },
+  "warranty.a9b656f50b4e": {
+    "vi": "Thông báo",
+    "en": "Information"
+  },
+  "warranty.34549ff9053a": {
+    "vi": "Vui lòng điền đủ Tên Đầy đủ và Tên tài khoản!",
+    "en": "Please enter the full name and username."
+  },
+  "warranty.009c422c12c9": {
+    "vi": "Bạn không có quyền thực hiện thao tác này.",
+    "en": "You are not authorized to perform this action."
+  },
+  "warranty.e68991b78542": {
+    "vi": "Lỗi",
+    "en": "Error"
+  },
+  "warranty.5dd618b72d03": {
+    "vi": "Mật khẩu tạm (chỉ hiển thị lần này):\n{0}\nHãy chuyển riêng cho người dùng.",
+    "en": "Temporary password (shown once):\n{0}\nSend it privately to the user."
+  },
+  "warranty.98c77b45e7ef": {
+    "vi": "Người dùng đã thay đổi trên máy khác. Danh sách đã được tải lại.",
+    "en": "The user was changed on another computer. The list has been reloaded."
+  },
+  "warranty.67e2ab0922fa": {
+    "vi": "Dữ liệu đã thay đổi",
+    "en": "Data changed"
+  },
+  "warranty.7cf2dbea5b3d": {
+    "vi": "Dữ liệu không còn tồn tại",
+    "en": "The record no longer exists"
+  },
+  "warranty.47b8ded6f2a9": {
+    "vi": "Người dùng '{0}' đang được tham chiếu bởi dữ liệu hệ thống. Thao tác này sẽ chuyển trạng thái người dùng sang 'Dừng'. Bạn có muốn tiếp tục?",
+    "en": "User '{0}' is referenced by system data. This action will deactivate them. Continue?"
+  },
+  "warranty.81d49ec2a5fd": {
+    "vi": "Người dùng '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn người dùng này khỏi hệ thống?",
+    "en": "User '{0}' has no related data. Are you sure you want to permanently delete this user?"
+  },
+  "warranty.38f3858acc3d": {
+    "vi": "Xác nhận dừng",
+    "en": "Confirm deactivation"
+  },
+  "warranty.848b8a9cd38c": {
+    "vi": "Xác nhận xoá",
+    "en": "Confirm deletion"
+  },
+  "warranty.02fd0e422ddb": {
+    "vi": "Tên đầy đủ",
+    "en": "Full name"
+  },
+  "warranty.1ef0765fc1cf": {
+    "vi": "Ngày tạo",
+    "en": "Created date"
+  },
+  "warranty.cb31de8160c9": {
+    "vi": "Trạng thái",
+    "en": "Status"
+  },
+  "warranty.2ad5f3eaa57d": {
+    "vi": "Xuất file Excel thành công!",
+    "en": "Excel file exported successfully."
+  },
+  "warranty.f0972bf595ae": {
+    "vi": "Lỗi khi xuất Excel: {0}",
+    "en": "Excel export failed: {0}"
+  },
+  "warranty.a30c09a7cd33": {
+    "vi": "Không có dữ liệu để xuất Excel.",
+    "en": "There is no data to export to Excel."
+  },
+  "warranty.8ed7e46449ca": {
+    "vi": "Xuất nhật ký hệ thống",
+    "en": "Export system audit log"
+  },
+  "warranty.acc78b9a4339": {
+    "vi": "Xuất dữ liệu thành công!",
+    "en": "Data exported successfully."
+  },
+  "warranty.310313b64942": {
+    "vi": "Thành công",
+    "en": "Success"
+  },
+  "warranty.dc4249fd3cfa": {
+    "vi": "Chỉ lưu trữ được dữ liệu trên 1 năm",
+    "en": "Only data older than 1 year can be archived."
+  },
+  "warranty.dd335f7ca743": {
+    "vi": "Ngày bắt đầu phải nhỏ hơn ngày kết thúc",
+    "en": "The start date must precede the end date."
+  },
+  "warranty.2053f5a0adcd": {
+    "vi": "Không có nhật ký nào từ {0:dd/MM/yyyy} đến {1:dd/MM/yyyy} để lưu trữ.",
+    "en": "There are no logs to archive between {0:dd/MM/yyyy} and {1:dd/MM/yyyy}."
+  },
+  "warranty.41685500b116": {
+    "vi": "Tìm thấy {0} bản ghi. Bạn có muốn xuất ra Excel sau đó xóa chúng khỏi hệ thống không?",
+    "en": "Found {0} records. Export them to Excel and then remove them from the system?"
+  },
+  "warranty.1104968cc152": {
+    "vi": "Xác nhận lưu trữ",
+    "en": "Confirm archive"
+  },
+  "warranty.7a0590691e1a": {
+    "vi": "Lưu tệp nhật ký lưu trữ",
+    "en": "Save archived audit file"
+  },
+  "warranty.53c9beda8048": {
+    "vi": "Đã xuất tệp thành công và xóa {0} bản ghi nhật ký khỏi hệ thống.",
+    "en": "File exported successfully and {0} audit records removed from the system."
+  },
+  "warranty.27048ffe9cec": {
+    "vi": "Lỗi trong quá trình lưu trữ: {0}",
+    "en": "Archive failed: {0}"
+  },
+  "warranty.b295fd620d82": {
+    "vi": "Thời gian",
+    "en": "Time"
+  },
+  "warranty.b9be57771462": {
+    "vi": "Nhân viên",
+    "en": "Employee"
+  },
+  "warranty.4852033de5eb": {
+    "vi": "Đối tượng",
+    "en": "Entity"
+  },
+  "warranty.b0cd0e6a95cc": {
+    "vi": "ID Đối tượng",
+    "en": "Entity ID"
+  },
+  "warranty.ccf586e4b95f": {
+    "vi": "Hành động",
+    "en": "Action"
+  },
+  "warranty.350e6a2007b7": {
+    "vi": "Dữ liệu trước",
+    "en": "Before data"
+  },
+  "warranty.baeae0fefc8f": {
+    "vi": "Dữ liệu sau",
+    "en": "After data"
+  },
+  "warranty.3d5efacf9b9a": {
+    "vi": "Chọn một bản ghi để xem chi tiết thay đổi.",
+    "en": "Select a record to view change details."
+  },
+  "warranty.1bd9992ea53c": {
+    "vi": "Chọn một bản ghi để xem chi tiết.",
+    "en": "Select a record to view details."
+  },
+  "warranty.66cb299cfd8f": {
+    "vi": "Hệ thống",
+    "en": "System"
+  },
+  "warranty.cbf9348bdc11": {
+    "vi": "đã thêm mới",
+    "en": "created"
+  },
+  "warranty.c0ba31312c87": {
+    "vi": "đã chỉnh sửa",
+    "en": "edited"
+  },
+  "warranty.b219ffcd5882": {
+    "vi": "đã xoá",
+    "en": "deleted"
+  },
+  "warranty.a061334952ea": {
+    "vi": "đã dừng hoạt động",
+    "en": "deactivated"
+  },
+  "warranty.3b2ba32cd27e": {
+    "vi": "đã cho phép hoạt động",
+    "en": "activated"
+  },
+  "warranty.e796aea9f62f": {
+    "vi": "đã đăng nhập",
+    "en": "logged in"
+  },
+  "warranty.61d6aed2d962": {
+    "vi": "đã đăng xuất",
+    "en": "logged out"
+  },
+  "warranty.8687e4ff6df5": {
+    "vi": "đã nhập",
+    "en": "imported"
+  },
+  "warranty.fabadfa29f8c": {
+    "vi": "đã chốt sổ",
+    "en": "posted"
+  },
+  "warranty.c990bedabfc8": {
+    "vi": "đã thực hiện thao tác {0} trên",
+    "en": "performed action {0} on"
+  },
+  "warranty.9c10f241ac3a": {
+    "vi": "tài khoản",
+    "en": "account"
+  },
+  "warranty.9bfcaa70b19e": {
+    "vi": "sản phẩm",
+    "en": "product"
+  },
+  "warranty.451254afd437": {
+    "vi": "danh mục",
+    "en": "category"
+  },
+  "warranty.78f892cb6479": {
+    "vi": "khách hàng",
+    "en": "customer"
+  },
+  "warranty.0dfdfea9addc": {
+    "vi": "nhà cung cấp",
+    "en": "supplier"
+  },
+  "warranty.3cd6595756b2": {
+    "vi": "thương hiệu",
+    "en": "brand"
+  },
+  "warranty.2412edbbbcd5": {
+    "vi": "kho",
+    "en": "warehouse"
+  },
+  "warranty.efafe73bfb1b": {
+    "vi": "đơn vị tính",
+    "en": "unit"
+  },
+  "warranty.e302b7ab9abe": {
+    "vi": "đơn nhập hàng",
+    "en": "purchase invoice"
+  },
+  "warranty.2356d3fd78b7": {
+    "vi": "đơn bán hàng",
+    "en": "sales invoice"
+  },
+  "warranty.de165667492b": {
+    "vi": "phiếu kiểm kho",
+    "en": "stock adjustment"
+  },
+  "warranty.29cfd57a2c7d": {
+    "vi": "tồn đầu kỳ từ file",
+    "en": "opening balance import"
+  },
+  "warranty.29ed11cfc4b9": {
+    "vi": "phiên kiểm kê kho",
+    "en": "stock count session"
+  },
+  "warranty.777a084e70c4": {
+    "vi": "đối tượng",
+    "en": "entity"
+  },
+  "warranty.b7d44c1fe85d": {
+    "vi": "không xác định",
+    "en": "unknown"
+  },
+  "warranty.fc7f8d302606": {
+    "vi": "--- CHI TIẾT ---",
+    "en": "--- DETAILS ---"
+  },
+  "warranty.1545599c7b1f": {
+    "vi": "Lỗi khi hiển thị chi tiết: {0}",
+    "en": "Error displaying details: {0}"
+  },
+  "warranty.e5fa47c13dc4": {
+    "vi": "Không có dữ liệu chi tiết.",
+    "en": "No detail data."
+  },
+  "warranty.745599bb5ecd": {
+    "vi": "[THÊM MỚI]\n{0}",
+    "en": "[CREATED]\n{0}"
+  },
+  "warranty.e3be3ae685d5": {
+    "vi": "[XÓA BỎ]\n{0}",
+    "en": "[DELETED]\n{0}"
+  },
+  "warranty.8be0bc6c67ce": {
+    "vi": "Lỗi phân tích dữ liệu JSON.",
+    "en": "Error analyzing JSON data."
+  },
+  "warranty.bc11faf44313": {
+    "vi": "Không có thay đổi dữ liệu giữa hai phiên bản.",
+    "en": "No data changed between the two versions."
+  },
+  "warranty.037103de6cec": {
+    "vi": "Lỗi khi so sánh dữ liệu JSON.",
+    "en": "Error comparing JSON data."
+  },
+  "warranty.116878823d93": {
+    "vi": "Đã cập nhật phân công kho thành công cho người dùng '{0}'.",
+    "en": "Warehouse assignments saved for user '{0}'."
+  },
+  "warranty.0ae4baca59d4": {
+    "vi": "Xung đột dữ liệu",
+    "en": "Data conflict"
+  },
+  "warranty.0e554bc65f83": {
+    "vi": "Không có quyền",
+    "en": "Unauthorized"
+  },
+  "warranty.c85cda85b03e": {
+    "vi": "Lỗi nghiệp vụ",
+    "en": "Business rule violation"
+  },
+  "warranty.814b03ed18a8": {
+    "vi": "Cập nhật thông tin bảo hành thành công!",
+    "en": "Warranty coverage updated successfully."
+  },
+  "warranty.c01d9283ebbd": {
+    "vi": "Thông tin bảo hành đã được thay đổi ở máy khác. Dữ liệu mới nhất sẽ được tải lại.",
+    "en": "Warranty coverage was changed on another computer. The latest data will be reloaded."
+  },
+  "warranty.242dc16f2d45": {
+    "vi": "Xóa thông tin bảo hành này?",
+    "en": "Delete this warranty coverage?"
+  },
+  "warranty.1503b0d05f3d": {
+    "vi": "Xác nhận",
+    "en": "Confirm"
+  },
+  "warranty.5f9aa25bde78": {
+    "vi": "Đã tạo phiếu bảo hành #{0}.",
+    "en": "Warranty claim #{0} created."
+  },
+  "warranty.a7b465b96d39": {
+    "vi": "Lỗi bảo hành",
+    "en": "Warranty error"
+  },
+  "warranty.39a330099e0c": {
+    "vi": "Cập nhật phiếu bảo hành thành công!",
+    "en": "Warranty claim updated successfully."
+  },
+  "warranty.69b17f6ba841": {
+    "vi": "Bạn có chắc chắn muốn xóa phiếu bảo hành này?",
+    "en": "Are you sure you want to delete this warranty claim?"
+  },
+  "warranty.7f56ba87800a": {
+    "vi": "Đã xóa phiếu bảo hành.",
+    "en": "Warranty claim deleted."
+  },
+  "warranty.6785a9275c85": {
+    "vi": "Vui lòng nhập kết luận kỹ thuật trước khi duyệt đổi máy.",
+    "en": "Enter a technical conclusion before approving the replacement."
+  },
+  "warranty.39a389367dc4": {
+    "vi": "Bảo hành",
+    "en": "Warranty"
+  },
+  "warranty.68ea21578c60": {
+    "vi": "Đã duyệt đổi máy. Mở lại phiếu để chọn serial thay thế và xuất kho.",
+    "en": "Replacement approved. Reopen the claim to select the replacement serial and issue stock."
+  },
+  "warranty.3ad89bf86fba": {
+    "vi": "Đã xác nhận khách nhận máy và đóng phiếu bảo hành.",
+    "en": "Customer collection confirmed and claim closed."
+  },
+  "warranty.1e94fb4d9a10": {
+    "vi": "Đã hoàn tất sửa bảo hành.",
+    "en": "Warranty repair completed."
+  },
+  "warranty.75c6664fecea": {
+    "vi": "Đã gửi hãng bảo hành.",
+    "en": "Warranty device sent to the manufacturer."
+  },
+  "warranty.6e2c279dfb1e": {
+    "vi": "Đã nhận máy hãng sửa xong, đang chờ bàn giao khách.",
+    "en": "Repaired device received from manufacturer; awaiting customer collection."
+  },
+  "warranty.c357b2feae2d": {
+    "vi": "Vui lòng nhập Serial mới từ hãng.",
+    "en": "Please enter the new serial number from the manufacturer."
+  },
+  "warranty.9d14b78c3a49": {
+    "vi": "Chỉ xác nhận khi đã nhận máy mới từ hãng và đang giao máy cho khách ngay. Thao tác này nhập, xuất kho và đóng phiếu cùng lúc. Tiếp tục?",
+    "en": "Confirm only when the replacement device has been received from the manufacturer and is being handed to the customer now. This action receives and issues stock and closes the claim at once. Continue?"
+  },
+  "warranty.5dea50a6f049": {
+    "vi": "Xác nhận nhận máy và giao khách",
+    "en": "Confirm receipt and customer handoff"
+  },
+  "warranty.3f46e9f061e0": {
+    "vi": "Đã nhận máy đổi từ hãng, bàn giao khách và đóng phiếu; đã ghi phiếu nhập/xuất kho.",
+    "en": "Replacement received from manufacturer and handed to customer; claim closed and stock receipt/issue posted."
+  },
+  "warranty.4915679b3a84": {
+    "vi": "Đã từ chối và trả máy cho khách.",
+    "en": "Claim rejected and device returned to customer."
+  },
+  "warranty.a88ac1fa93a9": {
+    "vi": "Vui lòng nhập Serial thay thế.",
+    "en": "Please enter the replacement serial number."
+  },
+  "warranty.a39337a7b616": {
+    "vi": "Đã đổi serial bảo hành từ kho.",
+    "en": "Warranty serial replaced from stock."
+  },
+  "warranty.520f63fd444f": {
+    "vi": "Vui lòng chọn phiếu bảo hành để in.",
+    "en": "Please select a warranty claim to print."
+  },
+  "warranty.f39b2fcca59a": {
+    "vi": "Không tìm thấy phiếu bảo hành.",
+    "en": "Warranty claim not found."
+  },
+  "warranty.57d2089379d4": {
+    "vi": "Vui lòng nhập mã phiếu bảo hành.",
+    "en": "Please enter a warranty claim code."
+  },
+  "warranty.9a578dd9dc05": {
+    "vi": "Vui lòng nhập serial.",
+    "en": "Please enter a serial number."
+  },
+  "warranty.61d8a4f212e1": {
+    "vi": "Vui lòng nhập mô tả lỗi.",
+    "en": "Please enter the fault description."
+  },
+  "warranty.780ae66cc140": {
+    "vi": "Phiếu bảo hành đã được thay đổi ở máy khác.",
+    "en": "The warranty claim was changed on another computer."
+  },
+  "warranty.047647b042a8": {
+    "vi": "{0} Dữ liệu mới nhất sẽ được tải lại.",
+    "en": "{0} The latest data will be reloaded."
+  },
+  "warranty.bf2f92426a85": {
+    "vi": "Tiếp nhận",
+    "en": "Received"
+  },
+  "warranty.a39ff08093f8": {
+    "vi": "Chờ trả khách",
+    "en": "Awaiting collection"
+  },
+  "warranty.a8ba0c0ed1ff": {
+    "vi": "Chờ hãng",
+    "en": "At manufacturer"
+  },
+  "warranty.6b9194983fb9": {
+    "vi": "Đã đóng",
+    "en": "Closed"
+  },
+  "warranty.b61a0ebc42b8": {
+    "vi": "Từ chối",
+    "en": "Rejected"
+  },
+  "warranty.b1dececb4dcc": {
+    "vi": "(Chưa có kết luận)",
+    "en": "(No conclusion)"
+  },
+  "warranty.7ee634356b0a": {
+    "vi": "Phiếu vượt quá vùng in của một trang. WarePro chưa hỗ trợ in phiếu nhiều trang. Không có trang nào được gửi đến máy in.",
+    "en": "This receipt exceeds the printable area of one page. WarePro does not support multi-page warranty receipts yet. No pages were sent to the printer."
+  },
+  "warranty.183a4ae7fe61": {
+    "vi": "Không thể in đủ nội dung",
+    "en": "Unable to print the full receipt"
+  },
+  "warranty.3881e40e988e": {
+    "vi": "Lỗi khi in: {0}",
+    "en": "Printing failed: {0}"
+  },
+  "display.AppUser": {
+    "vi": "Tài khoản",
+    "en": "User"
+  },
+  "display.Product": {
+    "vi": "Sản phẩm",
+    "en": "Product"
+  },
+  "display.Category": {
+    "vi": "Danh mục",
+    "en": "Category"
+  },
+  "display.Customer": {
+    "vi": "Khách hàng",
+    "en": "Customer"
+  },
+  "display.Supplier": {
+    "vi": "Nhà cung cấp",
+    "en": "Supplier"
+  },
+  "display.Brand": {
+    "vi": "Thương hiệu",
+    "en": "Brand"
+  },
+  "display.Warehouse": {
+    "vi": "Kho",
+    "en": "Warehouse"
+  },
+  "display.Unit": {
+    "vi": "Đơn vị tính",
+    "en": "Unit"
+  },
+  "display.PurchaseInvoice": {
+    "vi": "Hóa đơn nhập hàng",
+    "en": "Purchase invoice"
+  },
+  "display.SalesInvoice": {
+    "vi": "Hóa đơn bán hàng",
+    "en": "Sales invoice"
+  },
+  "display.StockAdjustment": {
+    "vi": "Phiếu điều chỉnh",
+    "en": "Stock adjustment"
+  },
+  "display.OpeningBalanceImport": {
+    "vi": "Nhập tồn đầu kỳ",
+    "en": "Opening balance import"
+  },
+  "display.StockCountSession": {
+    "vi": "Phiên kiểm kê",
+    "en": "Stock count session"
+  },
+  "display.WarrantyClaim": {
+    "vi": "Phiếu bảo hành",
+    "en": "Warranty claim"
+  },
+  "display.WarrantyCoverage": {
+    "vi": "Quyền bảo hành",
+    "en": "Warranty coverage"
+  },
+  "display.AuditLog": {
+    "vi": "Nhật ký hệ thống",
+    "en": "Audit log"
+  },
+  "display.ProductSerial": {
+    "vi": "Serial sản phẩm",
+    "en": "Product serial"
+  },
+  "display.StockIn": {
+    "vi": "Phiếu nhập",
+    "en": "Stock receipt"
+  },
+  "display.StockOut": {
+    "vi": "Phiếu xuất",
+    "en": "Stock issue"
+  },
+  "display.StockTransfer": {
+    "vi": "Phiếu chuyển kho",
+    "en": "Stock transfer"
+  },
+  "display.CREATE": {
+    "vi": "Thêm mới",
+    "en": "Create"
+  },
+  "display.UPDATE": {
+    "vi": "Cập nhật",
+    "en": "Update"
+  },
+  "display.DELETE": {
+    "vi": "Xóa",
+    "en": "Delete"
+  },
+  "display.DEACTIVATE": {
+    "vi": "Dừng hoạt động",
+    "en": "Deactivate"
+  },
+  "display.ACTIVATE": {
+    "vi": "Kích hoạt",
+    "en": "Activate"
+  },
+  "display.LOGIN": {
+    "vi": "Đăng nhập",
+    "en": "Login"
+  },
+  "display.LOGOUT": {
+    "vi": "Đăng xuất",
+    "en": "Logout"
+  },
+  "display.IMPORT": {
+    "vi": "Nhập dữ liệu",
+    "en": "Import"
+  },
+  "display.POST": {
+    "vi": "Chốt sổ",
+    "en": "Post"
+  },
+  "display.HANDOFF": {
+    "vi": "Bàn giao",
+    "en": "Handoff"
+  },
+  "display.RECEIVE_REPAIRED": {
+    "vi": "Nhận máy đã sửa",
+    "en": "Receive repaired device"
+  },
+  "error.warranty.7d771071ad95": {
+    "vi": "Serial không hợp lệ.",
+    "en": "Invalid serial number."
+  },
+  "error.warranty.ebfcca61a255": {
+    "vi": "Serial {0} không tồn tại.",
+    "en": "Serial {0} does not exist."
+  },
+  "error.warranty.20494906ed3e": {
+    "vi": "Mã phiếu bảo hành {0} đã tồn tại.",
+    "en": "Warranty claim code {0} already exists."
+  },
+  "error.warranty.ab009f512de4": {
+    "vi": "Serial {0} không có bảo hành còn hiệu lực.",
+    "en": "Serial {0} has no valid warranty coverage."
+  },
+  "error.warranty.f4f30d8f4d7b": {
+    "vi": "Serial {0} đang có phiếu bảo hành chưa kết thúc.",
+    "en": "Serial {0} already has an unresolved warranty claim."
+  },
+  "error.warranty.8b9c3e633409": {
+    "vi": "Không thể tạo phiếu bảo hành. Vui lòng kiểm tra mã phiếu và dữ liệu bảo hành đã tồn tại.",
+    "en": "Cannot create warranty claim. Check for an existing claim code and coverage records."
+  },
+  "error.warranty.95565535b397": {
+    "vi": "Phiếu bảo hành #{0} không tồn tại.",
+    "en": "Warranty claim #{0} does not exist."
+  },
+  "error.warranty.8d5208a91ae7": {
+    "vi": "Serial mới {0} không tìm thấy sau khi nhập kho.",
+    "en": "New serial {0} was not found after stock receipt."
+  },
+  "error.warranty.b24228eb1dd9": {
+    "vi": "Serial {0} không có trong kho hoặc không ở trạng thái sẵn sàng.",
+    "en": "Serial {0} is not in stock or is unavailable."
+  },
+  "error.warranty.d7905cad8ae8": {
+    "vi": "Serial {0} không thuộc sản phẩm {1}.",
+    "en": "Serial {0} is not assigned to product {1}."
+  },
+  "error.warranty.616fe39cc7d5": {
+    "vi": "Không thể xóa phiếu bảo hành đã xử lý hoặc đã phát sinh chứng từ.",
+    "en": "Cannot delete a processed warranty claim or one with related documents."
+  },
+  "error.warranty.a2570ad6f38d": {
+    "vi": "Không thể xóa phiếu bảo hành khi đã phát sinh chứng từ liên quan.",
+    "en": "Cannot delete a warranty claim with related documents."
+  },
+  "error.warranty.cf3d2154fe0b": {
+    "vi": "Thông tin bảo hành #{0} không tồn tại.",
+    "en": "Warranty coverage #{0} does not exist."
+  },
+  "error.warranty.c5e4353ca810": {
+    "vi": "Ngày kết thúc bảo hành không được trước ngày bắt đầu.",
+    "en": "Warranty end date cannot be before warranty start date."
+  },
+  "error.warranty.22e2ee3b1dd3": {
+    "vi": "Phiếu bảo hành {0} đã có thiết bị thay thế.",
+    "en": "Warranty claim {0} already has a replacement."
+  },
+  "error.warranty.7a4e9516611a": {
+    "vi": "Phiếu bảo hành ở trạng thái cuối {0} chỉ có thể đọc.",
+    "en": "Warranty claim in terminal status '{0}' is read-only."
+  },
+  "error.warranty.ff7603ee9641": {
+    "vi": "Không cho phép thao tác bảo hành '{0}' từ trạng thái '{1}'.",
+    "en": "Warranty action '{0}' is not allowed from status '{1}'."
+  },
+  "error.warranty.16a4c4369afe": {
+    "vi": "Không cho phép thao tác bảo hành '{0}' ở trạng thái '{1}' và phương án '{2}'.",
+    "en": "Warranty action '{0}' is not allowed for status '{1}' and resolution '{2}'."
+  }
+}

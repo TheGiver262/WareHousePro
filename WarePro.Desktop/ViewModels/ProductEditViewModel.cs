@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -83,7 +84,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (string.IsNullOrWhiteSpace(Product.ProductCode) || string.IsNullOrWhiteSpace(Product.DisplayName))
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ Mã và Tên sản phẩm!", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập đầy đủ Mã và Tên sản phẩm!"), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -105,7 +106,7 @@ namespace QuanLyHangHoa.ViewModels
                 // Dữ liệu đã được user khác thay đổi — thông báo cho user và đóng dialog để parent reload dữ liệu mới
                 MessageBox.Show(
                     DatabaseWriteUi.ConflictMessage,
-                    "Xung đột dữ liệu",
+                    Loc.T("Xung đột dữ liệu"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 window.DialogResult = true;
@@ -116,7 +117,7 @@ namespace QuanLyHangHoa.ViewModels
                 // Dữ liệu đã bị xóa trên máy khác — thông báo cho user và đóng dialog để parent reload làm mới danh sách
                 MessageBox.Show(
                     ex.Message,
-                    "Dữ liệu không còn tồn tại",
+                    Loc.T("Dữ liệu không còn tồn tại"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 window.DialogResult = true;
@@ -124,7 +125,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

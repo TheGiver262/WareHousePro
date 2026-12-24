@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Windows;
 using System.Windows.Media;
@@ -13,6 +14,15 @@ namespace QuanLyHangHoa.Views
         {
             InitializeComponent();
             PopulateData(serial);
+            _rawSerial = serial;
+            Loc.ObserveLanguage(OnLanguageChanged);
+        }
+
+        private readonly ProductSerial _rawSerial;
+        private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            TxtStatus.Text = Loc.Display(GetStatusDisplay(_rawSerial.CurrentStatus));
+            if (string.IsNullOrWhiteSpace(_rawSerial.Note)) TxtNote.Text = Loc.T("(Không có ghi chú)");
         }
 
         private void PopulateData(ProductSerial serial)
@@ -26,7 +36,7 @@ namespace QuanLyHangHoa.Views
             TxtNote.Text = string.IsNullOrWhiteSpace(serial.Note) ? "(\u004B\u0068\u00F4\u006E\u0067\u0020\u0063\u00F3\u0020\u0067\u0068\u0069\u0020\u0063\u0068\u00FA)" : serial.Note;
             
             // Status with color
-            TxtStatus.Text = GetStatusDisplay(serial.CurrentStatus);
+            TxtStatus.Text = Loc.Display(GetStatusDisplay(serial.CurrentStatus));
             BadgeStatus.Background = GetStatusBrush(serial.CurrentStatus);
             TxtStatus.Foreground = GetStatusTextBrush(serial.CurrentStatus);
 

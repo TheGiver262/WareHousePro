@@ -115,8 +115,9 @@ public class InstallerContractTests
             Assert.DoesNotContain(value, script, StringComparison.OrdinalIgnoreCase);
         }
 
-        Assert.Contains("keep database", script, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("keep credentials", script, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CustomMessage('WpRemoveLocalData')", script, StringComparison.Ordinal);
+        Assert.Contains("giữ cơ sở dữ liệu và thông tin xác thực", script, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("keep the database and credentials", script, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -149,7 +150,9 @@ public class InstallerContractTests
 
         Assert.Contains("CompareText(SelectedAuthentication, 'SqlPassword') = 0", clientFlow, StringComparison.Ordinal);
         Assert.Contains("TestConfiguration(StagingConfig, '--mode app-only'", clientFlow, StringComparison.Ordinal);
-        Assert.Contains("lần mở WarePro đầu tiên", clientFlow, StringComparison.Ordinal);
+        Assert.Contains("CustomMessage('WpClientCredentialHint')", clientFlow, StringComparison.Ordinal);
+        Assert.Contains("lần mở WarePro đầu tiên", script, StringComparison.Ordinal);
+        Assert.Contains("SQL credentials on first launch", script, StringComparison.Ordinal);
         Assert.DoesNotContain("credential must already exist in Windows Credential Manager", script, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("--username", script, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("--password", script, StringComparison.OrdinalIgnoreCase);

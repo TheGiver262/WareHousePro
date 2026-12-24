@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
@@ -206,7 +207,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (InventoryItems == null || !InventoryItems.Any())
             {
-                MessageBox.Show("Không có dữ liệu tồn kho để xuất.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Không có dữ liệu tồn kho để xuất."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -214,7 +215,7 @@ namespace QuanLyHangHoa.ViewModels
             {
                 Filter = "Excel Files (*.xlsx)|*.xlsx",
                 FileName = $"BaoCaoTonKho_{DateTime.Now:yyyyMMdd_HHmm}.xlsx",
-                Title = "Xuất báo cáo tồn kho"
+                Title = Loc.T("Xuất báo cáo tồn kho")
             };
 
             if (saveFileDialog.ShowDialog() == true)
@@ -255,12 +256,12 @@ namespace QuanLyHangHoa.ViewModels
                     worksheet.Columns().AdjustToContents();
                     workbook.SaveAs(saveFileDialog.FileName);
                     
-                    MessageBox.Show($"Đã xuất {InventoryItems.Count} mặt hàng tồn kho ra tệp Excel thành công.", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.Format("Đã xuất {0} mặt hàng tồn kho ra tệp Excel thành công.", InventoryItems.Count), Loc.T("Thành công"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine(ex);
-                    MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Message(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

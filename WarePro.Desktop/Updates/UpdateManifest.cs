@@ -126,7 +126,7 @@ public sealed record UpdateCandidate(UpdateRelease Release, bool Mandatory)
 /// <summary>
 /// installer đã vượt qua size, hash, chữ ký, timestamp và publisher pinning.
 /// </summary>
-public sealed record PreparedUpdate(string Version, string InstallerPath);
+public sealed record PreparedUpdate(string Version, string InstallerPath, string VerifiedSha256 = "", long VerifiedSize = 0);
 
 public enum UpdateCheckStatus
 {

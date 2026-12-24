@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
@@ -106,7 +107,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể tải dữ liệu sản phẩm: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Format("Không thể tải dữ liệu sản phẩm: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -229,8 +230,8 @@ namespace QuanLyHangHoa.ViewModels
             {
                 // mất kết nối, timeout, lỗi query — hiện thông báo user-safe, không leak SQL details
                 MessageBox.Show(
-                    "Không thể tải danh sách sản phẩm. Vui lòng kiểm tra kết nối và thử lại.",
-                    "Lỗi tải dữ liệu",
+                    Loc.T("Không thể tải danh sách sản phẩm. Vui lòng kiểm tra kết nối và thử lại."),
+                    Loc.T("Lỗi tải dữ liệu"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -317,12 +318,12 @@ namespace QuanLyHangHoa.ViewModels
                 Environment.NewLine,
                 dependencies.Select(dependency => $"• {dependency.Name}: {dependency.Count}"));
             var message = dependencies.Count > 0
-                ? $"Sản phẩm '{product.DisplayName}' đang được tham chiếu:\n{dependencySummary}\n\nThao tác này sẽ chuyển trạng thái sản phẩm sang 'Dừng'. Bạn có muốn tiếp tục?"
-                : $"Sản phẩm '{product.DisplayName}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn sản phẩm này khỏi hệ thống?";
+                ? Loc.Format("Sản phẩm '{0}' đang được tham chiếu:\n{1}\n\nThao tác này sẽ chuyển trạng thái sản phẩm sang 'Dừng'. Bạn có muốn tiếp tục?", product.DisplayName, dependencySummary)
+                : Loc.Format("Sản phẩm '{0}' chưa có dữ liệu liên quan. Bạn có chắc chắn muốn xoá vĩnh viễn sản phẩm này khỏi hệ thống?", product.DisplayName);
 
             var result = MessageBox.Show(
                 message,
-                dependencies.Count > 0 ? "Xác nhận dừng" : "Xác nhận xoá",
+                dependencies.Count > 0 ? Loc.T("Xác nhận dừng") : Loc.T("Xác nhận xoá"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
                 
@@ -341,7 +342,7 @@ namespace QuanLyHangHoa.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Lỗi khi xoá sản phẩm: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Format("Lỗi khi xoá sản phẩm: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -353,7 +354,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (Products == null || !Products.Any())
             {
-                MessageBox.Show("Không có dữ liệu để xuất.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.T("Không có dữ liệu để xuất."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -361,7 +362,7 @@ namespace QuanLyHangHoa.ViewModels
             {
                 Filter = "Excel Files (*.xlsx)|*.xlsx",
                 FileName = $"DanhSachSanPham_{DateTime.Now:yyyyMMdd_HHmm}.xlsx",
-                Title = "Xuất danh sách sản phẩm"
+                Title = Loc.T("Xuất danh sách sản phẩm")
             };
 
             if (saveFileDialog.ShowDialog() == true)
@@ -402,11 +403,11 @@ namespace QuanLyHangHoa.ViewModels
                     worksheet.Columns().AdjustToContents();
                     workbook.SaveAs(saveFileDialog.FileName);
                     
-                    MessageBox.Show($"Đã xuất {Products.Count} sản phẩm ra tệp Excel thành công.", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.Format("Đã xuất {0} sản phẩm ra tệp Excel thành công.", Products.Count), Loc.T("Thành công"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Lỗi khi xuất Excel: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(Loc.Format("Lỗi khi xuất Excel: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -138,7 +139,7 @@ namespace QuanLyHangHoa.ViewModels
             if (CanManage())
                 return true;
 
-            StatusMessage = "Bạn không có quyền quản lý đơn vị quy đổi.";
+            StatusMessage = Loc.T("Bạn không có quyền quản lý đơn vị quy đổi.");
             return false;
         }
 
@@ -158,7 +159,7 @@ namespace QuanLyHangHoa.ViewModels
 
             if (SelectedProduct == null || SelectedUnitId == 0)
             {
-                StatusMessage = "Chưa chọn hàng hóa hoặc đơn vị.";
+                StatusMessage = Loc.T("Chưa chọn hàng hóa hoặc đơn vị.");
                 return;
             }
 
@@ -188,7 +189,7 @@ namespace QuanLyHangHoa.ViewModels
                     await _service.UpdateAsync(updated.Id, updated, SelectedProductUnit.RowVersion, _currentUser.Id, Guid.NewGuid());
                 }
 
-                StatusMessage = "Đã lưu đơn vị quy đổi.";
+                StatusMessage = Loc.T("Đã lưu đơn vị quy đổi.");
                 LoadProductUnits(SelectedProduct.Id);
                 Clear();
             }
@@ -217,7 +218,7 @@ namespace QuanLyHangHoa.ViewModels
             try
             {
                 await _service.DeleteAsync(target.Id, target.RowVersion, _currentUser.Id, Guid.NewGuid());
-                StatusMessage = "Đã xóa đơn vị quy đổi.";
+                StatusMessage = Loc.T("Đã xóa đơn vị quy đổi.");
                 LoadProductUnits(SelectedProduct.Id);
                 Clear();
             }

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Xml.Linq;
+using QuanLyHangHoa.Localization;
 using QuanLyHangHoa.Models;
 using QuanLyHangHoa.Services;
 using QuanLyHangHoa.ViewModels;
@@ -43,8 +44,24 @@ public class UiRegressionContractTests
     [Fact]
     public void Warranty_navigation_and_header_use_the_same_name()
     {
-        Assert.Contains("Content=\"Quản lý bảo hành\"", File.ReadAllText(Path.Combine(RepoRoot, "WarePro.Desktop", "MainWindow.xaml")));
-        Assert.Contains("Text=\"QUẢN LÝ BẢO HÀNH\"", File.ReadAllText(Path.Combine(RepoRoot, "WarePro.Desktop", "Views", "WarrantyView.xaml")));
+        var navigation = XDocument.Load(Path.Combine(RepoRoot, "WarePro.Desktop", "MainWindow.xaml"));
+        var nav = navigation.Descendants().Single(e => e.Name.LocalName == "RadioButton" &&
+            (string?)e.Attribute("Command") == "{Binding OpenWarrantyViewCommand}");
+        Assert.Equal(LocalizedMarkup("shell.d39cdb891107", "Quản lý bảo hành", "Warranty claims"),
+            (string?)nav.Attribute("Content"));
+
+        var header = LoadView("WarrantyView.xaml").Descendants().Single(e =>
+            e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Style") == "{StaticResource TypographyH1}");
+        Assert.Equal(LocalizedMarkup("warranty.ffb5c4d0eb6c", "QUẢN LÝ BẢO HÀNH", "WARRANTY CLAIMS"),
+            (string?)header.Attribute("Text"));
+
+        var loc = new Localizer(null);
+        foreach (var language in new[] { "vi", "en" })
+        {
+            loc.Language = language;
+            Assert.Equal(loc["shell.d39cdb891107"], loc["warranty.ffb5c4d0eb6c"],
+                ignoreCase: true);
+        }
     }
 
     [Fact]
@@ -52,7 +69,8 @@ public class UiRegressionContractTests
     {
         var document = LoadView("ReportView.xaml");
         Assert.Contains(document.Descendants(), element =>
-            element.Name.LocalName == "TabItem" && (string?)element.Attribute("Header") == "NHẬT KÝ KHO");
+            element.Name.LocalName == "TabItem" && (string?)element.Attribute("Header") ==
+            LocalizedMarkup("finance.eef3fe1c2af1", "NHẬT KÝ KHO", "STOCK LEDGER"));
     }
 
     [Fact]
@@ -60,7 +78,8 @@ public class UiRegressionContractTests
     {
         var document = LoadView("ReportView.xaml");
         var tab = document.Descendants().Single(element =>
-            element.Name.LocalName == "TabItem" && (string?)element.Attribute("Header") == "TRUY VẾT LỊCH SỬ SERIAL");
+            element.Name.LocalName == "TabItem" && (string?)element.Attribute("Header") ==
+            LocalizedMarkup("finance.56b3f43fe99c", "TRUY VẾT LỊCH SỬ SERIAL", "SERIAL HISTORY TRACE"));
         var columns = tab.Descendants().Single(element => element.Name.LocalName == "DataGrid.Columns");
 
         Assert.Equal(6, columns.Elements().Count());
@@ -74,9 +93,21 @@ public class UiRegressionContractTests
         var path = Path.Combine(RepoRoot, "WarePro.Desktop", "Views", "SerialTraceDetailWindow.xaml");
         Assert.True(File.Exists(path));
         var xaml = File.ReadAllText(path);
-        foreach (var heading in new[] { "TỔNG QUAN", "THÔNG TIN NHẬP", "THÔNG TIN XUẤT", "THÔNG TIN BẢO HÀNH" })
+        var document = XDocument.Parse(xaml);
+        var headings = new[]
         {
-            Assert.Contains(heading, xaml);
+            ("finance.f85fdbf81393", "TỔNG QUAN", "OVERVIEW"),
+            ("finance.265cf127ffff", "THÔNG TIN NHẬP", "RECEIPT DETAILS"),
+            ("finance.105d046056ed", "THÔNG TIN XUẤT", "ISSUE DETAILS"),
+            ("finance.600923006205", "THÔNG TIN BẢO HÀNH", "WARRANTY DETAILS")
+        };
+        foreach (var (key, vi, en) in headings)
+        {
+            var markup = LocalizedMarkup(key, vi, en);
+            Assert.Single(document.Descendants(), element =>
+                element.Name.LocalName == "TextBlock" &&
+                (string?)element.Attribute("Style") == "{StaticResource TypographyH3}" &&
+                (string?)element.Attribute("Text") == markup);
         }
         Assert.DoesNotContain("TextBox", xaml);
         Assert.DoesNotContain("DatePicker", xaml);
@@ -243,7 +274,8 @@ public class UiRegressionContractTests
         var document = LoadView("WarrantyView.xaml");
         var title = document.Descendants().Single(element =>
             element.Name.LocalName == "TextBlock"
-            && (string?)element.Attribute("Text") == "XỬ LÝ PHIẾU BẢO HÀNH");
+            && (string?)element.Attribute("Text") ==
+            LocalizedMarkup("warranty.b246048499ab", "XỬ LÝ PHIẾU BẢO HÀNH", "PROCESS WARRANTY CLAIM"));
         var modal = title.Ancestors().First(element =>
             element.Name.LocalName == "Border" && element.Attribute("Width") != null);
 
@@ -277,7 +309,7 @@ public class UiRegressionContractTests
         var document = LoadView("ProductSerialEditView.xaml");
         var statusDisplay = document.Descendants().Single(element =>
             element.Name.LocalName == "TextBox" &&
-            (string?)element.Attribute("Text") == "{Binding StatusDisplay}");
+            (string?)element.Attribute("Text") == "{loc:Display Path=StatusDisplay}");
 
         Assert.DoesNotContain(document.Descendants(),
             element => element.Name.LocalName == "ComboBox");
@@ -289,11 +321,12 @@ public class UiRegressionContractTests
     }
 
     [Theory]
-    [InlineData(false, null, "Chưa bán")]
-    [InlineData(true, null, "Không có bảo hành")]
-    [InlineData(true, "Active", "Còn bảo hành")]
-    [InlineData(true, "Expired", "Hết hạn bảo hành")]
-    public void Warranty_trace_status_is_vietnamese(bool hasStockOut, string? coverageStatus, string expected)
+    [InlineData(false, null, "Chưa bán", "Not sold", "finance.d2a3714df57b")]
+    [InlineData(true, null, "Không có bảo hành", "No warranty", "finance.c975a7b3e10f")]
+    [InlineData(true, "Active", "Còn bảo hành", "Under warranty", "finance.3e9196d910e0")]
+    [InlineData(true, "Expired", "Hết hạn bảo hành", "Warranty expired", "finance.ac7de36f38e1")]
+    public void Warranty_trace_status_keeps_service_value_and_localizes_display(
+        bool hasStockOut, string? coverageStatus, string vi, string en, string key)
     {
         var method = typeof(ReportTraceService).GetMethod("GetWarrantyStatus", BindingFlags.NonPublic | BindingFlags.Static)!;
         var warranty = coverageStatus == null ? null : new WarrantyCoverage
@@ -302,7 +335,20 @@ public class UiRegressionContractTests
             WarrantyEndDate = coverageStatus == "Active" ? DateTime.Today.AddDays(1) : DateTime.Today.AddDays(-1)
         };
 
-        Assert.Equal(expected, method.Invoke(null, new object?[] { hasStockOut, warranty }));
+        // The service's canonical text stays unchanged; only the UI displays its translation.
+        var raw = Assert.IsType<string>(method.Invoke(null, new object?[] { hasStockOut, warranty }));
+        Assert.Equal(vi, raw);
+        LocalizedMarkup(key, vi, en);
+        var loc = new Localizer(null);
+        loc.Language = "vi";
+        Assert.Equal(vi, loc.Display(raw));
+        loc.Language = "en";
+        Assert.Equal(en, loc.Display(raw));
+        loc.Language = "vi";
+        Assert.Equal(vi, loc.Display(raw));
+        Assert.Contains(LoadView("SerialTraceDetailWindow.xaml").Descendants(), element =>
+            element.Name.LocalName == "TextBlock" &&
+            (string?)element.Attribute("Text") == "{loc:Display Path=WarrantyStatus}");
     }
 
     [Fact]
@@ -342,6 +388,18 @@ public class UiRegressionContractTests
                 File.ReadAllText(xamlFile),
                 StringComparison.Ordinal);
         }
+    }
+
+    private static string LocalizedMarkup(string key, string expectedVi, string expectedEn)
+    {
+        // A private in-memory localizer validates the embedded catalog without changing the
+        // user's language preference or the process-wide UI state.
+        var loc = new Localizer(null);
+        loc.Language = "vi";
+        Assert.Equal(expectedVi, loc[key]);
+        loc.Language = "en";
+        Assert.Equal(expectedEn, loc[key]);
+        return "{loc:Tr Key=" + key + "}";
     }
 
     private static XDocument LoadView(string fileName) =>

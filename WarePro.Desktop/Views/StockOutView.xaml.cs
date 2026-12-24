@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -11,7 +12,7 @@ namespace QuanLyHangHoa.Views {
             {
                 if (comboBox.SelectedItem == null && !string.IsNullOrWhiteSpace(comboBox.Text))
                 {
-                    MessageBox.Show("Sản phẩm này chưa có trong danh mục sản phẩm. Vui lòng cập nhật danh mục.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Sản phẩm này chưa có trong danh mục sản phẩm. Vui lòng cập nhật danh mục."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                     comboBox.Text = string.Empty;
                 }
             }
@@ -23,7 +24,7 @@ namespace QuanLyHangHoa.Views {
             {
                 if (comboBox.SelectedItem == null && !string.IsNullOrWhiteSpace(comboBox.Text))
                 {
-                    MessageBox.Show("Đơn vị tính này chưa có trong danh mục đơn vị tính. Vui lòng cập nhật danh mục.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Loc.T("Đơn vị tính này chưa có trong danh mục đơn vị tính. Vui lòng cập nhật danh mục."), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Information);
                     comboBox.Text = string.Empty;
                 }
             }

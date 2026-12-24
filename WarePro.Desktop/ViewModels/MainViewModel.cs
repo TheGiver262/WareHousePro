@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -163,6 +164,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (_sessionInvalidated) return;
             _sessionInvalidated = true;
+            StopAutomaticUpdates();
             CurrentView = null;
             _viewCache.Clear();
             _invalidateSession();
@@ -375,7 +377,7 @@ namespace QuanLyHangHoa.ViewModels
             }
             else if (!_sessionInvalidated)
             {
-                System.Windows.MessageBox.Show("Bạn không có quyền truy cập!", "Thông báo", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show(Loc.T("Bạn không có quyền truy cập!"), Loc.T("Thông báo"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             }
         }
         [RelayCommand]
@@ -386,8 +388,10 @@ namespace QuanLyHangHoa.ViewModels
 
         public Task CheckForUpdatesAutomaticallyAsync()
         {
-            return GetUpdateViewModel().CheckAutomaticallyAsync();
+            return GetUpdateViewModel().StartAutomaticUpdatesAsync();
         }
+
+        public void StopAutomaticUpdates() => _updateViewModel?.StopAutomaticUpdates();
 
         [RelayCommand]
         private void OpenUpdateView()
@@ -404,7 +408,10 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (_updateViewModel is null)
             {
-                _updateViewModel = UpdateViewModel.CreateDefault();
+                _updateViewModel = UpdateViewModel.CreateDefault(
+                    () => !_sessionInvalidated && IsAdmin,
+                    () => !_sessionInvalidated && CurrentView is UpdateView &&
+                          RefreshAndAuthorize(PermissionAction.ManageUsers));
                 _updateViewModel.UpdateAvailabilityChanged += available =>
                     HasUpdateAvailable = available;
             }
@@ -422,6 +429,7 @@ namespace QuanLyHangHoa.ViewModels
         // mở cửa sổ login mới rồi đóng MainWindow; toàn bộ cache và user state của session cũ theo đó được giải phóng
         private void Logout()
         {
+            StopAutomaticUpdates();
             var login = new LoginView();
             System.Windows.Application.Current.MainWindow = login;
             login.Show();

@@ -11,7 +11,7 @@ public class UpdateViewModelTests
         var viewModel = CreateViewModel(new FakeUpdateOperations());
 
         Assert.Equal(UpdateUiState.Idle, viewModel.State);
-        Assert.False(viewModel.DownloadAndInstallCommand.CanExecute(null));
+        Assert.False(viewModel.DownloadUpdateCommand.CanExecute(null));
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class UpdateViewModelTests
         Assert.Equal("1.1.0", viewModel.AvailableVersion);
         Assert.Equal("Sửa lỗi và cải thiện ổn định.", viewModel.ReleaseNotes);
         Assert.True(viewModel.HasUpdate);
-        Assert.True(viewModel.DownloadAndInstallCommand.CanExecute(null));
+        Assert.True(viewModel.DownloadUpdateCommand.CanExecute(null));
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public class UpdateViewModelTests
 
         Assert.Equal(expectedState, viewModel.State);
         Assert.False(viewModel.HasUpdate);
-        Assert.False(viewModel.DownloadAndInstallCommand.CanExecute(null));
+        Assert.False(viewModel.DownloadUpdateCommand.CanExecute(null));
     }
 
     [Fact]
@@ -60,6 +60,7 @@ public class UpdateViewModelTests
         var operations = new FakeUpdateOperations();
         var viewModel = CreateViewModel(operations);
 
+        viewModel.AutomaticUpdatesEnabled = true;
         await viewModel.CheckAutomaticallyAsync();
 
         Assert.False(operations.LastManual);
@@ -84,44 +85,171 @@ public class UpdateViewModelTests
     }
 
     [Fact]
-    public async Task Download_prepares_and_launches_only_after_the_user_command()
+    public async Task Download_prepares_but_does_not_launch_until_explicitly_confirmed()
     {
         var candidate = CreateCandidate("1.1.0");
-        var operations = new FakeUpdateOperations
-        {
-            CheckResult = new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, candidate)
-        };
-        var shutdownCount = 0;
-        var viewModel = CreateViewModel(operations, () => shutdownCount++);
-        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
-
-        await viewModel.DownloadAndInstallCommand.ExecuteAsync(null);
-
-        Assert.Equal(UpdateUiState.Ready, viewModel.State);
-        Assert.Equal(100, viewModel.ProgressPercent);
-        Assert.Equal(1, operations.DownloadCount);
-        Assert.Equal(1, operations.LaunchCount);
-        Assert.Equal(1, shutdownCount);
+        var operations = new FakeUpdateOperations { CheckResult = new(UpdateCheckStatus.UpdateAvailable, candidate) };
+        var confirm = false;
+        var vm = CreateViewModel(operations, confirm: () => confirm);
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        await vm.DownloadUpdateCommand.ExecuteAsync(null);
+        Assert.Equal(100,vm.ProgressPercent);
+        Assert.Equal(UpdateUiState.Ready,vm.State);
+        Assert.Equal(0, operations.LaunchCount);
+        await vm.InstallPreparedCommand.ExecuteAsync(null);
+        Assert.Equal(0, operations.LaunchCount);
+        confirm = true;
+        await vm.InstallPreparedCommand.ExecuteAsync(null);
+        Assert.Equal(1,operations.LaunchCount);
     }
 
     [Fact]
-    public async Task Failed_installer_launch_keeps_the_application_open()
+    public async Task Failed_installer_launch_keeps_ready_session_open()
     {
-        var candidate = CreateCandidate("1.1.0");
         var operations = new FakeUpdateOperations
         {
-            CheckResult = new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, candidate),
+            CheckResult = new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0")),
             LaunchException = new InvalidOperationException("launcher failed")
         };
-        var shutdownCount = 0;
-        var viewModel = CreateViewModel(operations, () => shutdownCount++);
-        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+        var vm = CreateViewModel(operations);
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        await vm.DownloadUpdateCommand.ExecuteAsync(null);
+        await vm.InstallPreparedCommand.ExecuteAsync(null);
+        Assert.Equal(UpdateUiState.Failed,vm.State);
+        Assert.Equal(1,operations.LaunchCount);
+    }
 
-        await viewModel.DownloadAndInstallCommand.ExecuteAsync(null);
+    [Fact]
+    public async Task Mandatory_update_is_visible_but_never_installed_automatically()
+    {
+        var ops=new FakeUpdateOperations {CheckResult=new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0") with { Mandatory=true })};
+        var vm=CreateViewModel(ops);
+        vm.AutomaticUpdatesEnabled=true;
+        await vm.CheckAutomaticallyAsync();
+        Assert.True(vm.IsMandatory);
+        Assert.Equal(UpdateUiState.Ready,vm.State);
+        Assert.Equal(0,ops.LaunchCount);
+    }
 
-        Assert.Equal(UpdateUiState.Failed, viewModel.State);
-        Assert.Equal(1, operations.LaunchCount);
-        Assert.Equal(0, shutdownCount);
+    [Fact]
+    public async Task Off_does_not_check_in_background_but_manual_check_remains_available()
+    {
+        var ops = new FakeUpdateOperations();
+        var vm = CreateViewModel(ops);
+        await vm.CheckAutomaticallyAsync();
+        Assert.Equal(0,ops.CheckCount);
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.Equal(1,ops.CheckCount);
+        Assert.True(ops.LastManual);
+    }
+
+    [Fact]
+    public async Task Enabled_offline_and_reconnect_checks_and_downloads_once_without_launching()
+    {
+        var ops = new FakeUpdateOperations { CheckResult = new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0")) };
+        bool online = false;
+        var now = DateTimeOffset.UtcNow;
+        var vm = CreateViewModel(ops, network:()=>online, clock:()=>now);
+        vm.AutomaticUpdatesEnabled = true;
+        await vm.CheckAutomaticallyAsync();
+        Assert.Equal(0,ops.CheckCount);
+        online=true; await vm.CheckAutomaticallyAsync();
+        Assert.Equal(1,ops.CheckCount); Assert.Equal(1,ops.DownloadCount); Assert.Equal(0,ops.LaunchCount);
+        await vm.CheckAutomaticallyAsync();
+        Assert.Equal(1,ops.CheckCount);
+        online=false; await vm.CheckAutomaticallyAsync();
+        online=true; await vm.CheckAutomaticallyAsync();
+        Assert.Equal(2,ops.CheckCount);
+        Assert.Equal(1,ops.DownloadCount);
+        Assert.Equal(UpdateUiState.Ready,vm.State);
+    }
+
+    [Fact]
+    public async Task Disabling_cancels_inflight_automatic_check_without_download()
+    {
+        var gate = new TaskCompletionSource<UpdateCheckResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ops = new FakeUpdateOperations { CheckGate=gate };
+        var vm = CreateViewModel(ops);
+        vm.AutomaticUpdatesEnabled=true;
+        var check = vm.CheckAutomaticallyAsync();
+        await ops.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        vm.AutomaticUpdatesEnabled=false;
+        gate.TrySetResult(new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0")));
+        await check;
+        Assert.Equal(0,ops.DownloadCount); Assert.Equal(0,ops.LaunchCount);
+        await vm.CheckAutomaticallyAsync(); Assert.Equal(1,ops.CheckCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Off_or_logout_stops_active_download_without_preparing_or_launching(bool logout)
+    {
+        var ops=new FakeUpdateOperations {
+            CheckResult = new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0")),
+            DownloadGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+        };
+        var vm=CreateViewModel(ops);
+        vm.AutomaticUpdatesEnabled=true;
+        var task=vm.CheckAutomaticallyAsync();
+        await ops.DownloadEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        if(logout) vm.StopAutomaticUpdates(); else vm.AutomaticUpdatesEnabled=false;
+        await task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.False(vm.InstallPreparedCommand.CanExecute(null));
+        Assert.Equal(0,ops.LaunchCount);
+    }
+
+    [Fact]
+    public async Task Fresh_authorization_and_confirmation_are_both_required_to_launch()
+    {
+        var ops = new FakeUpdateOperations { CheckResult = new(UpdateCheckStatus.UpdateAvailable,CreateCandidate("1.1.0")) };
+        bool auth = false;
+        var vm=CreateViewModel(ops, auth:()=>auth);
+        vm.AutomaticUpdatesEnabled=true;
+        await vm.CheckAutomaticallyAsync();
+        await vm.InstallPreparedCommand.ExecuteAsync(null);
+        Assert.Equal(0,ops.LaunchCount);
+        var staff = CreateViewModel(ops, canRequest:()=>false);
+        staff.AutomaticUpdatesEnabled=true;
+        await staff.CheckAutomaticallyAsync();
+        Assert.False(staff.InstallPreparedCommand.CanExecute(null));
+        Assert.Equal(0,ops.LaunchCount);
+    }
+
+    [Fact]
+    public void Automatic_preference_is_per_user_persisted_and_defaults_to_off()
+    {
+        var directory=Path.Combine(Path.GetTempPath(),"WareProAutoQA",Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new UpdateStateStore(Path.Combine(directory,"state.json"));
+            var ops = new FakeUpdateOperations();
+            var vm=CreateViewModel(ops,store:store);
+            Assert.False(vm.AutomaticUpdatesEnabled);
+            vm.AutomaticUpdatesEnabled=true;
+            var next=CreateViewModel(ops,store:new UpdateStateStore(Path.Combine(directory,"state.json")));
+            Assert.True(next.AutomaticUpdatesEnabled);
+            next.AutomaticUpdatesEnabled=false;
+            Assert.False(store.Load().AutomaticUpdatesEnabled);
+        }
+        finally { if(Directory.Exists(directory))Directory.Delete(directory,true); }
+    }
+
+    [Theory]
+    [InlineData("Chưa kiểm tra", "")]
+    [InlineData("", "Nhà phát hành chưa cung cấp nội dung cập nhật.")]
+    public async Task Publisher_notes_remain_raw_and_placeholder_is_separate(string notes,string placeholder)
+    {
+        var candidate=CreateCandidate("1.1.0");
+        candidate.Release.Manifest.ReleaseNotes=notes;
+        var operations=new FakeUpdateOperations { CheckResult=new(UpdateCheckStatus.UpdateAvailable,candidate) };
+        var vm=CreateViewModel(operations);
+        Assert.Empty(vm.ReleaseNotes);
+        Assert.NotEmpty(vm.ReleaseNotesPlaceholder);
+        await vm.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.Equal(notes,vm.ReleaseNotes);
+        Assert.Equal(placeholder,vm.ReleaseNotesPlaceholder);
+        Assert.Empty(vm.TechnicalDetails);
     }
 
     [Fact]
@@ -138,7 +266,7 @@ public class UpdateViewModelTests
                      "ReleaseNotes",
                      "ProgressPercent",
                      "CheckForUpdatesCommand",
-                     "DownloadAndInstallCommand"
+                     "DownloadUpdateCommand"
                  })
         {
             Assert.Contains(binding, xaml, StringComparison.Ordinal);
@@ -146,18 +274,20 @@ public class UpdateViewModelTests
 
         Assert.DoesNotContain("purple", xaml, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("violet", xaml, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Text=\"{Binding ReleaseNotes}\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Text=\"{loc:Display Path=ReleaseNotesPlaceholder}\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("{loc:Display Path=ReleaseNotes}", xaml, StringComparison.Ordinal);
         Assert.DoesNotContain("WebBrowser", xaml, StringComparison.OrdinalIgnoreCase);
     }
 
     private static UpdateViewModel CreateViewModel(
-        IUpdateOperations operations,
-        Action? shutdownApplication = null) => new(
-        operations,
-        currentVersion: "1.0.0",
-        currentSchemaVersion: 5,
+        IUpdateOperations operations, Func<bool>? confirm=null,Func<bool>? auth=null,Func<bool>? canRequest=null,
+        Func<bool>? network=null,Func<DateTimeOffset>? clock=null,IUpdateStateStore? store=null) => new(
+        operations, currentVersion: "1.0.0", currentSchemaVersion: 5,
         downloadDirectory: Path.Combine(Path.GetTempPath(), "WarePro", "Updates"),
         installerLogPath: Path.Combine(Path.GetTempPath(), "WarePro", "Logs", "update.log"),
-        shutdownApplication: shutdownApplication);
+        stateStore:store, networkAvailable:network, clock:clock,
+        canRequestInstall:canRequest??(()=>true),authorizeInstall:auth??(()=>true),confirmInstall:confirm??(()=>true));
 
     private static UpdateCandidate CreateCandidate(string version)
     {
@@ -189,6 +319,9 @@ public class UpdateViewModelTests
         public UpdateCheckResult CheckResult { get; init; } =
             new(UpdateCheckStatus.NoUpdate);
         public TaskCompletionSource<UpdateCheckResult>? CheckGate { get; init; }
+        public TaskCompletionSource DownloadEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource? DownloadGate { get; init; }
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int CheckCount { get; private set; }
         public int DownloadCount { get; private set; }
         public int LaunchCount { get; private set; }
@@ -203,21 +336,25 @@ public class UpdateViewModelTests
         {
             CheckCount++;
             LastManual = manual;
-            return CheckGate?.Task ?? Task.FromResult(CheckResult);
+            Entered.TrySetResult();
+            return CheckGate?.Task.WaitAsync(cancellationToken) ?? Task.FromResult(CheckResult);
         }
 
-        public Task<PreparedUpdate> DownloadAndPrepareAsync(
+        public async Task<PreparedUpdate> DownloadAndPrepareAsync(
             UpdateCandidate candidate,
             string downloadDirectory,
             CancellationToken cancellationToken)
         {
             DownloadCount++;
-            return Task.FromResult(new PreparedUpdate(
+            DownloadEntered.TrySetResult();
+            if (DownloadGate is not null) await DownloadGate.Task.WaitAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            return new PreparedUpdate(
                 candidate.Version.ToString(),
-                Path.Combine(downloadDirectory, $"WarePro-Setup-{candidate.Version}.exe")));
+                Path.Combine(downloadDirectory, $"WarePro-Setup-{candidate.Version}.exe"),candidate.Release.Manifest.Sha256,candidate.Release.InstallerSize);
         }
 
-        public void LaunchPreparedInstaller(PreparedUpdate update, string logPath)
+        public void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken=default)
         {
             LaunchCount++;
             if (LaunchException is not null) throw LaunchException;

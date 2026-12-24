@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Xml.Linq;
+using QuanLyHangHoa.Localization;
 
 namespace QuanLyHangHoa.Tests.Views;
 
@@ -17,7 +18,12 @@ public class StockAdjustmentSerialContractTests
 
         var column = document.Descendants().Single(element =>
             element.Name.LocalName == "DataGridTemplateColumn" &&
-            (string?)element.Attribute("Header") == "SERIAL");
+            (string?)element.Attribute("Header") == "{loc:Tr Key=inventory.1f2f95810b05}");
+        var locale = new Localizer(null);
+        locale.Language = "vi";
+        Assert.Equal("SERIAL", locale["inventory.1f2f95810b05"]);
+        locale.Language = "en";
+        Assert.Equal("SERIAL", locale["inventory.1f2f95810b05"]);
         var selector = column.Descendants().Single(element => element.Name.LocalName == "ComboBox");
 
         Assert.Equal("180", (string?)column.Attribute("Width"));

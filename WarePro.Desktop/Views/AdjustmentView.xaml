@@ -1,4 +1,4 @@
-<UserControl x:Class="QuanLyHangHoa.Views.AdjustmentView"
+<UserControl xmlns:loc="clr-namespace:QuanLyHangHoa.Localization" x:Class="QuanLyHangHoa.Views.AdjustmentView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -28,15 +28,15 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <materialDesign:PackIcon Kind="Tune" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="ĐIỀU CHỈNH TỒN KHO" Style="{StaticResource TypographyH1}"/>
-                        <TextBlock Text="Cập nhật số lượng thực tế và xử lý chênh lệch hàng hóa" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.fd3cc3de11db}" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.39972d9e1e86}" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding CreateCommand}" 
                             Style="{StaticResource SecondaryButton}" Height="32">
-                        <TextBlock Text="TẠO PHIẾU MỚI" Style="{StaticResource TypographyButtonText}"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.7ffc1c18348b}" Style="{StaticResource TypographyButtonText}"/>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -54,23 +54,23 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
                         <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" DisplayMemberPath="DisplayName"
                                   Style="{StaticResource MaterialDesignFloatingHintComboBox}" 
-                                  materialDesign:HintAssist.Hint="Chọn sản phẩm điều chỉnh" FontSize="14"
+                                  materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.f5515f30801c}" FontSize="14"
                                   materialDesign:TextFieldAssist.HasClearButton="False"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Margin="0,0,16,0">
                         <TextBox Text="{Binding NewQuantity}" Style="{StaticResource MaterialDesignFloatingHintTextBox}" 
-                                 materialDesign:HintAssist.Hint="Số lượng thực tế" FontSize="14"/>
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.ef2fbc19ce0c}" FontSize="14"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Margin="0,0,16,0">
                         <TextBox Text="{Binding Reason}" Style="{StaticResource MaterialDesignFloatingHintTextBox}" 
-                                 materialDesign:HintAssist.Hint="Lý do điều chỉnh" FontSize="14"/>
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=inventory.a9dd309350f7}" FontSize="14"/>
                     </StackPanel>
 
                     <Button Grid.Column="3" Command="{Binding ExecuteCommand}" 
                             Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Height="32">
-                        <TextBlock Text="XÁC NHẬN" Style="{StaticResource TypographyButtonText}"/>
+                        <TextBlock Text="{loc:Tr Key=inventory.17c2f4c5ee1f}" Style="{StaticResource TypographyButtonText}"/>
                     </Button>
                 </Grid>
             </materialDesign:Card>
@@ -90,7 +90,7 @@
                             <DataGridTextColumn.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                    <TextBlock Text="THỜI GIAN" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.17fd6dbc04f5}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
@@ -99,7 +99,7 @@
                             <DataGridTemplateColumn.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                    <TextBlock Text="SẢN PHẨM" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.f1ec73b3ccdf}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
@@ -117,7 +117,7 @@
                             <DataGridTextColumn.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                    <TextBlock Text="SL CŨ" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.f14f1cc154fd}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
@@ -127,7 +127,7 @@
                             <DataGridTextColumn.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                    <TextBlock Text="SL MỚI" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.1c9ac1e8ea25}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataGridTextColumn.Header>
                             <DataGridTextColumn.CellStyle>
@@ -142,7 +142,7 @@
                             <DataGridTextColumn.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                    <TextBlock Text="LÝ DO ĐIỀU CHỈNH" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Key=inventory.a8b4e68bd700}" Style="{StaticResource TypographyLabel}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataGridTextColumn.Header>
                             <DataGridTextColumn.ElementStyle>

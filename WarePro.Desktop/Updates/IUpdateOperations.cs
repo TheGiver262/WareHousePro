@@ -19,7 +19,7 @@ public interface IUpdateOperations
         string downloadDirectory,
         CancellationToken cancellationToken);
 
-    void LaunchPreparedInstaller(PreparedUpdate update, string logPath);
+    void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -47,6 +47,6 @@ public sealed class UpdateOperationsAdapter : IUpdateOperations
         CancellationToken cancellationToken) =>
         _service.DownloadAndPrepareAsync(candidate, downloadDirectory, cancellationToken);
 
-    public void LaunchPreparedInstaller(PreparedUpdate update, string logPath) =>
-        _service.LaunchPreparedInstaller(update, logPath);
+    public void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken = default) =>
+        _service.LaunchPreparedInstaller(update, logPath, cancellationToken);
 }

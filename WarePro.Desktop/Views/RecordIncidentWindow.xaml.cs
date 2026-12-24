@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -31,7 +32,7 @@ namespace QuanLyHangHoa.Views
 
         public ObservableCollection<SerialOptionItem> Serials { get; } = new();
         public List<int> SelectedSerialIds => Serials.Where(s => s.IsSelected).Select(s => s.Id).ToList();
-        public string SerialSelectionSummary => IsSerialTracked ? $"Đã chọn {SelectedSerialIds.Count}/{Serials.Count} serial" : string.Empty;
+        public string SerialSelectionSummary => IsSerialTracked ? Loc.Format("Đã chọn {0}/{1} serial", SelectedSerialIds.Count, Serials.Count) : string.Empty;
 
         public void UpdateSerialCount()
         {
@@ -123,7 +124,7 @@ namespace QuanLyHangHoa.Views
         {
             if (_attachments.Count >= 5)
             {
-                MessageBox.Show("Chỉ được đính kèm tối đa 5 tệp hình ảnh.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Chỉ được đính kèm tối đa 5 tệp hình ảnh."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -144,7 +145,7 @@ namespace QuanLyHangHoa.Views
                         var bytes = File.ReadAllBytes(file);
                         if (bytes.Length > 5242880) // 5MB limit
                         {
-                            MessageBox.Show($"Tệp {Path.GetFileName(file)} vượt quá giới hạn 5MB.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            MessageBox.Show(Loc.Format("Tệp {0} vượt quá giới hạn 5MB.", Path.GetFileName(file)), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                             continue;
                         }
 
@@ -152,7 +153,7 @@ namespace QuanLyHangHoa.Views
                         var isPng = bytes.Length >= 4 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
                         if (!isJpeg && !isPng)
                         {
-                            MessageBox.Show($"Tệp {Path.GetFileName(file)} không phải là hình ảnh JPEG hoặc PNG hợp lệ.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            MessageBox.Show(Loc.Format("Tệp {0} không phải là hình ảnh JPEG hoặc PNG hợp lệ.", Path.GetFileName(file)), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                             continue;
                         }
 
@@ -166,7 +167,7 @@ namespace QuanLyHangHoa.Views
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Không thể đọc tệp: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show(Loc.Format("Không thể đọc tệp: {0}", Loc.Message(ex.Message)), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
@@ -191,7 +192,7 @@ namespace QuanLyHangHoa.Views
             var activeLines = IncidentLines;
             if (activeLines.Count == 0)
             {
-                MessageBox.Show("Vui lòng nhập số lượng sự cố hoặc chọn Serial sự cố lớn hơn 0 cho ít nhất một sản phẩm.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Vui lòng nhập số lượng sự cố hoặc chọn Serial sự cố lớn hơn 0 cho ít nhất một sản phẩm."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -199,7 +200,7 @@ namespace QuanLyHangHoa.Views
             {
                 if (l.IncidentQuantity > l.RemainingInTransit)
                 {
-                    MessageBox.Show($"Số lượng sự cố cho {l.ProductName} ({l.IncidentQuantity}) vượt quá số lượng đang chuyển ({l.RemainingInTransit}).", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(Loc.Format("Số lượng sự cố cho {0} ({1}) vượt quá số lượng đang chuyển ({2}).", l.ProductName, l.IncidentQuantity, l.RemainingInTransit), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -207,7 +208,7 @@ namespace QuanLyHangHoa.Views
                 {
                     if (l.SelectedSerialIds.Count != (int)l.IncidentQuantity)
                     {
-                        MessageBox.Show($"Số lượng serial được chọn ({l.SelectedSerialIds.Count}) không khớp với số lượng sự cố ({l.IncidentQuantity}) cho sản phẩm {l.ProductName}.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(Loc.Format("Số lượng serial được chọn ({0}) không khớp với số lượng sự cố ({1}) cho sản phẩm {2}.", l.SelectedSerialIds.Count, l.IncidentQuantity, l.ProductName), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
                 }
@@ -215,13 +216,13 @@ namespace QuanLyHangHoa.Views
 
             if (SelectedType == TransferIncidentType.Damaged && _attachments.Count == 0)
             {
-                MessageBox.Show("Báo cáo hàng hỏng bắt buộc phải đính kèm ít nhất một ảnh bằng chứng.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Báo cáo hàng hỏng bắt buộc phải đính kèm ít nhất một ảnh bằng chứng."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (SelectedType == TransferIncidentType.Lost && string.IsNullOrWhiteSpace(Description))
             {
-                MessageBox.Show("Báo cáo hàng mất bắt buộc phải nhập mô tả chi tiết sự việc.", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Báo cáo hàng mất bắt buộc phải nhập mô tả chi tiết sự việc."), Loc.T("Cảnh báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 DescriptionBox.Focus();
                 return;
             }

@@ -15,7 +15,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 [![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows)](#bắt-đầu-sử-dụng)
 [![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet)](#công-nghệ)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#kiến-trúc)
-[![Source v1.2.0](https://img.shields.io/badge/Source-v1.2.0-198754?style=flat-square)](#trạng-thái-dự-án)
+[![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#trạng-thái-dự-án)
 
 [Khám phá giao diện](#giao-diện-phần-mềm) &nbsp;·&nbsp; [Tính năng](#tính-năng) &nbsp;·&nbsp; [Cài đặt](#bắt-đầu-sử-dụng) &nbsp;·&nbsp; [Lộ trình](#trạng-thái-dự-án) &nbsp;·&nbsp; [Bảo mật](SECURITY.md)
 
@@ -27,7 +27,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 
 ---
 
-> **Mã nguồn đã công khai:** Ứng dụng Windows giao diện tiếng Việt, giấy phép MIT. Có thể tự build từ mã nguồn; chưa phát hành bộ cài Windows chính thức có chữ ký số.
+> **Mã nguồn đã công khai:** Ứng dụng Windows có giao diện tiếng Việt và tiếng Anh, giấy phép MIT. Có thể tự build từ mã nguồn; chưa phát hành bộ cài Windows chính thức có chữ ký số.
 
 ## Tính năng
 
@@ -49,7 +49,14 @@ WarePro được xây dựng cho doanh nghiệp vừa và nhỏ. Các máy trạ
 
 - Phân quyền theo vai trò, phân công kho và nhật ký thay đổi.
 - Ghi dữ liệu theo giao dịch, nâng cấp cấu trúc cơ sở dữ liệu, sao lưu và hoàn tác nâng cấp.
-- Bắt buộc đổi mật khẩu tạm thời và xác minh chữ ký bản cập nhật.
+- Bắt buộc đổi mật khẩu tạm thời; kiểm tra và tải bản cập nhật đã xác minh trong nền theo lựa chọn của người dùng. Cài đặt vẫn cần quản trị viên xác nhận.
+
+### Ngôn ngữ và cập nhật
+
+- Chọn **VI · Tiếng Việt** hoặc **EN · English** tại màn hình đăng nhập hoặc thanh trên cùng của cửa sổ chính. Giao diện đổi ngôn ngữ trực tiếp và ghi nhớ lựa chọn theo tài khoản Windows hiện tại. Tiếng Việt là mặc định khi chưa chọn; dữ liệu nghiệp vụ, mã sản phẩm/chứng từ và dữ liệu nhập không bị dịch.
+- Mở **Hệ thống > Cập nhật WarePro** để kiểm tra thủ công, hoặc bật **Tự động kiểm tra và tải bản cập nhật** (mặc định tắt). Khi bật và có internet, ứng dụng tự kiểm tra định kỳ và có thể tải bộ cài hợp lệ đã được xác minh trong nền.
+- Tự động kiểm tra/tải **không phải tự động cài đặt**. Chỉ quản trị viên có thẩm quyền mới có thể chủ động xác nhận mở trình cài. Lưu công việc, đóng các phiên WarePro theo hướng dẫn và chọn thời điểm bảo trì trước khi nâng cấp. Ứng dụng không tự đóng hoặc tự nâng cấp cơ sở dữ liệu.
+- Chưa có bộ cài ký số chính thức hay bản phát hành cập nhật sẵn cho người dùng. Các chức năng trên chỉ sử dụng được với kênh phân phối hợp lệ sau khi hoàn tất quy trình nghiệm thu và phát hành.
 
 ## Giao diện phần mềm
 
@@ -57,9 +64,9 @@ Các ảnh dưới đây được kết xuất từ giao diện WPF thực tế 
 
 ### 01 · Dashboard kinh doanh
 
-Theo dõi doanh thu, công nợ, chi phí và sản phẩm bán chạy.
+Theo dõi giá trị hóa đơn bán/mua (gồm thuế), công nợ và sản phẩm bán chạy; chênh lệch hóa đơn không phải lợi nhuận kế toán.
 
-<img src="docs/screenshots/dashboard.png" alt="Dashboard kinh doanh với biểu đồ doanh thu và tổng hợp công nợ" width="1040" />
+<img src="docs/screenshots/dashboard.png" alt="Dashboard kinh doanh với biểu đồ giá trị hóa đơn và tổng hợp công nợ" width="1040" />
 
 **Vận hành và kho hàng:** xem xu hướng nhập/xuất, tổng yêu cầu bảo hành và hoạt động gần đây.
 
@@ -107,18 +114,19 @@ Tìm phiếu theo số serial, khách hàng và trạng thái; theo dõi từ ti
 
 ## Trạng thái dự án
 
-Kho mã nguồn v1.2.0 đã qua vòng kiểm thử QA nghiệp vụ và giao diện ngày 24/12/2026. Bản cập nhật cải thiện tính nhất quán của kho và hóa đơn, kiểm kê, đảo chứng từ, nhập/xuất Excel, luồng bảo hành, phân quyền, schema SQL Server và khôi phục nâng cấp. Bảng sau mô tả trạng thái triển khai, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Không sử dụng dữ liệu thật trước khi hoàn tất nghiệm thu môi trường thực tế.
+Mốc mã nguồn v1.2.0 trước đợt bổ sung Anh–Việt và cập nhật tự động đã qua vòng kiểm thử QA nghiệp vụ và giao diện ngày 24/12/2026. Bản cập nhật cải thiện tính nhất quán của kho và hóa đơn, kiểm kê, đảo chứng từ, nhập/xuất Excel, luồng bảo hành, phân quyền, schema SQL Server và khôi phục nâng cấp. Bảng sau mô tả trạng thái triển khai, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Không sử dụng dữ liệu thật trước khi hoàn tất nghiệm thu môi trường thực tế.
 
 | Trạng thái | Phạm vi |
 | --- | --- |
 | Đã triển khai | Sản phẩm, kho hàng, hóa đơn, bảo hành, nhập dữ liệu, báo cáo, tài khoản và nhật ký |
 | Đã triển khai | Kiến trúc SQL Server nhiều máy trạm, bảo vệ giao dịch và đồng thời, nâng cấp dữ liệu, bắt buộc đổi mật khẩu tạm |
-| Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật |
-| Cần kiểm thử thêm | Cài đặt từ đầu trên Windows sạch, phân phối bộ cài có chữ ký, diễn tập nâng cấp/hoàn tác và kênh cập nhật chính thức |
+| Đã triển khai trong mã nguồn | Chuyển ngữ Anh–Việt trực tiếp, bộ cài song ngữ; kiểm tra/tải cập nhật tùy chọn trong nền, cài sau khi quản trị viên xác nhận |
+| Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật; pipeline kiểm thử/phát hành thủ công |
+| Gating trước phát hành | Kiểm thử Windows VM sạch (ba chế độ cài đặt, nâng cấp/hoàn tác), chứng thư ký số chính thức và timestamp, xác minh gói cài, kiểm thử kênh cập nhật chính thức; chưa có release |
 | Cần kiểm thử thêm | Vận hành LAN dài hạn, tải đồng thời lớn, tương thích thiết bị ngoại vi và rà soát bảo mật độc lập |
 | Giới hạn dữ liệu demo | Chưa nhập đầy đủ số dư và sổ kho từ workbook; cần đối soát trạng thái bảo hành và một số tổng hóa đơn mẫu |
 | Cần hoàn thiện | In nhiều trang (hiện từ chối in thiếu nội dung), phạm vi phân quyền theo kho, và diễn tập gián đoạn cài đặt/nâng cấp |
-| Chưa có | Web/mobile, giao diện ứng dụng tiếng Anh, dịch vụ cloud đa doanh nghiệp và đồng bộ offline |
+| Chưa có | Web/mobile, dịch vụ cloud đa doanh nghiệp và đồng bộ offline |
 
 ### Lộ trình đề xuất
 
@@ -127,7 +135,7 @@ Kho mã nguồn v1.2.0 đã qua vòng kiểm thử QA nghiệp vụ và giao di�
 - [ ] Phát hành bộ cài có chữ ký số, xác minh checksum và cấu hình kênh cập nhật chính thức.
 - [ ] Mở rộng kiểm thử giao diện tương tác và nhiều máy trạm; ghi lại các tình huống hỗ trợ.
 - [ ] Cải thiện dữ liệu demo qua quy trình ghi số dư đầu kỳ/sổ kho hợp lệ và chuẩn hóa trạng thái bảo hành cũ.
-- [ ] Đánh giá phương án bản địa hóa tiếng Anh riêng, không làm thay đổi luồng tiếng Việt hiện tại.
+- [ ] Nghiệm thu giao diện Anh–Việt trên môi trường người dùng thực tế và chạy hết các gate phát hành thủ công.
 
 Đây là các mốc đề xuất, không phải ngày phát hành. Mã nguồn đã có; bản phân phối dạng bộ cài chưa sẵn sàng.
 
@@ -203,7 +211,7 @@ dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-
 ISCC.exe installer/WarePro.iss
 ~~~
 
-Xem [Hướng dẫn cài đặt Windows](docs/user-guides/windows-installation.vi.md) để biết các vai trò cài đặt được hỗ trợ. Không bỏ qua kiểm tra chữ ký trong trình cập nhật.
+Xem [Hướng dẫn cài đặt Windows](docs/user-guides/windows-installation.vi.md) để biết các vai trò cài đặt được hỗ trợ. Không bỏ qua kiểm tra chữ ký trong trình cập nhật. Dành cho người bảo trì: [quy trình kiểm thử và chuẩn bị phát hành thủ công G0–G5](installer/release/README.vi.md). Pipeline không tự phát hành sản phẩm; chỉ phát hành sau khi đầy đủ chữ ký, kiểm thử VM và phê duyệt.
 
 ## Cấu trúc mã nguồn
 
@@ -229,7 +237,7 @@ Namespace C# bên trong được giữ tương thích với ứng dụng hiện 
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ~~~
 
-Kết quả kiểm thử local ngày 24/12/2026: **1.202 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.168 test desktop (có kiểm thử tích hợp SQL Server), 25 test schema SQL Server và 9 test vòng đời SetupHelper trên cơ sở dữ liệu thử nghiệm độc lập. Build Release đạt 0 lỗi/cảnh báo. Đã kiểm tra 24 mục giao diện ở 4 cấu hình kích thước, gồm kích thước logic mô phỏng DPI 125%. Ba test có thể ghi vào cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Xem [bộ test SetupHelper SQL](WarePro.SetupHelper.SqlRegressionTests/README.md) để chạy riêng trên SQL Server localhost có thể hủy. Không hướng kết nối thử nghiệm vào database doanh nghiệp.
+Kết quả kiểm thử local của mốc trước bản địa hóa và cập nhật tự động (24/12/2026): **1.202 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.168 test desktop (có kiểm thử tích hợp SQL Server), 25 test schema SQL Server và 9 test vòng đời SetupHelper trên cơ sở dữ liệu thử nghiệm độc lập. Build Release đạt 0 lỗi/cảnh báo. Đã kiểm tra 24 mục giao diện ở 4 cấu hình kích thước, gồm kích thước logic mô phỏng DPI 125%. Ba test có thể ghi vào cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Xem [bộ test SetupHelper SQL](WarePro.SetupHelper.SqlRegressionTests/README.md) để chạy riêng trên SQL Server localhost có thể hủy. Không hướng kết nối thử nghiệm vào database doanh nghiệp.
 
 ## Bảo mật và dữ liệu
 

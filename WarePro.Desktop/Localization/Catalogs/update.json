@@ -1,0 +1,186 @@
+{
+  "update.title": {
+    "vi": "CẬP NHẬT WAREPRO",
+    "en": "WAREPRO UPDATES"
+  },
+  "update.subtitle": {
+    "vi": "Kiểm tra và cài bản vá hoặc tính năng mới",
+    "en": "Check for fixes and new features"
+  },
+  "update.current": {
+    "vi": "Phiên bản hiện tại",
+    "en": "Current version"
+  },
+  "update.available": {
+    "vi": "Phiên bản mới",
+    "en": "Available version"
+  },
+  "update.size": {
+    "vi": "Dung lượng",
+    "en": "Download size"
+  },
+  "update.state": {
+    "vi": "Trạng thái",
+    "en": "Status"
+  },
+  "update.notes": {
+    "vi": "Nội dung bản cập nhật",
+    "en": "Release notes"
+  },
+  "update.check": {
+    "vi": "KIỂM TRA",
+    "en": "CHECK UPDATES"
+  },
+  "update.download": {
+    "vi": "TẢI BẢN CẬP NHẬT",
+    "en": "DOWNLOAD"
+  },
+  "update.install": {
+    "vi": "MỞ TRÌNH CÀI",
+    "en": "OPEN INSTALLER"
+  },
+  "update.auto": {
+    "vi": "Tự động kiểm tra và tải bản cập nhật",
+    "en": "Automatically check and download updates"
+  },
+  "update.auto.help": {
+    "vi": "Khi bật, WarePro kiểm tra định kỳ và khi có mạng trở lại, tải bộ cài đã xác minh. Không tự cài, không tự đóng ứng dụng. Chỉ quản trị viên được xác nhận mở trình cài khi đã lưu công việc.",
+    "en": "When enabled, WarePro checks periodically and after reconnecting, and downloads verified installers. Never installs automatically or closes the app. An administrator must save work and confirm before opening the installer."
+  },
+  "update.message.0": {
+    "vi": "Chưa kiểm tra bản cập nhật.",
+    "en": "Updates have not been checked."
+  },
+  "update.message.1": {
+    "vi": "Chưa kiểm tra",
+    "en": "Not checked"
+  },
+  "update.message.2": {
+    "vi": "Bạn có thể tiếp tục sử dụng WarePro trong khi kiểm tra.",
+    "en": "You can keep using WarePro while checking."
+  },
+  "update.message.3": {
+    "vi": "Đang kiểm tra",
+    "en": "Checking"
+  },
+  "update.message.4": {
+    "vi": "Có bản cập nhật",
+    "en": "Update available"
+  },
+  "update.message.5": {
+    "vi": "Đang tải",
+    "en": "Downloading"
+  },
+  "update.message.6": {
+    "vi": "Sẵn sàng",
+    "en": "Ready"
+  },
+  "update.message.7": {
+    "vi": "Chưa thành công",
+    "en": "Not completed"
+  },
+  "update.message.8": {
+    "vi": "Đã mới nhất",
+    "en": "Up to date"
+  },
+  "update.message.9": {
+    "vi": "Hãy lưu công việc, đóng các phiên WarePro khác và chọn thời điểm bảo trì trước khi cài. Trình cài có thể nâng cấp cơ sở dữ liệu. Hãy đóng WarePro thủ công trước khi tiếp tục trong trình cài. Mở trình cài ngay?",
+    "en": "Save your work, close other WarePro sessions and select a maintenance window before installing. The installer may upgrade the database. Close WarePro manually before proceeding in the installer. Open the installer now?"
+  },
+  "update.message.10": {
+    "vi": "Xác nhận cài cập nhật",
+    "en": "Confirm update installation"
+  },
+  "update.message.11": {
+    "vi": "Không thể lưu lựa chọn tự động cập nhật. Vui lòng thử lại.",
+    "en": "Unable to save automatic update preference. Please try again."
+  },
+  "update.message.12": {
+    "vi": "Đang kiểm tra bản cập nhật...",
+    "en": "Checking for updates…"
+  },
+  "update.message.13": {
+    "vi": "Đã hủy tác vụ cập nhật.",
+    "en": "Update operation canceled."
+  },
+  "update.message.14": {
+    "vi": "Không thể kiểm tra hoặc tải cập nhật.",
+    "en": "Unable to check for or download updates."
+  },
+  "update.message.15": {
+    "vi": "Thử lại khi kết nối mạng ổn định.",
+    "en": "Try again when the network is stable."
+  },
+  "update.message.16": {
+    "vi": "Không thể chuẩn bị bản cập nhật.",
+    "en": "Unable to prepare the update."
+  },
+  "update.message.17": {
+    "vi": "Kiểm tra mạng, dung lượng ổ đĩa và chữ ký bộ cài.",
+    "en": "Check the network, available disk space and installer signature."
+  },
+  "update.message.18": {
+    "vi": "Đang tải và kiểm tra chữ ký bộ cài...",
+    "en": "Downloading and verifying the installer…"
+  },
+  "update.message.19": {
+    "vi": "Bộ cài đã xác minh. Bạn chủ động chọn thời điểm cài.",
+    "en": "Installer verified. Choose a suitable time to install."
+  },
+  "update.message.20": {
+    "vi": "Bộ cài đã xác minh. Vui lòng liên hệ quản trị viên để cài đặt.",
+    "en": "Installer verified. Contact an administrator to install."
+  },
+  "update.message.21": {
+    "vi": "Chưa cài bản cập nhật. Hãy chọn thời điểm bảo trì phù hợp.",
+    "en": "Update not installed. Choose a suitable maintenance window."
+  },
+  "update.message.22": {
+    "vi": "Đã mở trình cài. Hãy lưu công việc và đóng WarePro thủ công trước khi cài.",
+    "en": "Installer opened. Save your work and close WarePro manually before installing."
+  },
+  "update.message.23": {
+    "vi": "Không thể mở trình cài đã xác minh.",
+    "en": "Unable to open the verified installer."
+  },
+  "update.message.24": {
+    "vi": "Kiểm tra quyền quản trị, chữ ký và thời điểm bảo trì.",
+    "en": "Check administrator permissions, signature and maintenance timing."
+  },
+  "update.message.25": {
+    "vi": "Có bản cập nhật mới. Bạn chủ động chọn thời điểm cài.",
+    "en": "An update is available. Choose when to install."
+  },
+  "update.message.26": {
+    "vi": "WarePro đang ở phiên bản mới nhất.",
+    "en": "WarePro is up to date."
+  },
+  "update.message.27": {
+    "vi": "Không có bản cập nhật mới.",
+    "en": "No new updates."
+  },
+  "update.message.28": {
+    "vi": "Không thể kết nối máy chủ cập nhật.",
+    "en": "Unable to reach the update server."
+  },
+  "update.message.29": {
+    "vi": "Tiếp tục làm việc và thử lại sau.",
+    "en": "Keep working and try again later."
+  },
+  "update.message.30": {
+    "vi": "Thông tin bản cập nhật không hợp lệ.",
+    "en": "Update information is invalid."
+  },
+  "update.message.31": {
+    "vi": "Không cài file này; thử kiểm tra lại sau.",
+    "en": "Do not install this file; try checking again later."
+  },
+  "update.mandatory": {
+    "vi": "Bản cập nhật bắt buộc để bảo đảm tương thích. Liên hệ quản trị viên và chọn thời điểm bảo trì; ứng dụng không tự cài.",
+    "en": "A required update for compatibility. Contact your administrator and schedule maintenance; the app will not install it automatically."
+  },
+  "update.notes.empty": {
+    "vi": "Nhà phát hành chưa cung cấp nội dung cập nhật.",
+    "en": "The publisher has not provided release notes."
+  }
+}

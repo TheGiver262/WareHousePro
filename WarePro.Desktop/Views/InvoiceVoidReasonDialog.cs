@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -11,7 +12,7 @@ public sealed class InvoiceVoidReasonDialog : Window
 
     public InvoiceVoidReasonDialog(string invoiceCode)
     {
-        Title = "Hủy hóa đơn";
+        Title = Loc.T("Hủy hóa đơn");
         Width = 500;
         Height = 300;
         MinWidth = 500;
@@ -29,7 +30,7 @@ public sealed class InvoiceVoidReasonDialog : Window
 
         var title = new TextBlock
         {
-            Text = "XÁC NHẬN HỦY HÓA ĐƠN",
+            Text = Loc.T("XÁC NHẬN HỦY HÓA ĐƠN"),
             FontSize = 18,
             FontWeight = FontWeights.SemiBold,
             Foreground = new SolidColorBrush(Color.FromRgb(32, 42, 56))
@@ -39,7 +40,7 @@ public sealed class InvoiceVoidReasonDialog : Window
 
         var description = new TextBlock
         {
-            Text = $"Hóa đơn {invoiceCode} sẽ được giữ lại và đánh dấu Đã hủy. Vui lòng nhập lý do:",
+            Text = Loc.Format("Hóa đơn {0} sẽ được giữ lại và đánh dấu Đã hủy. Vui lòng nhập lý do:", invoiceCode),
             Margin = new Thickness(0, 12, 0, 8),
             TextWrapping = TextWrapping.Wrap,
             Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105))
@@ -77,11 +78,11 @@ public sealed class InvoiceVoidReasonDialog : Window
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 16, 0, 0)
         };
-        var cancel = new Button { Content = "Đóng", MinWidth = 90, Height = 36, Margin = new Thickness(0, 0, 10, 0) };
+        var cancel = new Button { Content = Loc.T("Đóng"), MinWidth = 90, Height = 36, Margin = new Thickness(0, 0, 10, 0) };
         cancel.Click += (_, _) => DialogResult = false;
         var confirm = new Button
         {
-            Content = "Hủy hóa đơn",
+            Content = Loc.T("Hủy hóa đơn"),
             MinWidth = 120,
             Height = 36,
             Foreground = Brushes.White,
@@ -104,7 +105,7 @@ public sealed class InvoiceVoidReasonDialog : Window
     {
         if (string.IsNullOrWhiteSpace(_reasonBox.Text))
         {
-            _validationText.Text = "Lý do hủy không được để trống.";
+            _validationText.Text = Loc.T("Lý do hủy không được để trống.");
             _reasonBox.Focus();
             return;
         }

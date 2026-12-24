@@ -34,12 +34,13 @@ public sealed class ProcessInstallerLauncher : IInstallerLauncher
 {
     public void Launch(string fileName, string arguments)
     {
-        Process.Start(new ProcessStartInfo
+        using var launched = Process.Start(new ProcessStartInfo
         {
             FileName = fileName,
             Arguments = arguments,
-            UseShellExecute = true
-        });
+            UseShellExecute = true,
+            Verb = "runas"
+        }) ?? throw new InvalidOperationException("Installer process could not be started.");
     }
 }
 
@@ -48,7 +49,7 @@ public sealed class ProcessInstallerLauncher : IInstallerLauncher
 /// </summary>
 public sealed class UpdateService
 {
-    private static readonly TimeSpan AutomaticCheckInterval = TimeSpan.FromHours(24);
+    private readonly TimeSpan _automaticCheckInterval;
 
     private readonly IReleaseClient _releaseClient;
     private readonly IUpdateStateStore _stateStore;
@@ -63,7 +64,8 @@ public sealed class UpdateService
         IAuthenticodeVerifier authenticodeVerifier,
         IInstallerLauncher installerLauncher,
         string expectedPublisherThumbprint,
-        Func<DateTimeOffset> utcNowProvider)
+        Func<DateTimeOffset> utcNowProvider,
+        int checkIntervalHours = 24)
     {
         _releaseClient = releaseClient ?? throw new ArgumentNullException(nameof(releaseClient));
         _stateStore = stateStore ?? throw new ArgumentNullException(nameof(stateStore));
@@ -71,6 +73,7 @@ public sealed class UpdateService
         _installerLauncher = installerLauncher ?? throw new ArgumentNullException(nameof(installerLauncher));
         _expectedPublisherThumbprint = NormalizeThumbprint(expectedPublisherThumbprint);
         _utcNowProvider = utcNowProvider ?? throw new ArgumentNullException(nameof(utcNowProvider));
+        _automaticCheckInterval = TimeSpan.FromHours(Math.Clamp(checkIntervalHours, 1, 168));
     }
 
     public async Task<UpdateCheckResult> CheckAsync(
@@ -84,15 +87,12 @@ public sealed class UpdateService
         if (!manual)
         {
             var state = _stateStore.Load();
-            if (state.LastAutomaticCheckUtc is { } last
-                && now - last.ToUniversalTime() < AutomaticCheckInterval)
+            if (!state.AutomaticUpdatesEnabled || (state.LastAutomaticCheckUtc is { } last
+                && now >= last.ToUniversalTime() && now - last.ToUniversalTime() < _automaticCheckInterval))
             {
                 return new UpdateCheckResult(UpdateCheckStatus.Skipped);
             }
 
-            // ghi mốc trước khi gọi mạng để máy offline không lặp request ở mỗi lần mở màn hình.
-            state.LastAutomaticCheckUtc = now;
-            _stateStore.Save(state);
         }
 
         // timeout do HttpClient nhưng token của caller chưa hủy được coi là trạng thái offline, không phải lỗi ứng dụng.
@@ -110,7 +110,10 @@ public sealed class UpdateService
             return new UpdateCheckResult(UpdateCheckStatus.Offline, ErrorCode: "UPD-OFFLINE");
         }
 
-        if (release is null)
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!manual) _stateStore.Change(state => state.LastAutomaticCheckUtc = now);
+
+        if (release is null || release.Manifest is null)
         {
             return new UpdateCheckResult(UpdateCheckStatus.InvalidRelease, ErrorCode: "UPD-RELEASE-INVALID");
         }
@@ -127,13 +130,19 @@ public sealed class UpdateService
             if (release.Draft
                 || release.Prerelease
                 || manifest.SchemaVersion != 1
+                || manifestVersion.Prerelease.Count != 0 || release.Version.Prerelease.Count != 0
+                || minimumClientVersion.Prerelease.Count != 0
+                || minimumClientVersion.CompareTo(manifestVersion) > 0
+                || !string.Equals(manifest.Version, manifestVersion.ToString(), StringComparison.Ordinal)
+                || !string.Equals(manifest.MinimumClientVersion, minimumClientVersion.ToString(), StringComparison.Ordinal)
                 || manifestVersion.CompareTo(release.Version) != 0
                 || !string.Equals(
                     manifest.InstallerAssetName,
                     GitHubReleaseClient.InstallerAssetName,
                     StringComparison.Ordinal)
+                || manifest.InstallerSize <= 0 || string.IsNullOrEmpty(manifest.Sha256) || manifest.Sha256.Length != 64 || !System.Linq.Enumerable.All(manifest.Sha256, Uri.IsHexDigit)
                 || manifest.InstallerSize != release.InstallerSize
-                || manifest.MinimumSchemaVersion > manifest.MaximumSchemaVersion
+                || manifest.MinimumSchemaVersion < 1 || manifest.MinimumSchemaVersion > manifest.MaximumSchemaVersion
                 || currentSchemaVersion < manifest.MinimumSchemaVersion
                 || currentSchemaVersion > manifest.MaximumSchemaVersion)
             {
@@ -166,12 +175,35 @@ public sealed class UpdateService
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(candidate);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMinutes(15));
+        cancellationToken = timeout.Token;
         Directory.CreateDirectory(downloadDirectory);
         // tên file theo phiên bản giúp cache nhiều bản; đuôi .partial phân biệt file chưa được xác minh.
         var version = candidate.Version.ToString();
         var finalPath = Path.Combine(downloadDirectory, $"WarePro-Setup-{version}.exe");
         // lần tải mới xóa file dở cũ; mọi nhánh lỗi phía dưới cũng dọn đúng đường dẫn này.
-        var partialPath = finalPath + ".partial";
+        var partialPath = finalPath + "." + Guid.NewGuid().ToString("N") + ".partial";
+        if (File.Exists(finalPath))
+        {
+            try
+            {
+                await using var cached = File.OpenRead(finalPath);
+                if (cached.Length == candidate.Release.InstallerSize &&
+                    cached.Length == candidate.Release.Manifest.InstallerSize &&
+                    string.Equals(Convert.ToHexString(await SHA256.HashDataAsync(cached, cancellationToken)),
+                        candidate.Release.Manifest.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    VerifySignature(finalPath);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return new PreparedUpdate(version, finalPath, candidate.Release.Manifest.Sha256, cached.Length);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UpdateSecurityException)
+            {
+                // Invalid or inaccessible cache is never used for execution; verify a fresh download instead.
+            }
+        }
 
         if (File.Exists(partialPath))
         {
@@ -211,34 +243,12 @@ public sealed class UpdateService
             // tách chữ ký, chuỗi CA và timestamp để báo đúng nguyên nhân.
             // thumbprint còn được so với publisher đã ghim trong ứng dụng.
 
-            var signature = _authenticodeVerifier.Verify(partialPath);
-            if (!signature.SignatureValid)
-            {
-                throw new UpdateSecurityException("UPD-SIGNATURE-INVALID", "Installer signature is invalid.");
-            }
-
-            if (!signature.ChainValid)
-            {
-                throw new UpdateSecurityException("UPD-CHAIN-INVALID", "Installer certificate chain is invalid.");
-            }
-
-            if (!signature.TimestampValid)
-            {
-                throw new UpdateSecurityException("UPD-TIMESTAMP-INVALID", "Installer timestamp is invalid.");
-            }
-
-            if (string.IsNullOrWhiteSpace(_expectedPublisherThumbprint)
-                || !string.Equals(
-                    NormalizeThumbprint(signature.Thumbprint),
-                    _expectedPublisherThumbprint,
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                throw new UpdateSecurityException("UPD-PUBLISHER-MISMATCH", "Installer publisher is not trusted.");
-            }
+            VerifySignature(partialPath);
+            cancellationToken.ThrowIfCancellationRequested();
 
             // chỉ đổi sang tên .exe cuối cùng sau khi mọi lớp kiểm tra bảo mật đều thành công.
             File.Move(partialPath, finalPath, overwrite: true);
-            return new PreparedUpdate(version, finalPath);
+            return new PreparedUpdate(version, finalPath, candidate.Release.Manifest.Sha256, actualSize);
         }
         // mọi lỗi tải hoặc xác minh đều xóa file .partial để nó không thể được dùng lại như gói hợp lệ.
         catch
@@ -252,13 +262,53 @@ public sealed class UpdateService
         }
     }
 
-    public void LaunchPreparedInstaller(PreparedUpdate update, string logPath)
+    public void LaunchPreparedInstaller(PreparedUpdate update, string logPath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(update);
-        // client giữ nguyên SQL Server; upgrade cho phép bộ cài thay file ứng dụng và ghi log riêng.
+        cancellationToken.ThrowIfCancellationRequested();
+        // Cached executables are not trusted indefinitely: repeat all checks at execution.
+        var path = Path.GetFullPath(update.InstallerPath);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (update.VerifiedSize <= 0 || stream.Length != update.VerifiedSize)
+            throw new UpdateSecurityException("UPD-SIZE-MISMATCH", "Cached installer size is invalid.");
+        if (!string.Equals(Convert.ToHexString(SHA256.HashData(stream)), update.VerifiedSha256,
+                StringComparison.OrdinalIgnoreCase))
+            throw new UpdateSecurityException("UPD-HASH-MISMATCH", "Cached installer hash is invalid.");
+        VerifySignature(path);
+        cancellationToken.ThrowIfCancellationRequested();
+        // No forced application shutdown; user must choose a safe maintenance window.
         var arguments =
-            $"/CLOSEAPPLICATIONS /NORESTART /WAREPROMODE=upgrade /TYPE=client /LOG=\"{Path.GetFullPath(logPath)}\"";
-        _installerLauncher.Launch(Path.GetFullPath(update.InstallerPath), arguments);
+            $"/NOCLOSEAPPLICATIONS /NORESTART /WAREPROMODE=upgrade /TYPE=client /LOG=\"{Path.GetFullPath(logPath)}\"";
+        _installerLauncher.Launch(path, arguments);
+    }
+
+    private void VerifySignature(string path)
+    {
+        var signature = _authenticodeVerifier.Verify(path);
+        if (!signature.SignatureValid)
+        {
+            throw new UpdateSecurityException("UPD-SIGNATURE-INVALID", "Installer signature is invalid.");
+        }
+
+        if (!signature.ChainValid)
+        {
+            throw new UpdateSecurityException("UPD-CHAIN-INVALID", "Installer certificate chain is invalid.");
+        }
+
+        if (!signature.TimestampValid)
+        {
+            throw new UpdateSecurityException("UPD-TIMESTAMP-INVALID", "Installer timestamp is invalid.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_expectedPublisherThumbprint)
+            || !string.Equals(
+                NormalizeThumbprint(signature.Thumbprint),
+                _expectedPublisherThumbprint,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new UpdateSecurityException("UPD-PUBLISHER-MISMATCH", "Installer publisher is not trusted.");
+        }
+
     }
 
     // bỏ khoảng trắng để thumbprint từ certificate và giá trị ghim so sánh theo cùng định dạng.

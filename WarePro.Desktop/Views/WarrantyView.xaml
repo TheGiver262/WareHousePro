@@ -2,6 +2,7 @@
              x:Name="RootView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -38,8 +39,8 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <materialDesign:PackIcon Kind="WrenchOutline" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="QUẢN LÝ BẢO HÀNH" Style="{StaticResource TypographyH1}"/>
-                        <TextBlock Text="Theo dõi tình trạng tiếp nhận, sửa chữa và trả máy" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.ffb5c4d0eb6c}" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.52f4020ff685}" Style="{StaticResource TypographyCaption}" Opacity="0.7"/>
                     </StackPanel>
                 </StackPanel>
                 
@@ -47,7 +48,7 @@
                     <Button Command="{Binding CreateWarrantyCommand}" Style="{StaticResource PrimaryButton}" Height="32">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="TẠO PHIẾU BẢO HÀNH" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                            <TextBlock Text="{loc:Tr Key=warranty.7036d49b014e}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -66,7 +67,7 @@
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ViewList" Foreground="{StaticResource AppPrimaryBrush}" Width="24" Height="24" VerticalAlignment="Center"/>
                         <StackPanel Margin="12,0,0,0">
-                            <TextBlock Text="TỔNG TIẾP NHẬN" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{loc:Tr Key=warranty.2f220a187e44}" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
                             <TextBlock Text="{Binding TotalWarrantyCount}" Style="{DynamicResource TypographyH3}" Foreground="{StaticResource AppPrimaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
@@ -76,7 +77,7 @@
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="Tools" Foreground="{StaticResource AppWarningBrush}" Width="24" Height="24" VerticalAlignment="Center"/>
                         <StackPanel Margin="12,0,0,0">
-                            <TextBlock Text="ĐANG SỬA CHỮA" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{loc:Tr Key=warranty.e79309142b2f}" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
                             <TextBlock Text="{Binding RepairingCount}" Style="{DynamicResource TypographyH3}" Foreground="{StaticResource AppWarningBrush}"/>
                         </StackPanel>
                     </StackPanel>
@@ -86,7 +87,7 @@
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="CheckDecagram" Foreground="{StaticResource AppSuccessBrush}" Width="24" Height="24" VerticalAlignment="Center"/>
                         <StackPanel Margin="12,0,0,0">
-                            <TextBlock Text="CHỜ TRẢ KHÁCH" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{loc:Tr Key=warranty.e4b1c31dd71c}" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
                             <TextBlock Text="{Binding CompletedCount}" Style="{DynamicResource TypographyH3}" Foreground="{StaticResource AppSuccessBrush}"/>
                         </StackPanel>
                     </StackPanel>
@@ -96,7 +97,7 @@
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="CalendarAlert" Foreground="{StaticResource AppErrorBrush}" Width="24" Height="24" VerticalAlignment="Center"/>
                         <StackPanel Margin="12,0,0,0">
-                            <TextBlock Text="QUÁ HẠN HẸN" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{loc:Tr Key=warranty.c5d0f6c91652}" Style="{StaticResource TypographyCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
                             <TextBlock Text="{Binding OverdueCount}" Style="{DynamicResource TypographyH3}" Foreground="{StaticResource AppErrorBrush}"/>
                         </StackPanel>
                     </StackPanel>
@@ -118,36 +119,36 @@
 
                     <!-- Search Claim Code -->
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="MÃ PHIẾU" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="Tìm mã phiếu..." 
+                        <TextBlock Text="{loc:Tr Key=warranty.976b1ec964a0}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.afba7a089caf}"
                                  Text="{Binding SearchClaimCode, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Search Serial -->
                     <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                        <TextBlock Text="SỐ SERIAL / IMEI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="Tìm số serial..." 
+                        <TextBlock Text="{loc:Tr Key=warranty.536a293a9179}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.2ea526d3c737}"
                                  Text="{Binding SearchSerial, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Search Customer -->
                     <StackPanel Grid.Column="2" Margin="0,0,12,0">
-                        <TextBlock Text="KHÁCH HÀNG" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
-                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="Tìm khách hàng..." 
+                        <TextBlock Text="{loc:Tr Key=warranty.6ccd74861a1a}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Margin="0" materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.69dc63d5e6c3}"
                                  Text="{Binding SearchCustomer, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Status Filter -->
                     <StackPanel Grid.Column="3" Margin="0,0,12,0">
-                        <TextBlock Text="TRẠNG THÁI" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.090049da4179}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                         <ComboBox Style="{StaticResource AppComboBoxStyle}" Height="40" Margin="0" VerticalContentAlignment="Center"
                                   ItemsSource="{Binding StatusList}" 
-                                  SelectedItem="{Binding SelectedStatusFilter, UpdateSourceTrigger=PropertyChanged}"/>
+                                  SelectedItem="{Binding SelectedStatusFilter, UpdateSourceTrigger=PropertyChanged}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                     </StackPanel>
 
                     <!-- From Date -->
                     <StackPanel Grid.Column="4" Margin="0,0,12,0">
-                        <TextBlock Text="TỪ NGÀY" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.8edd6c378b19}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                         <DatePicker SelectedDate="{Binding SearchFromDate, UpdateSourceTrigger=PropertyChanged}"
                                     Style="{StaticResource AppDatePickerStyle}"
                                     Height="40" Margin="0" VerticalContentAlignment="Center"/>
@@ -155,7 +156,7 @@
 
                     <!-- To Date -->
                     <StackPanel Grid.Column="5" Margin="0,0,12,0">
-                        <TextBlock Text="ĐẾN NGÀY" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.e93163102d45}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                         <DatePicker SelectedDate="{Binding SearchToDate, UpdateSourceTrigger=PropertyChanged}"
                                     Style="{StaticResource AppDatePickerStyle}"
                                     Height="40" Margin="0" VerticalContentAlignment="Center"/>
@@ -165,7 +166,7 @@
                     <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Bottom">
                         <Button Command="{Binding ResetFilterCommand}" 
                                 Style="{StaticResource ProMaxIconButtonStyle}" Width="40" Height="40"
-                                ToolTip="Reset bộ lọc">
+                                ToolTip="{loc:Tr Key=warranty.e90662918a55}">
                             <materialDesign:PackIcon Kind="Refresh" Width="22" Height="22"/>
                         </Button>
                     </StackPanel>
@@ -191,7 +192,7 @@
                                 <DataGridTemplateColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="MÃ PHIẾU" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.976b1ec964a0}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
@@ -205,7 +206,7 @@
                                 <DataGridTemplateColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="SẢN PHẨM / SERIAL" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.2903cda482ac}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
@@ -222,7 +223,7 @@
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="KHÁCH HÀNG" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.6ccd74861a1a}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
@@ -231,14 +232,14 @@
                                 <DataGridTemplateColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="TRẠNG THÁI" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.090049da4179}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border CornerRadius="12" Padding="12,4" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                 Background="{Binding Status, Converter={StaticResource StatusToBgBrushConverter}}">
-                                            <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" 
+                                            <TextBlock Text="{loc:Display Path=Status}"
                                                        Foreground="{Binding Status, Converter={StaticResource StatusToFgBrushConverter}}"
                                                        FontSize="11" FontWeight="SemiBold"/>
                                         </Border>
@@ -250,7 +251,7 @@
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="NGÀY NHẬN" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.993ad3109004}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
@@ -259,38 +260,38 @@
                                 <DataGridTextColumn.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Filter" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.6"/>
-                                        <TextBlock Text="HẸN TRẢ" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.978fb5932df9}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                     </StackPanel>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
 
                             <DataGridTemplateColumn Width="150">
                                 <DataGridTemplateColumn.Header>
-                                    <TextBlock Text="THAO TÁC" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
+                                    <TextBlock Text="{loc:Tr Key=warranty.94990912fc25}" VerticalAlignment="Center" Style="{StaticResource TypographyLabel}"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal">
                                             <Button Style="{StaticResource ProMaxIconButtonStyle}"
-                                                    ToolTip="Xem chi tiết" 
+                                                    ToolTip="{loc:Tr Key=warranty.f6f88b0f5fb9}"
                                                     Command="{Binding DataContext.ViewDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" 
                                                     CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="EyeOutline" Width="18" Height="18" Foreground="{StaticResource AppPrimaryBrush}"/>
                                             </Button>
                                             <Button Style="{StaticResource ProMaxIconButtonStyle}"
-                                                    ToolTip="Chỉnh sửa" 
+                                                    ToolTip="{loc:Tr Key=warranty.7a77d7612e12}"
                                                     Command="{Binding DataContext.ViewDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" 
                                                     CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="PencilOutline" Width="18" Height="18" Foreground="{StaticResource AppSecondaryBrush}"/>
                                             </Button>
                                             <Button Style="{StaticResource ProMaxIconButtonStyle}"
-                                                    ToolTip="In phiếu" 
+                                                    ToolTip="{loc:Tr Key=warranty.79927779b478}"
                                                     Command="{Binding DataContext.PrintWarrantyCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" 
                                                     CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="PrinterOutline" Width="18" Height="18" Foreground="{StaticResource AppTertiaryBrush}"/>
                                             </Button>
                                             <Button Style="{StaticResource ProMaxIconButtonStyle}"
-                                                    ToolTip="Xóa"
+                                                    ToolTip="{loc:Tr Key=warranty.57435a5c8444}"
                                                     Command="{Binding DataContext.DeleteWarrantyCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" 
                                                     CommandParameter="{Binding}">
                                                 <materialDesign:PackIcon Kind="Delete" Width="18" Height="18" Foreground="{StaticResource AppErrorBrush}"/>
@@ -305,19 +306,19 @@
                     <!-- Footer -->
                     <Border Grid.Row="1" VerticalAlignment="Bottom" Padding="20,12" Background="{StaticResource AppFooterBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="0,1,0,0">
                         <TextBlock FontSize="13" Foreground="{StaticResource AppSecondaryBrush}" Style="{StaticResource TypographyCaption}" HorizontalAlignment="Left">
-                            <Run Text="Hiện có "/>
+                            <Run Text="{loc:Tr Key=warranty.f333ac2ea630}"/>
                             <Run Text="{Binding TotalWarrantyCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <Run Text=" phiếu bảo hành trong hệ thống · "/>
+                            <Run Text="{loc:Tr Key=warranty.6b45d86154ac}"/>
                             <Run Text="{Binding OpenCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource WarningTextBrush}"/>
-                            <Run Text=" Đang xử lý · "/>
+                            <Run Text="{loc:Tr Key=warranty.6a9c25d61656}"/>
                             <Run Text="{Binding ManufacturerWaitCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource WarningTextBrush}"/>
-                            <Run Text=" Gửi hãng · "/>
+                            <Run Text="{loc:Tr Key=warranty.b65d65802d31}"/>
                             <Run Text="{Binding ReadyCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource SuccessTextBrush}"/>
-                            <Run Text=" Chờ trả khách · "/>
+                            <Run Text="{loc:Tr Key=warranty.b2ad620a28db}"/>
                             <Run Text="{Binding ClosedCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource SuccessTextBrush}"/>
-                            <Run Text=" Đã trả khách · "/>
+                            <Run Text="{loc:Tr Key=warranty.0118d510354e}"/>
                             <Run Text="{Binding RejectedCount, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource DangerTextBrush}"/>
-                            <Run Text=" Từ chối"/>
+                            <Run Text="{loc:Tr Key=warranty.57fd52c9face}"/>
                         </TextBlock>
                     </Border>
                 </Grid>
@@ -358,7 +359,7 @@
                             <!-- Resolution Mode Title -->
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Wrench" Width="20" Height="20" Foreground="{StaticResource AppTertiaryBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Text="XỬ LÝ PHIẾU BẢO HÀNH" Style="{StaticResource TypographyH3}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{loc:Tr Key=warranty.b246048499ab}" Style="{StaticResource TypographyH3}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </StackPanel>
 
                             <!-- Close Button -->
@@ -395,60 +396,60 @@
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Claim Code -->
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Mã phiếu bảo hành:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Key=warranty.1fe05ec2876c}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedWarranty.ClaimCode}" Style="{StaticResource TypographyBodyBold}" Margin="0,0,0,8"/>
 
                                         <!-- Product Display Name -->
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Sản phẩm tiếp nhận:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Key=warranty.a7e7165aa194}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedWarranty.ProductSerial.Product.DisplayName}" Style="{StaticResource TypographyBody}" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                                         <!-- Product Serial -->
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Số Serial/IMEI gốc:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr Key=warranty.abdaf4653875}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedWarranty.ProductSerial.SerialNumber}" Style="{StaticResource TypographyDataMono}" Margin="0,0,0,8"/>
 
                                         <!-- Customer Name -->
-                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Tên khách hàng:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Tr Key=warranty.77e297332b7e}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                                         <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedWarranty.CustomerName}" Style="{StaticResource TypographyBody}" Margin="0,0,0,8"/>
 
                                         <!-- Receive Date -->
-                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Ngày tiếp nhận:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Tr Key=warranty.de2fc9a92c36}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8"/>
                                         <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedWarranty.ReceivedDate, StringFormat='dd/MM/yyyy'}" Style="{StaticResource TypographyBody}" Margin="0,0,0,8"/>
 
                                         <!-- Current Status -->
-                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Trạng thái hiện tại:" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Tr Key=warranty.5124f85940ce}" Style="{StaticResource TypographyLabel}" Margin="0,0,0,8" VerticalAlignment="Center"/>
                                         <Border Grid.Row="5" Grid.Column="1" CornerRadius="12" Padding="10,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,8"
                                                 Background="{Binding SelectedWarranty.Status, Converter={StaticResource StatusToBgBrushConverter}}">
-                                            <TextBlock Text="{Binding SelectedWarranty.Status, Converter={StaticResource StatusToTextConverter}}" 
+                                            <TextBlock Text="{loc:Display Path=SelectedWarranty.Status}"
                                                        Foreground="{Binding SelectedWarranty.Status, Converter={StaticResource StatusToFgBrushConverter}}"
                                                        FontSize="11" FontWeight="SemiBold"/>
                                         </Border>
 
                                         <!-- Problem Description -->
-                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Chi tiết mô tả lỗi:" Style="{StaticResource TypographyLabel}"/>
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Tr Key=warranty.c6acaedc50f4}" Style="{StaticResource TypographyLabel}"/>
                                         <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedWarranty.ProblemDescription}" Style="{StaticResource TypographyBody}" TextWrapping="Wrap"/>
                                     </Grid>
                                 </Border>
 
                                 <!-- Technical Conclusion Input -->
                                 <StackPanel Margin="0,0,0,20">
-                                    <TextBlock Text="KẾT LUẬN KỸ THUẬT" Style="{StaticResource DetailFormLabel}"/>
+                                    <TextBlock Text="{loc:Tr Key=warranty.263a5de33126}" Style="{StaticResource DetailFormLabel}"/>
                                     <TextBox Style="{StaticResource AppTextBoxStyle}" Height="80" TextWrapping="Wrap" AcceptsReturn="True" 
                                              VerticalScrollBarVisibility="Auto" Text="{Binding TechnicalConclusion, UpdateSourceTrigger=PropertyChanged}"
-                                             materialDesign:HintAssist.Hint="Mô tả tình trạng lỗi kiểm tra thực tế và phương án giải quyết..."/>
+                                             materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.bd48efb1d124}"/>
                                 </StackPanel>
 
                                 <Separator Margin="0,0,0,20" Background="{StaticResource AppBorderBrush}"/>
 
-                                <TextBlock Text="CÁC PHƯƠNG ÁN XỬ LÝ PHÙ HỢP" Style="{StaticResource TypographyLabelBold}" Margin="0,0,0,12" Foreground="{StaticResource AppPrimaryBrush}"/>
+                                <TextBlock Text="{loc:Tr Key=warranty.9efb101cc61c}" Style="{StaticResource TypographyLabelBold}" Margin="0,0,0,12" Foreground="{StaticResource AppPrimaryBrush}"/>
 
                                 <Button Command="{Binding HandoffWarrantyCommand}"
                                         Visibility="{Binding CanHandoffWarranty, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Content="XÁC NHẬN KHÁCH ĐÃ NHẬN MÁY" Height="38" Margin="0,0,0,12"
+                                        Content="{loc:Tr Key=warranty.ebb0d270eda9}" Height="38" Margin="0,0,0,12"
                                         Style="{StaticResource PrimaryButton}"/>
                                 <Button Command="{Binding ApproveStockReplacementCommand}"
                                         Visibility="{Binding CanApproveStockReplacement, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Content="DUYỆT ĐỔI MÁY TỪ KHO" Height="38" Margin="0,0,0,12"
-                                        ToolTip="Chỉ phê duyệt; chưa xuất kho cho đến khi xác nhận serial thay thế."
+                                        Content="{loc:Tr Key=warranty.b4938f52d4a6}" Height="38" Margin="0,0,0,12"
+                                        ToolTip="{loc:Tr Key=warranty.b7b76375b241}"
                                         Style="{StaticResource SecondaryButton}"/>
 
                                 <!-- Option 1: Hoàn thành sửa chữa tại cửa hàng -->
@@ -457,13 +458,13 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <materialDesign:PackIcon Kind="Tools" Foreground="#4CAF50" Width="18" Height="18" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Xử lý / Sửa chữa tại cửa hàng" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.d29bbb464012}" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Text="Sửa chữa/khắc phục lỗi thành công tại chỗ. Máy chuyển trạng thái Chờ trả khách hàng." Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.aafe6a60b556}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                                         <Button Command="{Binding CompleteRepairCommand}" Height="38" Background="#4CAF50" BorderBrush="#4CAF50">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="CheckBold" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="HOÀN THÀNH SỬA CHỮA" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.0a50d5933b75}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -475,7 +476,7 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <materialDesign:PackIcon Kind="Send" Foreground="#FF9800" Width="18" Height="18" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Gửi bảo hành lên Hãng sản xuất" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.2d98172f11ce}" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         </StackPanel>
                                         
                                         <!-- Manufacturer details fields -->
@@ -493,25 +494,25 @@
 
                                             <!-- Manufacturer Name -->
                                             <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,8">
-                                                <TextBlock Text="Tên Hãng Sản Xuất" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.c426c6a6825a}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                                 <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding ManufacturerName, UpdateSourceTrigger=PropertyChanged}"/>
                                             </StackPanel>
                                             
                                             <!-- Tracking Code -->
                                             <StackPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,8">
-                                                <TextBlock Text="Mã Vận Đơn Gửi" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.6fad87f42d79}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                                 <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding ManufacturerTrackingCode, UpdateSourceTrigger=PropertyChanged}"/>
                                             </StackPanel>
 
                                             <!-- Expected Return Date -->
                                             <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
-                                                <TextBlock Text="Hẹn Hãng Trả Máy Ngày" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.985a663d4dbe}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                                 <DatePicker Style="{StaticResource AppDatePickerStyle}" Height="36" SelectedDate="{Binding ManufacturerExpectedReturnDate}"/>
                                             </StackPanel>
 
                                             <!-- Manufacturer Note -->
                                             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
-                                                <TextBlock Text="Ghi chú gửi kèm / Kết quả hãng" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.40a5cedbf465}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                                 <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding ManufacturerNote, UpdateSourceTrigger=PropertyChanged}"/>
                                             </StackPanel>
                                         </Grid>
@@ -519,7 +520,7 @@
                                         <Button Command="{Binding SendManufacturerCommand}" Height="38" Background="#FF9800" BorderBrush="#FF9800">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Send" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="XÁC NHẬN GỬI HÃNG" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.cff3e6b70e2e}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -531,33 +532,33 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <materialDesign:PackIcon Kind="CallReceived" Foreground="#2196F3" Width="18" Height="18" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Nhận sản phẩm từ Hãng trả về" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.1d1742167367}" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Text="Khi hãng bảo hành xong và gửi trả lại máy về cho cửa hàng tiếp nhận." Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.885a10012bf3}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                                         
                                         <!-- Case 3A: Hãng sửa xong, trả máy cũ -->
                                         <Button Command="{Binding ReceiveManufacturerRepairedCommand}" Height="38" Background="#2196F3" BorderBrush="#2196F3" Margin="0,0,0,12">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="CheckBold" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="NHẬN MÁY ĐÃ SỬA XONG" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.249426ea580c}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                         
                                         <Separator Margin="0,0,0,12" Background="{StaticResource AppBorderBrush}"/>
 
-                                        <TextBlock Text="Máy đổi mới: chỉ xác nhận khi bàn giao ngay cho khách. Chưa hỗ trợ giữ máy đổi từ hãng tại cửa hàng chờ khách nhận."
+                                        <TextBlock Text="{loc:Tr Key=warranty.a4c897926d68}"
                                                    Style="{StaticResource TypographyCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <!-- Case 3B: Hãng đổi mới thiết bị -->
                                         <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="Số Serial Thiết Bị Mới từ Hãng" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.e43ebfc1bf0e}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                             <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding NewManufacturerSerial, UpdateSourceTrigger=PropertyChanged}"
-                                                     materialDesign:HintAssist.Hint="Nhập số serial thiết bị mới được đổi..."/>
+                                                     materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.887d7bcecb11}"/>
                                         </StackPanel>
                                         
                                         <Button Command="{Binding ReceiveManufacturerReplacedCommand}" Height="38" Style="{StaticResource SecondaryButton}" BorderBrush="#2196F3" Foreground="#2196F3">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Cached" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="NHẬN TỪ HÃNG VÀ GIAO KHÁCH NGAY" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.b57f9b78333e}" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -569,20 +570,20 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <materialDesign:PackIcon Kind="SwapHorizontal" Foreground="{StaticResource PrimaryPurpleBrush}" Width="18" Height="18" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Đổi thiết bị mới từ Kho cửa hàng" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.5c554d7f6dae}" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Text="Xuất ngay 1 sản phẩm mới có serial sẵn trong kho để đổi mới cho khách hàng." Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.8a7c7381dc37}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                                         
                                         <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="Mã Serial thay thế trong Kho" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.8d2038902b6c}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                             <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding ReplacementSerialNumber, UpdateSourceTrigger=PropertyChanged}"
-                                                     materialDesign:HintAssist.Hint="Nhập serial thiết bị thay thế sẵn trong kho..."/>
+                                                     materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.caa9ed6a109d}"/>
                                         </StackPanel>
                                         
                                         <Button Command="{Binding ReplaceWarrantySerialCommand}" Height="38" Style="{StaticResource PrimaryButton}">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Cached" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="XÁC NHẬN ĐỔI MỚI TỪ KHO" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.3580b2040a5c}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -594,20 +595,20 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <materialDesign:PackIcon Kind="CloseCircle" Foreground="{StaticResource AppErrorBrush}" Width="18" Height="18" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Từ chối yêu cầu bảo hành" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.794da2b8e314}" Style="{StaticResource TypographyLabelBold}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Text="Sản phẩm không đủ điều kiện bảo hành (rơi vỡ, ngập nước...). Trả lại máy cho khách hàng." Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Tr Key=warranty.d66994730075}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                                         
                                         <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="Lý do từ chối bảo hành" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{loc:Tr Key=warranty.3e2bb62513f7}" Style="{StaticResource TypographySmall}" Margin="0,0,0,4"/>
                                             <TextBox Style="{StaticResource AppTextBoxStyle}" Height="36" Text="{Binding RejectionReason, UpdateSourceTrigger=PropertyChanged}"
-                                                     materialDesign:HintAssist.Hint="Nhập lý do chi tiết từ chối bảo hành..."/>
+                                                     materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.ec2229e84d68}"/>
                                         </StackPanel>
                                         
                                         <Button Command="{Binding RejectWarrantyCommand}" Height="38" Style="{StaticResource DangerButton}">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Cancel" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                <TextBlock Text="XÁC NHẬN TỪ CHỐI BẢO HÀNH" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
+                                                <TextBlock Text="{loc:Tr Key=warranty.558c5cfa25ab}" VerticalAlignment="Center" Style="{StaticResource TypographyButtonText}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>

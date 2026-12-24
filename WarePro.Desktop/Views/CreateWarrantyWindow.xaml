@@ -1,9 +1,10 @@
 <Window x:Class="QuanLyHangHoa.Views.CreateWarrantyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:vm="clr-namespace:QuanLyHangHoa.ViewModels"
-        Title="Tạo phiếu bảo hành" Height="480" Width="440"
+        Title="{loc:Tr Key=warranty.b720caab4621}" Height="480" Width="440"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         MouseDown="Window_MouseDown"
@@ -28,8 +29,8 @@
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="ShieldAlertOutline" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                     <StackPanel Margin="16,0,0,0">
-                        <TextBlock Text="TẠO MỚI PHIẾU" Style="{StaticResource TypographyH1}"/>
-                        <TextBlock Text="Điền thông tin tiếp nhận bảo hành sản phẩm" Style="{StaticResource TypographyCaption}"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.abac79efb648}" Style="{StaticResource TypographyH1}"/>
+                        <TextBlock Text="{loc:Tr Key=warranty.efac68df9de8}" Style="{StaticResource TypographyCaption}"/>
                     </StackPanel>
                 </StackPanel>
                 
@@ -41,25 +42,25 @@
             <!-- Form -->
             <StackPanel Grid.Row="1">
                 <!-- Mã phiếu bảo hành -->
-                <TextBlock Text="MÃ PHIẾU BẢO HÀNH" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Key=warranty.1f411c7e8515}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
                 <TextBox Style="{StaticResource AppTextBoxStyle}" Height="40" Text="{Binding ClaimCode, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
 
                 <!-- Số Serial / IMEI -->
-                <TextBlock Text="SỐ SERIAL / IMEI" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Key=warranty.536a293a9179}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
                 <ComboBox Style="{StaticResource AppComboBoxStyle}" 
                           Height="40" 
                           IsEditable="True" 
                           IsTextSearchEnabled="True"
                           ItemsSource="{Binding AvailableSerials}"
                           Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}"
-                          materialDesign:HintAssist.Hint="Nhập hoặc chọn số Serial/IMEI..."
+                          materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.4b292690c56d}"
                           Margin="0,0,0,16" VerticalContentAlignment="Center"/>
 
                 <!-- Mô tả lỗi -->
-                <TextBlock Text="MÔ TẢ LỖI / YÊU CẦU" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Key=warranty.875d6e57c9fb}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8" FontWeight="SemiBold"/>
                 <TextBox Style="{StaticResource AppTextBoxStyle}" Height="80" TextWrapping="Wrap" AcceptsReturn="True" 
                          VerticalScrollBarVisibility="Auto" Text="{Binding ProblemDescription, UpdateSourceTrigger=PropertyChanged}"
-                         materialDesign:HintAssist.Hint="Mô tả chi tiết lỗi của sản phẩm..."
+                         materialDesign:HintAssist.Hint="{loc:Tr Key=warranty.708914cb3ec1}"
                          Margin="0,0,0,8"/>
             </StackPanel>
 
@@ -70,12 +71,12 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" Margin="0,0,8,0" Height="38">
-                    <TextBlock Text="HUỶ BỎ" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=warranty.bb745c3d0261}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
                 <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" 
                         Command="{Binding CreateWarrantyClaimCommand}" 
                         CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Margin="8,0,0,0" Height="38">
-                    <TextBlock Text="XÁC NHẬN" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=warranty.17c2f4c5ee1f}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
             </Grid>
         </Grid>

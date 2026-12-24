@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.2.0"
+  #define MyAppVersion "1.3.0"
 #endif
 #ifndef MySchemaRelease
 #define MySchemaRelease 12
@@ -46,16 +46,146 @@ VersionInfoProductVersion={#MyAppVersion}
 MinVersion=10.0.17763
 
 ; full tự cài SQL Express; app-only chỉ cấu hình kết nối tới SQL Server đã có.
+[Languages]
+Name: "vi"; MessagesFile: "compiler:Default.isl,languages\Vietnamese.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+vi.WpServerType=Máy chủ dữ liệu (SQL Server + WarePro)
+en.WpServerType=Data server (SQL Server + WarePro)
+vi.WpClientType=Máy trạm WarePro (dùng máy chủ có sẵn)
+en.WpClientType=WarePro workstation (connect to an existing server)
+vi.WpStandaloneType=Một máy độc lập (WarePro + SQL Server)
+en.WpStandaloneType=Standalone computer (WarePro + SQL Server)
+vi.WpAppComponent=phần mềm WarePro
+en.WpAppComponent=WarePro application
+vi.WpDesktopIcon=tạo biểu tượng ngoài màn hình
+en.WpDesktopIcon=Create a desktop icon
+vi.WpOptions=tùy chọn:
+en.WpOptions=Options:
+vi.WpLaunchApp=mở WarePro
+en.WpLaunchApp=Launch WarePro
+vi.WpResumeStateError=không lưu được trạng thái tiếp tục cài đặt sau khi khởi động lại.
+en.WpResumeStateError=Could not save the installation state for resuming after restart.
+vi.WpSqlConnectionTitle=kết nối SQL Server
+en.WpSqlConnectionTitle=SQL Server connection
+vi.WpSqlConnectionSubtitle=nhập máy chủ và cơ sở dữ liệu WarePro
+en.WpSqlConnectionSubtitle=Enter the WarePro server and database
+vi.WpSqlConnectionDescription=trình cài đặt sẽ kiểm tra kết nối trước khi lưu cấu hình.
+en.WpSqlConnectionDescription=Setup checks the connection before saving configuration.
+vi.WpServerLabel=máy chủ:
+en.WpServerLabel=Server:
+vi.WpDatabaseLabel=cơ sở dữ liệu:
+en.WpDatabaseLabel=Database:
+vi.WpAuthTitle=kiểu đăng nhập SQL Server
+en.WpAuthTitle=SQL Server authentication
+vi.WpAuthSubtitle=chọn cách WarePro kết nối cơ sở dữ liệu
+en.WpAuthSubtitle=Choose how WarePro connects to the database
+vi.WpAuthDescription=mật khẩu SQL không được ghi vào bộ cài hoặc file cấu hình.
+en.WpAuthDescription=The SQL password is not stored in the installer or configuration file.
+vi.WpSqlAuthOption=SQL Server Authentication (nhập credential ở lần chạy đầu)
+en.WpSqlAuthOption=SQL Server authentication (enter credentials on first launch)
+vi.WpDataTitle=dữ liệu khởi tạo
+en.WpDataTitle=Initial data
+vi.WpDataSubtitle=chọn dữ liệu cho máy chủ WarePro
+en.WpDataSubtitle=Choose the initial data for the WarePro server
+vi.WpDataDescription=Production tạo database trống. Demo chỉ nạp dữ liệu mẫu khi được chọn rõ ràng.
+en.WpDataDescription=Production creates an empty database. Demo loads sample data only when explicitly selected.
+vi.WpProductionOption=Production (database trống)
+en.WpProductionOption=Production (empty database)
+vi.WpDemoOption=Demo (nạp dữ liệu mẫu)
+en.WpDemoOption=Demo (load sample data)
+vi.WpLanTitle=kết nối LAN SQL Server
+en.WpLanTitle=SQL Server LAN connection
+vi.WpLanSubtitle=cấu hình endpoint LAN cho WarePro
+en.WpLanSubtitle=Configure the LAN endpoint for WarePro
+vi.WpLanDescription=Chỉ mở TCP cho LocalSubnet. Không mở SQL Server ra Internet.
+en.WpLanDescription=Allow TCP access from the local subnet only. Do not expose SQL Server to the internet.
+vi.WpLanEnable=cho phép máy trạm trong LocalSubnet kết nối SQL Server
+en.WpLanEnable=Allow workstations on the local subnet to connect to SQL Server
+vi.WpAdminTitle=tài khoản quản trị WarePro
+en.WpAdminTitle=WarePro administrator account
+vi.WpAdminSubtitle=tạo mật khẩu ban đầu cho tài khoản admin
+en.WpAdminSubtitle=Create the initial administrator password
+vi.WpAdminDescription=mật khẩu cần ít nhất 12 ký tự và phải đổi sau lần đăng nhập đầu.
+en.WpAdminDescription=The password must contain at least 12 characters and must be changed at first sign-in.
+vi.WpAdminPassword=mật khẩu admin:
+en.WpAdminPassword=Administrator password:
+vi.WpPasswordShort=mật khẩu admin cần ít nhất 12 ký tự.
+en.WpPasswordShort=The administrator password must contain at least 12 characters.
+vi.WpServerRequired=hãy nhập máy chủ SQL Server.
+en.WpServerRequired=Enter the SQL Server hostname.
+vi.WpDatabaseRequired=hãy nhập tên cơ sở dữ liệu.
+en.WpDatabaseRequired=Enter the database name.
+vi.WpPortRange=TCP port phải nằm trong khoảng 1024 đến 65535.
+en.WpPortRange=The TCP port must be between 1024 and 65535.
+vi.WpLanError=không cấu hình được endpoint SQL LAN (mã %d).
+en.WpLanError=Could not configure the SQL Server LAN endpoint (code %d).
+vi.WpSecretWriteError=không ghi được mật khẩu admin tạm.
+en.WpSecretWriteError=Could not write the temporary administrator password.
+vi.WpSecretMissingError=không tìm thấy file mật khẩu admin tạm đã cấp.
+en.WpSecretMissingError=The provided temporary administrator password file was not found.
+vi.WpSecretProtectError=không bảo vệ được file mật khẩu admin tạm.
+en.WpSecretProtectError=Could not protect the temporary administrator password file.
+vi.WpUpgradeConfigMissing=không tìm thấy cấu hình WarePro hiện tại; không thể xác định database cần nâng cấp.
+en.WpUpgradeConfigMissing=Existing WarePro configuration was not found; the database to upgrade cannot be identified.
+vi.WpTempConfigError=không ghi được cấu hình tạm (mã %d).
+en.WpTempConfigError=Could not write the temporary configuration (code %d).
+vi.WpSqlInstanceMissing=không tìm thấy SQLEXPRESS đang chạy (mã %d).
+en.WpSqlInstanceMissing=Could not find the running SQLEXPRESS instance (code %d).
+vi.WpSqlNotReady=SQL Server chưa sẵn sàng (mã %d).
+en.WpSqlNotReady=SQL Server is not ready (code %d).
+vi.WpMachineConfigError=không lưu được cấu hình máy (mã %d).
+en.WpMachineConfigError=Could not save the machine configuration (code %d).
+vi.WpDatabasePrepareError=không chuẩn bị được database (mã %d).
+en.WpDatabasePrepareError=Could not prepare the database (code %d).
+vi.WpDatabaseRecoveryAttempted=không chuẩn bị được database; đã thử khôi phục (mã %d).
+en.WpDatabaseRecoveryAttempted=Could not prepare the database; a recovery attempt was made (code %d).
+vi.WpClientConfigMissing=không tìm thấy cấu hình WarePro hiện tại; không thể xác định database cần kết nối.
+en.WpClientConfigMissing=Existing WarePro configuration was not found; the target database cannot be identified.
+vi.WpClientTempConfigError=không ghi được cấu hình máy trạm tạm (mã %d).
+en.WpClientTempConfigError=Could not write the temporary workstation configuration (code %d).
+vi.WpClientConfigError=không lưu được cấu hình máy trạm (mã %d).
+en.WpClientConfigError=Could not save the workstation configuration (code %d).
+vi.WpClientCredentialHint=WarePro sẽ yêu cầu SQL credential ở lần mở WarePro đầu tiên.
+en.WpClientCredentialHint=WarePro will ask for SQL credentials on first launch.
+vi.WpClientConnectionError=không kết nối được database máy chủ (mã %d).
+en.WpClientConnectionError=Could not connect to the server database (code %d).
+vi.WpRestartConfigError=không lưu được cấu hình trước khi khởi động lại (mã %d).
+en.WpRestartConfigError=Could not save configuration before restart (code %d).
+vi.WpFinalizeError=không hoàn tất được database (mã %d); đã thử khôi phục database.
+en.WpFinalizeError=Could not finalize the database (code %d); a database recovery attempt was made.
+vi.WpRemoveLocalData=Xóa cấu hình và bộ nhớ đệm cục bộ (vẫn giữ cơ sở dữ liệu và thông tin xác thực)
+en.WpRemoveLocalData=Remove local configuration and cache (keep the database and credentials)
+vi.WpSqlDownloadProgress=Đang tải SQL Server Express: %d%%
+en.WpSqlDownloadProgress=Downloading SQL Server Express: %d%%
+vi.WpSqlDownloading=Đang tải SQL Server Express...
+en.WpSqlDownloading=Downloading SQL Server Express...
+vi.WpSqlVersionError=SQLEXPRESS hiện có không phải SQL Server 2022 Express hoặc mới hơn.
+en.WpSqlVersionError=The existing SQLEXPRESS instance is not SQL Server 2022 Express or later.
+vi.WpSqlAlreadyInstalled=SQLEXPRESS đã đúng phiên bản; bỏ qua cài SQL.
+en.WpSqlAlreadyInstalled=SQLEXPRESS is already a supported version; skipping SQL installation.
+vi.WpSqlBootstrapSignature=Chữ ký bootstrapper SQL Server không hợp lệ.
+en.WpSqlBootstrapSignature=The SQL Server bootstrapper signature is not valid.
+vi.WpSqlMediaError=Không tải được media SQL Server Express.
+en.WpSqlMediaError=Could not download the SQL Server Express installation media.
+vi.WpSqlPackageMissing=Không tìm thấy gói SQLEXPR_x64_ENU.exe đã tải.
+en.WpSqlPackageMissing=The downloaded SQLEXPR_x64_ENU.exe package was not found.
+vi.WpSqlPackageSignature=Chữ ký gói SQL Server Express không hợp lệ.
+en.WpSqlPackageSignature=The SQL Server Express package signature is not valid.
+vi.WpSqlInstallError=SQL Server Express cài đặt không thành công.
+en.WpSqlInstallError=SQL Server Express installation failed.
+
 [Types]
-Name: "server"; Description: "Máy chủ dữ liệu (SQL Server + WarePro)"
-Name: "client"; Description: "Máy trạm WarePro (dùng máy chủ có sẵn)"
-Name: "standalone"; Description: "Một máy độc lập (WarePro + SQL Server)"
+Name: "server"; Description: "{cm:WpServerType}"
+Name: "client"; Description: "{cm:WpClientType}"
+Name: "standalone"; Description: "{cm:WpStandaloneType}"
 
 [Components]
-Name: "application"; Description: "phần mềm WarePro"; Types: server client standalone; Flags: fixed
+Name: "application"; Description: "{cm:WpAppComponent}"; Types: server client standalone; Flags: fixed
 Name: "sql"; Description: "SQL Server Express 2022"; Types: server standalone
 [Tasks]
-Name: "desktopicon"; Description: "tạo biểu tượng ngoài màn hình"; GroupDescription: "tùy chọn:"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:WpDesktopIcon}"; GroupDescription: "{cm:WpOptions}"; Flags: unchecked
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -67,7 +197,7 @@ Name: "{group}\WarePro"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{autodesktop}\WarePro"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "mở WarePro"; Flags: postinstall nowait skipifsilent; Check: CanLaunchWarePro
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:WpLaunchApp}"; Flags: postinstall nowait skipifsilent; Check: CanLaunchWarePro
 
 [Code]
 const
@@ -191,7 +321,7 @@ begin
   if not RegWriteDWordValue(HKLM64, PendingFullInstall, 'Pending', 1) or
      not RegWriteDWordValue(HKLM64, PendingFullInstall, 'LanEnabled', Ord(ShouldEnableLan)) or
      not RegWriteStringValue(HKLM64, PendingFullInstall, 'LanPort', IntToStr(SelectedLanPort)) then
-    RaiseException('không lưu được trạng thái tiếp tục cài đặt sau khi khởi động lại.');
+    RaiseException(CustomMessage('WpResumeStateError'));
 end;
 
 procedure ClearPendingFullInstall;
@@ -229,23 +359,23 @@ begin
 
   ConnectionPage := CreateInputQueryPage(
     wpSelectTasks,
-    'kết nối SQL Server',
-    'nhập máy chủ và cơ sở dữ liệu WarePro',
-    'trình cài đặt sẽ kiểm tra kết nối trước khi lưu cấu hình.');
-  ConnectionPage.Add('máy chủ:', False);
-  ConnectionPage.Add('cơ sở dữ liệu:', False);
+    CustomMessage('WpSqlConnectionTitle'),
+    CustomMessage('WpSqlConnectionSubtitle'),
+    CustomMessage('WpSqlConnectionDescription'));
+  ConnectionPage.Add(CustomMessage('WpServerLabel'), False);
+  ConnectionPage.Add(CustomMessage('WpDatabaseLabel'), False);
   ConnectionPage.Values[0] := ParameterOrDefault('WAREPROSERVER', DefaultServer);
   ConnectionPage.Values[1] := ParameterOrDefault('WAREPRODATABASE', DefaultDatabase);
 
   AuthenticationPage := CreateInputOptionPage(
     ConnectionPage.ID,
-    'kiểu đăng nhập SQL Server',
-    'chọn cách WarePro kết nối cơ sở dữ liệu',
-    'mật khẩu SQL không được ghi vào bộ cài hoặc file cấu hình.',
+    CustomMessage('WpAuthTitle'),
+    CustomMessage('WpAuthSubtitle'),
+    CustomMessage('WpAuthDescription'),
     True,
     False);
   AuthenticationPage.Add('Windows Authentication');
-  AuthenticationPage.Add('SQL Server Authentication (nhập credential ở lần chạy đầu)');
+  AuthenticationPage.Add(CustomMessage('WpSqlAuthOption'));
   Authentication := ParameterOrDefault('WAREPROAUTH', 'Windows');
   AuthenticationPage.SelectedValueIndex := 0;
   if CompareText(Authentication, 'SqlPassword') = 0 then
@@ -253,21 +383,21 @@ begin
 
   InitialDataPage := CreateInputOptionPage(
     AuthenticationPage.ID,
-    'dữ liệu khởi tạo',
-    'chọn dữ liệu cho máy chủ WarePro',
-    'Production tạo database trống. Demo chỉ nạp dữ liệu mẫu khi được chọn rõ ràng.',
+    CustomMessage('WpDataTitle'),
+    CustomMessage('WpDataSubtitle'),
+    CustomMessage('WpDataDescription'),
     True,
     False);
-  InitialDataPage.Add('Production (database trống)');
-  InitialDataPage.Add('Demo (nạp dữ liệu mẫu)');
+  InitialDataPage.Add(CustomMessage('WpProductionOption'));
+  InitialDataPage.Add(CustomMessage('WpDemoOption'));
   InitialDataPage.SelectedValueIndex := 0;
   if CompareText(ParameterOrDefault('WAREPROINITIALDATA', 'None'), 'Demo') = 0 then
     InitialDataPage.SelectedValueIndex := 1;
   LanPage := CreateInputQueryPage(
     InitialDataPage.ID,
-    'kết nối LAN SQL Server',
-    'cấu hình endpoint LAN cho WarePro',
-    'Chỉ mở TCP cho LocalSubnet. Không mở SQL Server ra Internet.');
+    CustomMessage('WpLanTitle'),
+    CustomMessage('WpLanSubtitle'),
+    CustomMessage('WpLanDescription'));
   LanPage.Add('TCP port:', False);
   LanPage.Values[0] := ParameterOrDefault('WAREPROLANPORT', '1433');
   EnableLanCheckBox := TNewCheckBox.Create(LanPage.Surface);
@@ -275,7 +405,7 @@ begin
   EnableLanCheckBox.Left := 0;
   EnableLanCheckBox.Top := ScaleY(42);
   EnableLanCheckBox.Width := LanPage.Surface.Width;
-  EnableLanCheckBox.Caption := 'cho phép máy trạm trong LocalSubnet kết nối SQL Server';
+  EnableLanCheckBox.Caption := CustomMessage('WpLanEnable');
   EnableLanCheckBox.Checked := not SqlInstanceExists;
   if ResumeFullMode then
   begin
@@ -289,10 +419,10 @@ begin
     EnableLanCheckBox.Checked := False;
   BootstrapPage := CreateInputQueryPage(
     AuthenticationPage.ID,
-    'tài khoản quản trị WarePro',
-    'tạo mật khẩu ban đầu cho tài khoản admin',
-    'mật khẩu cần ít nhất 12 ký tự và phải đổi sau lần đăng nhập đầu.');
-  BootstrapPage.Add('mật khẩu admin:', True);
+    CustomMessage('WpAdminTitle'),
+    CustomMessage('WpAdminSubtitle'),
+    CustomMessage('WpAdminDescription'));
+  BootstrapPage.Add(CustomMessage('WpAdminPassword'), True);
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
@@ -315,7 +445,7 @@ begin
   begin
     if Length(BootstrapPage.Values[0]) < 12 then
     begin
-      SuppressibleMsgBox('mật khẩu admin cần ít nhất 12 ký tự.', mbError, MB_OK, IDOK);
+      SuppressibleMsgBox(CustomMessage('WpPasswordShort'), mbError, MB_OK, IDOK);
       Result := False;
     end;
     Exit;
@@ -325,12 +455,12 @@ begin
   begin
     if Trim(ConnectionPage.Values[0]) = '' then
     begin
-      SuppressibleMsgBox('hãy nhập máy chủ SQL Server.', mbError, MB_OK, IDOK);
+      SuppressibleMsgBox(CustomMessage('WpServerRequired'), mbError, MB_OK, IDOK);
       Result := False;
     end
     else if Trim(ConnectionPage.Values[1]) = '' then
     begin
-      SuppressibleMsgBox('hãy nhập tên cơ sở dữ liệu.', mbError, MB_OK, IDOK);
+      SuppressibleMsgBox(CustomMessage('WpDatabaseRequired'), mbError, MB_OK, IDOK);
       Result := False;
     end;
   end
@@ -338,7 +468,7 @@ begin
       ((StrToIntDef(Trim(LanPage.Values[0]), 0) < 1024) or
        (StrToIntDef(Trim(LanPage.Values[0]), 0) > 65535)) then
   begin
-    SuppressibleMsgBox('TCP port phải nằm trong khoảng 1024 đến 65535.', mbError, MB_OK, IDOK);
+    SuppressibleMsgBox(CustomMessage('WpPortRange'), mbError, MB_OK, IDOK);
     Result := False;
   end;
 end;
@@ -404,7 +534,7 @@ begin
       'configure-lan --instance SQLEXPRESS --port ' + IntToStr(SelectedLanPort) +
       ' --scope LocalSubnet',
       ExitCode) or (ExitCode <> 0) then
-    RaiseException(Format('không cấu hình được endpoint SQL LAN (mã %d).', [ExitCode]));
+    RaiseException(Format(CustomMessage('WpLanError'), [ExitCode]));
 end;
 function HelperLogPath: String;
 begin
@@ -467,11 +597,11 @@ begin
   if ExpandConstant('{param:WAREPROBOOTSTRAPSECRETFILE|}') = '' then
   begin
     if not SaveStringToFile(SecretPath, BootstrapPage.Values[0], False) then
-      RaiseException('không ghi được mật khẩu admin tạm.');
+      RaiseException(CustomMessage('WpSecretWriteError'));
     BootstrapPage.Values[0] := '';
   end
   else if not FileExists(SecretPath) then
-    RaiseException('không tìm thấy file mật khẩu admin tạm đã cấp.');
+    RaiseException(CustomMessage('WpSecretMissingError'));
 
   AclArguments :=
     AddQuotes(SecretPath) +
@@ -481,7 +611,7 @@ begin
       ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
   begin
     DeleteFile(SecretPath);
-    RaiseException('không bảo vệ được file mật khẩu admin tạm.');
+    RaiseException(CustomMessage('WpSecretProtectError'));
   end;
 end;
 
@@ -503,13 +633,13 @@ begin
   if UpgradeMode or ResumeFullMode then
   begin
     if not FileExists(FinalConfig) then
-      RaiseException('không tìm thấy cấu hình WarePro hiện tại; không thể xác định database cần nâng cấp.');
+      RaiseException(CustomMessage('WpUpgradeConfigMissing'));
     ConfigToTest := FinalConfig;
   end
   else
   begin
     if not WriteConfiguration(StagingConfig, ExitCode) then
-      RaiseException(Format('không ghi được cấu hình tạm (mã %d).', [ExitCode]));
+      RaiseException(Format(CustomMessage('WpTempConfigError'), [ExitCode]));
     ConfigToTest := StagingConfig;
   end;
 
@@ -518,13 +648,13 @@ begin
     if not RunSetupHelper(
         'detect-sql --instance ' + AddQuotes(DefaultServer),
         ExitCode) or (ExitCode <> 0) then
-      RaiseException(Format('không tìm thấy SQLEXPRESS đang chạy (mã %d).', [ExitCode]));
+      RaiseException(Format(CustomMessage('WpSqlInstanceMissing'), [ExitCode]));
     if not TestConfiguration(ConfigToTest, '--mode full', ExitCode) then
-      RaiseException(Format('SQL Server chưa sẵn sàng (mã %d).', [ExitCode]));
+      RaiseException(Format(CustomMessage('WpSqlNotReady'), [ExitCode]));
   end;
   if CompareText(ConfigToTest, StagingConfig) = 0 then
     if not WriteConfiguration(FinalConfig, ExitCode) then
-      RaiseException(Format('không lưu được cấu hình máy (mã %d).', [ExitCode]));
+      RaiseException(Format(CustomMessage('WpMachineConfigError'), [ExitCode]));
 
   Arguments :=
     'prepare-database --config ' + AddQuotes(FinalConfig) +
@@ -540,7 +670,7 @@ begin
   try
     try
       if not RunSetupHelper(Arguments, ExitCode) or (ExitCode <> 0) then
-        RaiseException(Format('không chuẩn bị được database (mã %d).', [ExitCode]));
+        RaiseException(Format(CustomMessage('WpDatabasePrepareError'), [ExitCode]));
     finally
       DeleteFile(BootstrapSecretPath);
     end;
@@ -548,7 +678,7 @@ begin
   except
     RollbackDatabaseCutover(RollbackCode);
     DatabaseCutoverStarted := False;
-    RaiseException(Format('không chuẩn bị được database; đã thử khôi phục (mã %d).', [RollbackCode]));
+    RaiseException(Format(CustomMessage('WpDatabaseRecoveryAttempted'), [RollbackCode]));
   end;
 end;
 
@@ -579,20 +709,20 @@ begin
   if UpgradeMode then
   begin
     if not FileExists(FinalConfig) then
-      RaiseException('không tìm thấy cấu hình WarePro hiện tại; không thể xác định database cần kết nối.');
+      RaiseException(CustomMessage('WpClientConfigMissing'));
     Exit;
   end;
 
   StagingConfig := ExpandConstant('{tmp}\warepro.settings.json');
   if not WriteConfiguration(StagingConfig, ExitCode) then
-    RaiseException(Format('không ghi được cấu hình máy trạm tạm (mã %d).', [ExitCode]));
+    RaiseException(Format(CustomMessage('WpClientTempConfigError'), [ExitCode]));
 
   if CompareText(SelectedAuthentication, 'SqlPassword') = 0 then
   begin
     if not WriteConfiguration(FinalConfig, ExitCode) then
-      RaiseException(Format('không lưu được cấu hình máy trạm (mã %d).', [ExitCode]));
+      RaiseException(Format(CustomMessage('WpClientConfigError'), [ExitCode]));
     SuppressibleMsgBox(
-      'WarePro sẽ yêu cầu SQL credential ở lần mở WarePro đầu tiên.',
+      CustomMessage('WpClientCredentialHint'),
       mbInformation,
       MB_OK,
       IDOK);
@@ -600,9 +730,9 @@ begin
   end;
 
   if not TestConfiguration(StagingConfig, '--mode app-only', ExitCode) then
-    RaiseException(Format('không kết nối được database máy chủ (mã %d).', [ExitCode]));
+    RaiseException(Format(CustomMessage('WpClientConnectionError'), [ExitCode]));
   if not WriteConfiguration(FinalConfig, ExitCode) then
-    RaiseException(Format('không lưu được cấu hình máy trạm (mã %d).', [ExitCode]));
+    RaiseException(Format(CustomMessage('WpClientConfigError'), [ExitCode]));
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -642,7 +772,7 @@ begin
   if not FileExists(FinalConfig) then
     if not WriteConfiguration(FinalConfig, ExitCode) then
       RaiseException(Format(
-        'không lưu được cấu hình trước khi khởi động lại (mã %d).', [ExitCode]));
+        CustomMessage('WpRestartConfigError'), [ExitCode]));
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -663,7 +793,7 @@ begin
       if not FinalizeDatabaseCutover(ExitCode) then
       begin
         RollbackDatabaseCutover(RollbackCode);
-        RaiseException(Format('không hoàn tất được database (mã %d); đã thử khôi phục database.', [ExitCode]));
+        RaiseException(Format(CustomMessage('WpFinalizeError'), [ExitCode]));
       end;
       DatabaseFinalized := True;
       DatabaseCutoverStarted := False;
@@ -715,7 +845,7 @@ begin
     UninstallProgressForm.ProgressBar.Height + ScaleY(16);
   RemoveLocalDataCheckBox.Width := UninstallProgressForm.StatusLabel.Width;
   RemoveLocalDataCheckBox.Caption :=
-    'xóa cấu hình và cache cục bộ (vẫn keep database và keep credentials)';
+    CustomMessage('WpRemoveLocalData');
   RemoveLocalDataCheckBox.Checked := False;
 end;
 

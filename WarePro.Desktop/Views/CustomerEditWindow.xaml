@@ -1,8 +1,8 @@
 <Window x:Class="QuanLyHangHoa.Views.CustomerEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-        Title="{Binding WindowTitle}" Height="650" Width="450"
+        Title="{loc:Display Path=WindowTitle}" Height="650" Width="450"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent">
     
@@ -18,32 +18,32 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,24">
                 <materialDesign:PackIcon Kind="AccountMultipleOutline" Width="32" Height="32" VerticalAlignment="Center" Foreground="{StaticResource AppTertiaryBrush}"/>
                 <StackPanel Margin="16,0,0,0">
-                    <TextBlock Text="{Binding WindowTitle}" Style="{StaticResource TypographyH1}"/>
-                    <TextBlock Text="Cập nhật thông tin khách hàng" Style="{StaticResource TypographyCaption}"/>
+                    <TextBlock Text="{loc:Display Path=WindowTitle}" Style="{StaticResource TypographyH1}"/>
+                    <TextBlock Text="{loc:Tr Key=finance.531354cb72ce}" Style="{StaticResource TypographyCaption}"/>
                 </StackPanel>
             </StackPanel>
 
             <!-- Form -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="Mã khách hàng" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{loc:Tr Key=finance.be5da4243b3d}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                             materialDesign:HintAssist.Hint="Nhập mã (ví dụ: CUS001)"
+                             materialDesign:HintAssist.Hint="{loc:Tr Key=finance.0da65abac051}"
                              materialDesign:HintAssist.IsFloating="False"
                              MaxLength="50" Text="{Binding CustomerCode, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"
                              IsReadOnly="{Binding IsEditMode}"/>
 
-                    <TextBlock Text="Tên khách hàng" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{loc:Tr Key=finance.90b8824c4509}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                             materialDesign:HintAssist.Hint="Nhập tên hiển thị"
+                             materialDesign:HintAssist.Hint="{loc:Tr Key=finance.0eec62e870d3}"
                              materialDesign:HintAssist.IsFloating="False"
                              MaxLength="200" Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"/>
 
-                    <TextBlock Text="Số điện thoại" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{loc:Tr Key=finance.5f382a957510}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                             materialDesign:HintAssist.Hint="Nhập số điện thoại"
+                             materialDesign:HintAssist.Hint="{loc:Tr Key=finance.8cdf58bb2c4f}"
                              materialDesign:HintAssist.IsFloating="False"
                              Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"/>
@@ -55,14 +55,14 @@
                              Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"/>
 
-                    <TextBlock Text="Địa chỉ" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{loc:Tr Key=finance.249de6f53e5b}" Style="{StaticResource TypographyCaption}" Margin="0,0,0,8"/>
                     <TextBox Style="{StaticResource AppTextBoxStyle}" 
-                             materialDesign:HintAssist.Hint="Nhập địa chỉ"
+                             materialDesign:HintAssist.Hint="{loc:Tr Key=finance.4a2647696d0f}"
                              materialDesign:HintAssist.IsFloating="False"
                              Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
                              Height="50" Margin="0,0,0,16"/>
 
-                    <CheckBox Content="Hoạt động" 
+                    <CheckBox Content="{loc:Tr Key=finance.28086b8189bb}"
                               IsChecked="{Binding IsActive}"
                               Style="{StaticResource MaterialDesignCheckBox}"
                               Margin="0,0,0,10"/>
@@ -77,11 +77,11 @@
                 </Grid.ColumnDefinitions>
                 <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" 
                         Margin="0,0,8,0" Click="Cancel_Click" Height="32">
-                    <TextBlock Text="HUỶ BỎ" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=finance.bb745c3d0261}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
                 <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" 
                         Margin="8,0,0,0" Click="Confirm_Click" IsEnabled="{Binding CanConfirm}" Height="32">
-                    <TextBlock Text="XÁC NHẬN" Style="{StaticResource TypographyButtonText}"/>
+                    <TextBlock Text="{loc:Tr Key=finance.17c2f4c5ee1f}" Style="{StaticResource TypographyButtonText}"/>
                 </Button>
             </Grid>
         </Grid>

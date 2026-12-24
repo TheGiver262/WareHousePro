@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -86,7 +87,7 @@ public partial class UserWarehouseAssignmentViewModel : ObservableObject
         }
         catch (Exception)
         {
-            MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -117,8 +118,8 @@ public partial class UserWarehouseAssignmentViewModel : ObservableObject
                 _targetUserRowVersion);
 
             MessageBox.Show(
-                $"Đã cập nhật phân công kho thành công cho người dùng '{TargetUserFullName}'.",
-                "Thành công",
+                Loc.Format("Đã cập nhật phân công kho thành công cho người dùng '{0}'.", TargetUserFullName),
+                Loc.T("Thành công"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -130,24 +131,24 @@ public partial class UserWarehouseAssignmentViewModel : ObservableObject
         }
         catch (DatabaseWriteConflictException)
         {
-            MessageBox.Show(DatabaseWriteUi.ConflictMessage, "Xung đột dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Loc.T(DatabaseWriteUi.ConflictMessage), Loc.T("Xung đột dữ liệu"), MessageBoxButton.OK, MessageBoxImage.Warning);
             await LoadWarehousesAsync();
         }
         catch (UnauthorizedAccessException ex)
         {
-            MessageBox.Show(ex.Message, "Không có quyền", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Loc.Message(ex.Message), Loc.T("Không có quyền"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (InventoryDomainException ex)
         {
-            MessageBox.Show(ex.Message, "Lỗi nghiệp vụ", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Loc.Message(ex.Message), Loc.T("Lỗi nghiệp vụ"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Loc.Message(ex.Message), Loc.T("Thông báo"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception)
         {
-            MessageBox.Show(DatabaseWriteUi.TechnicalErrorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.T(DatabaseWriteUi.TechnicalErrorMessage), Loc.T("Lỗi"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

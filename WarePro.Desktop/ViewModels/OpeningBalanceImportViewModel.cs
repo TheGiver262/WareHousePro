@@ -1,3 +1,4 @@
+using QuanLyHangHoa.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -76,7 +77,7 @@ namespace QuanLyHangHoa.ViewModels
             : this(
                 postedByUserId,
                 contextFactory,
-                (message, title) => MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information))
+                (message, title) => MessageBox.Show(Loc.Message(message), title, MessageBoxButton.OK, MessageBoxImage.Information))
         {
         }
 
@@ -128,11 +129,11 @@ namespace QuanLyHangHoa.ViewModels
 
                 if (predictedType != ImportFileType.Unknown)
                 {
-                    StatusMessage = $"Đã nhận diện file: {FileClassificationService.GetTypeDisplayName(predictedType)}";
+                    StatusMessage = Loc.Format("Đã nhận diện file: {0}", FileClassificationService.GetTypeDisplayName(predictedType));
                 }
                 else
                 {
-                    StatusMessage = "Không thể nhận diện tự động loại file. Vui lòng tự chọn danh mục bên dưới.";
+                    StatusMessage = Loc.T("Không thể nhận diện tự động loại file. Vui lòng tự chọn danh mục bên dưới.");
                 }
 
                 InitializeMappings(targetType);
@@ -140,8 +141,8 @@ namespace QuanLyHangHoa.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Lỗi đọc file: {ex.Message}";
-                _showMessage(StatusMessage, "Lỗi");
+                StatusMessage = Loc.Format("Lỗi đọc file: {0}", Loc.Message(ex.Message));
+                _showMessage(StatusMessage, Loc.T("Lỗi"));
             }
         }
 
@@ -204,7 +205,7 @@ namespace QuanLyHangHoa.ViewModels
             if (unmappedRequired.Any())
             {
                 string names = string.Join(", ", unmappedRequired.Select(m => m.DbFieldName));
-                _showMessage($"Vui lòng ánh xạ các cột bắt buộc: {names}", "Cảnh báo");
+                _showMessage(Loc.Format("Vui lòng ánh xạ các cột bắt buộc: {0}", names), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -262,7 +263,7 @@ namespace QuanLyHangHoa.ViewModels
         {
             if (!_rawRows.Any())
             {
-                _showMessage("Không có dữ liệu để import.", "Cảnh báo");
+                _showMessage(Loc.T("Không có dữ liệu để import."), Loc.T("Cảnh báo"));
                 return;
             }
 
@@ -292,14 +293,14 @@ namespace QuanLyHangHoa.ViewModels
                     Errors = new ObservableCollection<RowError>(dynamicResult.Errors);
                 }
 
-                StatusMessage = $"Import thành công {SuccessCount} dòng. Thất bại {Errors.Count} dòng.";
+                StatusMessage = Loc.Format("Import thành công {0} dòng. Thất bại {1} dòng.", SuccessCount, Errors.Count);
 
                 ActiveStep = 4;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Lỗi import: {ex.Message}";
-                _showMessage(StatusMessage, "Lỗi");
+                StatusMessage = Loc.Format("Lỗi import: {0}", Loc.Message(ex.Message));
+                _showMessage(StatusMessage, Loc.T("Lỗi"));
             }
         }
 
@@ -317,7 +318,7 @@ namespace QuanLyHangHoa.ViewModels
                 var productCode = GetMappedValue(rawRow, mappings, "ProductCode", required: true);
                 var product = db.Products.SingleOrDefault(item =>
                     item.ProductCode == productCode && item.IsActive)
-                    ?? throw new InvalidOperationException($"Không tìm thấy sản phẩm '{productCode}'.");
+                    ?? throw new InvalidOperationException(Loc.Format("Không tìm thấy sản phẩm '{0}'.", productCode));
                 var quantityText = GetMappedValue(rawRow, mappings, "Quantity", required: true);
                 if (!decimal.TryParse(
                         quantityText,
@@ -326,7 +327,7 @@ namespace QuanLyHangHoa.ViewModels
                         out var quantity) &&
                     !decimal.TryParse(quantityText, out quantity))
                 {
-                    throw new InvalidOperationException($"Số lượng '{quantityText}' không hợp lệ ở dòng {rowNumber}.");
+                    throw new InvalidOperationException(Loc.Format("Số lượng '{0}' không hợp lệ ở dòng {1}.", quantityText, rowNumber));
                 }
 
                 result.Add(new OpeningBalanceImportRow
@@ -355,7 +356,7 @@ namespace QuanLyHangHoa.ViewModels
                 : string.Empty;
             if (required && string.IsNullOrWhiteSpace(value))
             {
-                throw new InvalidOperationException($"Thiếu dữ liệu bắt buộc: {field}.");
+                throw new InvalidOperationException(Loc.Format("Thiếu dữ liệu bắt buộc: {0}.", field));
             }
 
             return value;

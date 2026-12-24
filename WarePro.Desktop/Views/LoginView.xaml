@@ -1,13 +1,14 @@
 <Window x:Class="QuanLyHangHoa.Views.LoginView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:QuanLyHangHoa.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:vm="clr-namespace:QuanLyHangHoa.ViewModels"
         xmlns:converters="clr-namespace:QuanLyHangHoa.Converters"
         mc:Ignorable="d"
-        Title="Đăng nhập - WarePro" Height="600" Width="460"
+        Title="{loc:Tr Key=shell.d3f5f4538547}" Height="600" Width="460"
         WindowStartupLocation="CenterScreen" 
         WindowStyle="None" 
         AllowsTransparency="True" 
@@ -48,6 +49,8 @@
                     <RowDefinition Height="Auto"/> <!-- Actions -->
                 </Grid.RowDefinitions>
 
+                <loc:LanguagePicker Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,22,8"/>
+
                 <!-- Close Button -->
                 <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" 
                         Style="{StaticResource MaterialDesignIconForegroundButton}"
@@ -65,18 +68,18 @@
                         <materialDesign:PackIcon Kind="Warehouse" Width="40" Height="40" Foreground="{StaticResource AppTertiaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="WarePro" Style="{StaticResource TypographyDisplay}" FontSize="24" HorizontalAlignment="Center"/>
-                    <TextBlock Text="PHẦN MỀM QUẢN LÝ KHO HÀNG" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Tr Key=shell.47ac383f85b8}" Style="{StaticResource TypographyLabel}" Foreground="{StaticResource AppSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <!-- Login Form -->
                 <StackPanel Grid.Row="2" VerticalAlignment="Center">
                     <TextBox Style="{StaticResource LoginTextBoxStyle}"
-                             materialDesign:HintAssist.Hint="Tên đăng nhập"
+                             materialDesign:HintAssist.Hint="{loc:Tr Key=shell.a45ac9c0d06a}"
                              Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
 
                     <PasswordBox x:Name="txtPassword"
                                  Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
-                                 materialDesign:HintAssist.Hint="Mật khẩu"
+                                 materialDesign:HintAssist.Hint="{loc:Tr Key=shell.3803f86ee0e4}"
                                  materialDesign:HintAssist.IsFloating="True"
                                  materialDesign:HintAssist.FloatingScale="0.85"
                                  PasswordChanged="TxtPassword_PasswordChanged"
@@ -84,24 +87,24 @@
                                  BorderBrush="{StaticResource AppBorderBrush}"/>
                 </StackPanel>
 
-                <TextBlock Grid.Row="3" Text="{Binding StartupMessage}" Foreground="{StaticResource AppSecondaryBrush}"
+                <TextBlock Grid.Row="3" Text="{loc:Message Path=StartupMessage}" Foreground="{StaticResource AppSecondaryBrush}"
                            FontSize="12" HorizontalAlignment="Center" Margin="{StaticResource Spacing.sm}"
                            Visibility="{Binding StartupMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
 
                 <!-- Error Message -->
-                <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerTextBrush}" FontSize="12" FontWeight="SemiBold"
+                <TextBlock Grid.Row="3" Text="{loc:Message Path=ErrorMessage}" Foreground="{StaticResource DangerTextBrush}" FontSize="12" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Margin="{StaticResource Spacing.sm}" TextWrapping="Wrap" TextAlignment="Center"
                            Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
 
                 <!-- Actions -->
                 <StackPanel Grid.Row="4" Margin="{StaticResource Margin.Top.md}">
-                    <Button Content="ĐĂNG NHẬP" Style="{StaticResource PrimaryButton}"
+                    <Button Content="{loc:Tr Key=shell.9151a399e0d9}" Style="{StaticResource PrimaryButton}"
                             Command="{Binding LoginCommand}" IsEnabled="{Binding IsDatabaseReady}" 
                             CommandParameter="{Binding ElementName=LoginWindow}"/>
                     
-                    <TextBlock Text="Quên mật khẩu? Liên hệ quản trị viên" 
+                    <TextBlock Text="{loc:Tr Key=shell.7e6ac7718c74}"
                                Style="{StaticResource TypographyCaption}" Foreground="{StaticResource AppSecondaryBrush}" 
-                               HorizontalAlignment="Center" Margin="{StaticResource Margin.Top.lg}"/>
+                               TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="{StaticResource Margin.Top.lg}"/>
                 </StackPanel>
             </Grid>
         </Grid>
