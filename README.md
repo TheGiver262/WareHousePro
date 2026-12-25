@@ -17,7 +17,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#kiến-trúc)
 [![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#trạng-thái-dự-án)
 
-[Khám phá giao diện](#giao-diện-phần-mềm) &nbsp;·&nbsp; [Tính năng](#tính-năng) &nbsp;·&nbsp; [Cài đặt](#bắt-đầu-sử-dụng) &nbsp;·&nbsp; [Lộ trình](#trạng-thái-dự-án) &nbsp;·&nbsp; [Bảo mật](SECURITY.md)
+[Khám phá giao diện](#giao-diện-phần-mềm) &nbsp;·&nbsp; [Tính năng](#tính-năng) &nbsp;·&nbsp; [Cài đặt](#bắt-đầu-sử-dụng) &nbsp;·&nbsp; [Lộ trình](#trạng-thái-dự-án) &nbsp;·&nbsp; [Bảo mật](SECURITY.md) &nbsp;·&nbsp; [Cộng đồng](#đóng-góp)
 
 <img src="docs/screenshots/products.png" alt="Danh mục sản phẩm WarePro với bộ lọc, giá và thông tin theo dõi tồn kho" width="1040" />
 
@@ -27,7 +27,7 @@ Một ứng dụng mã nguồn mở dành cho quản lý sản phẩm, vận hà
 
 ---
 
-> **Mã nguồn đã công khai:** Ứng dụng Windows có giao diện tiếng Việt và tiếng Anh, giấy phép MIT. Có thể tự build từ mã nguồn; chưa có bộ cài Windows chính thức đã nghiệm thu và manifest được ký của dự án.
+> **[Tải WarePro v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0)** · Windows x64 · Tiếng Việt/English · MIT. Đây là bộ cài phát hành chính thức đã qua G0–G5. Bộ cài EXE chưa có Authenticode; manifest cập nhật được ký ECDSA P-256. Chỉ tải từ trang Releases của dự án.
 
 ## Tính năng
 
@@ -56,7 +56,7 @@ WarePro được xây dựng cho doanh nghiệp vừa và nhỏ. Các máy trạ
 - Chọn **VI · Tiếng Việt** hoặc **EN · English** tại màn hình đăng nhập hoặc thanh trên cùng của cửa sổ chính. Giao diện đổi ngôn ngữ trực tiếp và ghi nhớ lựa chọn theo tài khoản Windows hiện tại. Tiếng Việt là mặc định khi chưa chọn; dữ liệu nghiệp vụ, mã sản phẩm/chứng từ và dữ liệu nhập không bị dịch.
 - Mở **Hệ thống > Cập nhật WarePro** để kiểm tra thủ công, hoặc bật **Tự động kiểm tra và tải bản cập nhật** (mặc định tắt). Khi bật và có internet, ứng dụng tự kiểm tra định kỳ và có thể tải bộ cài hợp lệ đã được xác minh trong nền.
 - Tự động kiểm tra/tải **không phải tự động cài đặt**. Chỉ quản trị viên có thẩm quyền mới có thể chủ động xác nhận mở trình cài. Lưu công việc, đóng các phiên WarePro theo hướng dẫn và chọn thời điểm bảo trì trước khi nâng cấp. Ứng dụng không tự đóng hoặc tự nâng cấp cơ sở dữ liệu.
-- Chưa có bộ cài hoặc bản cập nhật chính thức cho người dùng. WarePro xác minh manifest bằng khóa công khai ECDSA P-256 của dự án; chữ ký đó không thay thế Authenticode của Windows. Các chức năng trên chỉ sử dụng được với kênh phân phối hợp lệ sau khi hoàn tất quy trình nghiệm thu và phát hành.
+- Kênh cập nhật chính thức là [GitHub Releases](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0). WarePro xác minh chữ ký ECDSA P-256 của manifest bằng khóa công khai ghim sẵn, phiên bản, kích thước và SHA-256 của bộ cài. Bộ cài EXE chưa có Authenticode nên Windows có thể cảnh báo nhà phát hành chưa xác minh. Không bỏ qua chính sách bảo mật của Windows.
 
 ## Giao diện phần mềm
 
@@ -114,30 +114,30 @@ Tìm phiếu theo số serial, khách hàng và trạng thái; theo dõi từ ti
 
 ## Trạng thái dự án
 
-Mốc mã nguồn v1.2.0 trước đợt bổ sung Anh–Việt và cập nhật tự động đã qua vòng kiểm thử QA nghiệp vụ và giao diện ngày 24/12/2026. Bản cập nhật cải thiện tính nhất quán của kho và hóa đơn, kiểm kê, đảo chứng từ, nhập/xuất Excel, luồng bảo hành, phân quyền, schema SQL Server và khôi phục nâng cấp. Bảng sau mô tả trạng thái triển khai, **không phải chứng nhận sẵn sàng vận hành hay cam kết ngày phát hành**. Không sử dụng dữ liệu thật trước khi hoàn tất nghiệm thu môi trường thực tế.
+Bản v1.3.0 đã qua quy trình G0–G5, bao gồm kiểm tra mã nguồn và dependency, build/test, SQL Server, giao diện WPF Anh–Việt, đóng gói Inno Setup và kiểm thử thực tế trên máy ảo Windows sạch. Đây là bằng chứng nghiệm thu gói phát hành, **không phải chứng nhận vận hành sản xuất**. Trước khi dùng dữ liệu thật, hãy nghiệm thu môi trường và sao lưu dữ liệu.
 
 | Trạng thái | Phạm vi |
 | --- | --- |
 | Đã triển khai | Sản phẩm, kho hàng, hóa đơn, bảo hành, nhập dữ liệu, báo cáo, tài khoản và nhật ký |
 | Đã triển khai | Kiến trúc SQL Server nhiều máy trạm, bảo vệ giao dịch và đồng thời, nâng cấp dữ liệu, bắt buộc đổi mật khẩu tạm |
-| Đã triển khai trong mã nguồn | Chuyển ngữ Anh–Việt trực tiếp, bộ cài song ngữ; kiểm tra/tải cập nhật tùy chọn trong nền, cài sau khi quản trị viên xác nhận |
-| Đã triển khai, chưa phát hành bộ cài | Mã Inno Setup cho chế độ độc lập, máy chủ dữ liệu và máy trạm; xác minh chữ ký và mã băm bản cập nhật; pipeline kiểm thử/phát hành thủ công |
-| Gating trước phát hành | Kiểm thử Windows VM sạch (ba chế độ cài đặt, nâng cấp/hoàn tác), manifest ký ECDSA P-256 bằng khóa dự án, xác minh gói cài, kiểm thử kênh cập nhật chính thức; chưa có release |
+| Đã triển khai và kiểm thử | Chuyển ngữ Anh–Việt trực tiếp, bộ cài song ngữ; kiểm tra/tải cập nhật tùy chọn trong nền, cài sau khi quản trị viên xác nhận |
+| Đã nghiệm thu G5 | Cài độc lập, máy chủ dữ liệu, máy trạm, khởi động lại, gỡ cài đặt và nâng cấp từ bản lịch sử 1.2.0 trên môi trường QA độc lập |
+| Đã nghiệm thu gói phát hành | Nâng cấp lỗi có chủ đích sau khi chuẩn bị DB, hoàn tác tệp chương trình và cơ sở dữ liệu về bản trước; gói cập nhật được kiểm tra chữ ký manifest ECDSA P-256 và SHA-256. EXE chưa có Authenticode |
 | Cần kiểm thử thêm | Vận hành LAN dài hạn, tải đồng thời lớn, tương thích thiết bị ngoại vi và rà soát bảo mật độc lập |
 | Giới hạn dữ liệu demo | Chưa nhập đầy đủ số dư và sổ kho từ workbook; cần đối soát trạng thái bảo hành và một số tổng hóa đơn mẫu |
-| Cần hoàn thiện | In nhiều trang (hiện từ chối in thiếu nội dung), phạm vi phân quyền theo kho, và diễn tập gián đoạn cài đặt/nâng cấp |
+| Cần hoàn thiện | In nhiều trang (hiện từ chối in thiếu nội dung), phạm vi phân quyền theo kho, diễn tập gián đoạn nâng cấp ngoài tình huống khóa tệp đã thử |
 | Chưa có | Web/mobile, dịch vụ cloud đa doanh nghiệp và đồng bộ offline |
 
 ### Lộ trình đề xuất
 
-- [ ] Kiểm thử bộ cài và gỡ cài đặt trên môi trường Windows sạch.
-- [ ] Kiểm thử ba chế độ cài đặt và nâng cấp từ các phiên bản trước được hỗ trợ.
-- [ ] Phát hành bộ cài kèm manifest ký ECDSA P-256, xác minh checksum và kênh cập nhật chính thức; thông báo rõ nếu bộ cài chưa có Authenticode.
+- [x] Kiểm thử bộ cài và gỡ cài đặt trên môi trường Windows sạch.
+- [x] Kiểm thử ba chế độ cài đặt và nâng cấp từ các phiên bản trước được hỗ trợ.
+- [x] Phát hành bộ cài kèm manifest ký ECDSA P-256, xác minh checksum và kênh cập nhật chính thức; thông báo rõ nếu bộ cài chưa có Authenticode.
 - [ ] Mở rộng kiểm thử giao diện tương tác và nhiều máy trạm; ghi lại các tình huống hỗ trợ.
 - [ ] Cải thiện dữ liệu demo qua quy trình ghi số dư đầu kỳ/sổ kho hợp lệ và chuẩn hóa trạng thái bảo hành cũ.
-- [ ] Nghiệm thu giao diện Anh–Việt trên môi trường người dùng thực tế và chạy hết các gate phát hành thủ công.
+- [ ] Nghiệm thu giao diện Anh–Việt trên các môi trường người dùng thực tế; kiểm thử thêm cập nhật từ những bản phát hành tương lai.
 
-Đây là các mốc đề xuất, không phải ngày phát hành. Mã nguồn đã có; bản phân phối dạng bộ cài chưa sẵn sàng.
+Các mốc chưa đánh dấu là kế hoạch cải tiến, không phải cam kết thời hạn. Xem [v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0) để tải bộ cài.
 
 ## Kiến trúc
 
@@ -156,12 +156,18 @@ WarePro là ứng dụng desktop, không phải dịch vụ web công khai. Mỗ
 ## Công nghệ
 
 - C# / .NET 10 LTS, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
-- Entity Framework Core 8, Microsoft.Data.SqlClient và SQL Server
+- Entity Framework Core 10, Microsoft.Data.SqlClient và SQL Server
 - Material Design UI, LiveChartsCore, ClosedXML, CsvHelper và BCrypt.Net
 - xUnit, Moq, kiểm thử SQLite in-memory và tích hợp SQL Server
 - Inno Setup để đóng gói Windows
 
 ## Bắt đầu sử dụng
+
+### Tải và cài đặt bản phát hành
+
+- Tải `WarePro-Setup.exe` tại [v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0). Bản cài tự chứa runtime .NET; không cần SDK để sử dụng.
+- Trang phát hành còn có `warepro-update.json` và `warepro-update.json.sig` để trình cập nhật xác minh bằng khóa ghim sẵn. Xem [hướng dẫn cài đặt](docs/user-guides/windows-installation.vi.md); không dùng dữ liệu thật khi chưa nghiệm thu cấu hình và sao lưu.
+- EXE chưa có Authenticode. Không nhầm chữ ký manifest của dự án với chứng chỉ ký mã được Windows tin cậy.
 
 ### Yêu cầu
 
@@ -244,7 +250,7 @@ Namespace C# bên trong được giữ tương thích với ứng dụng hiện 
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ~~~
 
-Kết quả kiểm thử local của mốc trước bản địa hóa và cập nhật tự động (24/12/2026): **1.202 test riêng biệt đạt, 0 thất bại, 3 chủ động bỏ qua**. Bao gồm 1.168 test desktop (có kiểm thử tích hợp SQL Server), 25 test schema SQL Server và 9 test vòng đời SetupHelper trên cơ sở dữ liệu thử nghiệm độc lập. Build Release đạt 0 lỗi/cảnh báo. Đã kiểm tra 24 mục giao diện ở 4 cấu hình kích thước, gồm kích thước logic mô phỏng DPI 125%. Ba test có thể ghi vào cơ sở dữ liệu bên ngoài được chủ động bỏ qua. Xem [bộ test SetupHelper SQL](WarePro.SetupHelper.SqlRegressionTests/README.md) để chạy riêng trên SQL Server localhost có thể hủy. Không hướng kết nối thử nghiệm vào database doanh nghiệp.
+Nghiệm thu v1.3.0: G0–G5 đạt; bao gồm test tự động, SQL Server thử nghiệm có thể hủy, kiểm thử 24 màn hình WPF Anh–Việt ở bốn kích thước, kiểm tra tính toàn vẹn bộ cài và kịch bản thực tế trên VM Windows sạch. Kiểm thử nâng cấp có khóa tệp thực đã xác minh hoàn tác DB, tệp chương trình, thông tin gỡ cài đặt, cấu hình và đăng nhập bản cũ trước khi nâng cấp lại thành công. Chưa bao hàm thử tải LAN dài hạn, mọi máy in hoặc mọi thiết bị ngoại vi, chứng nhận WCAG hay rà soát bảo mật độc lập. Xem [quy trình G0–G5](installer/release/README.vi.md) và [bộ test SQL](WarePro.SetupHelper.SqlRegressionTests/README.md). Không trỏ test vào dữ liệu doanh nghiệp.
 
 ## Bảo mật và dữ liệu
 
@@ -254,7 +260,13 @@ Giới hạn SQL cho máy trạm đáng tin cậy, cấp quyền tối thiểu, 
 
 ## Đóng góp
 
-Hoan nghênh báo lỗi hay đóng góp tập trung. Mô tả các bước tái hiện, kết quả mong muốn, sử dụng dữ liệu demo và bổ sung test hồi quy nếu có thể. Không đính kèm bản sao lưu cơ sở dữ liệu, thông tin khách hàng hoặc mật khẩu vào issue. Báo cáo bảo mật theo [SECURITY.md](SECURITY.md).
+Chào mừng các báo cáo lỗi và đóng góp bằng tiếng Việt hoặc tiếng Anh. Dùng dữ liệu giả lập, không đăng bản sao lưu, dữ liệu khách hàng, mật khẩu hoặc chi tiết khai thác trong issue.
+
+- [Hướng dẫn đóng góp](CONTRIBUTING.md)
+- [Quy tắc ứng xử](CODE_OF_CONDUCT.md)
+- [Chính sách bảo mật và báo cáo riêng tư](SECURITY.md)
+- [Khả năng tiếp cận](ACCESSIBILITY.md)
+- [Báo lỗi hoặc đề xuất](https://github.com/TheGiver262/WareHousePro/issues/new/choose)
 
 ## Giấy phép
 

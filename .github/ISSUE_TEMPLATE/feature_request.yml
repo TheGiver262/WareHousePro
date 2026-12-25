@@ -1,0 +1,39 @@
+name: Đề xuất tính năng / Feature request
+description: Đề xuất cải tiến nghiệp vụ, workflow hoặc trải nghiệm WarePro.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chỉ dùng ví dụ giả lập; không đăng dữ liệu doanh nghiệp, thông tin khách hàng hoặc thông tin xác thực.
+        Use synthetic examples only; do not post live business/customer data or credentials.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề cần giải quyết / Problem
+      description: Hiện tại người dùng gặp khó khăn gì, trong nghiệp vụ nào?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Đề xuất / Proposed behavior
+      description: Mô tả luồng thao tác, kết quả và lợi ích mong muốn.
+    validations:
+      required: true
+  - type: textarea
+    id: edge_cases
+    attributes:
+      label: Ca biên, ảnh hưởng dữ liệu hoặc quyền / Edge cases
+      description: Nếu có, giải thích cách xử lý dữ liệu cũ, quyền hạn, lỗi hoặc dữ liệu không hợp lệ.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Phương án khác / Alternatives
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Kiểm tra trước khi gửi / Before submission
+      options:
+        - label: Tôi đã tìm đề xuất tương tự và không đính kèm dữ liệu riêng tư.
+          required: true

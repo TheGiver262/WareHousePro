@@ -17,7 +17,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square)](#architecture)
 [![Source v1.3.0](https://img.shields.io/badge/Source-v1.3.0-198754?style=flat-square)](#project-status)
 
-[Explore the app](#product-tour) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Roadmap](#project-status) &nbsp;·&nbsp; [Security](SECURITY.md)
+[Explore the app](#product-tour) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Roadmap](#project-status) &nbsp;·&nbsp; [Security](SECURITY.md) &nbsp;·&nbsp; [Community](#contributing)
 
 <img src="docs/screenshots/products.png" alt="WarePro desktop product catalog, with filters, prices and stock-tracking information" width="1040" />
 
@@ -27,7 +27,7 @@ A practical open-source workspace for products, warehouse operations, sales invo
 
 ---
 
-> **Source available now:** MIT-licensed Windows application with a Vietnamese and English UI. Build from source; an official validated Windows installer and project-signed manifest have not yet been published.
+> **[Download WarePro v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0)** · Windows x64 · Vietnamese/English · MIT. This official installer passed G0–G5. The EXE is not Authenticode-signed; the update manifest is signed with ECDSA P-256. Download only from the project Releases page.
 
 ## Features
 
@@ -56,7 +56,7 @@ WarePro is built for small and medium-sized businesses. Workstations share a cen
 - Select **VI · Tiếng Việt** or **EN · English** on the login screen or in the main window's top bar. The interface changes language immediately and remembers the current Windows user's preference. Vietnamese is the default for a new profile. Business records, product and document codes, and imported data are not translated.
 - Open **System > WarePro updates** to check manually, or enable **Automatically check and download updates** (off by default). When enabled and online, WarePro checks periodically and can download a valid, verified installer in the background.
 - Automatic checking/downloading **does not mean automatic installation**. Only an authorized administrator can explicitly confirm opening the installer. Save work, close other WarePro sessions as instructed and choose a maintenance window before upgrading. The app does not close itself or upgrade the database automatically.
-- No official installer or update release is currently available to end users. WarePro verifies the manifest against the project's pinned ECDSA P-256 public key; this is not Windows Authenticode. The update workflow requires a valid distribution feed after release verification and approval.
+- The official update channel is [GitHub Releases](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0). WarePro verifies the manifest with the pinned ECDSA P-256 public key and checks the installer version, size and SHA-256. The EXE is not Authenticode-signed; Windows may warn that the publisher is unverified. Do not bypass Windows security policy.
 
 ## Product tour
 
@@ -114,30 +114,30 @@ Find claims by serial number, customer and status; follow warranty processing fr
 
 ## Project status
 
-The v1.2.0 source before the English/Vietnamese localization and automatic-update additions underwent business-workflow and UI QA on 24 December 2026. The update improves inventory and invoice consistency, stock counting, reversals, Excel import/export, warranty workflows, authorization, SQL Server schema compatibility and upgrade recovery. The table describes implementation status, **not** production certification or a release promise. Do not use live business data until the remaining deployment validation has been completed.
+Release v1.3.0 passed G0–G5: source and dependency checks, build/tests, SQL Server integration, bilingual WPF UI, Inno Setup packaging and actual clean Windows VM verification. This is release-package validation, **not production certification**. Validate your environment and backups before using live data.
 
 | Status | Scope |
 | --- | --- |
 | Implemented | Core product, stock, invoice, warranty, import, reporting, account and audit workflows |
 | Implemented | Multi-client SQL Server architecture, transaction/concurrency protection, schema upgrade logic, temporary-password change enforcement |
-| Implemented in source | Live Vietnamese/English switch, bilingual installer; optional background update checks/downloads with administrator-confirmed installation |
-| Implemented; packaging not released | Inno Setup source for standalone, data-server and workstation modes; update signature/hash verification and manual release pipeline |
-| Release gates pending | Clean Windows VM installer tests (three installation modes, upgrade/rollback), ECDSA P-256 project manifest signing, package integrity validation and official update-feed acceptance; no release published |
+| Implemented and tested | Live Vietnamese/English switching, bilingual installer; optional background update checks/downloads with administrator-confirmed installation |
+| G5 verified | Standalone, data-server and workstation installs, reboot, uninstall and upgrade from the historical 1.2.0 build in isolated QA |
+| Release package verified | Deliberately failed upgrade after database preparation; rollback restores application files and database to the historical version. ECDSA P-256 manifest and installer SHA-256 verification; no EXE Authenticode |
 | Verification still needed | Long-running LAN deployments, larger concurrent workloads, hardware/peripheral compatibility and independent security review |
 | Known demo-data limitations | The workbook seeder does not yet import complete balances and stock ledgers; some sample warranty states and invoice totals need reconciliation |
-| Further work needed | Multi-page printing (oversized documents are currently blocked), consistent warehouse scope, and installer interruption recovery rehearsal |
+| Further work needed | Multi-page printing (oversized documents currently blocked), consistent warehouse scope, interruption recovery scenarios beyond the tested file-lock fault |
 | Not provided | Web/mobile clients, cloud-hosted multi-tenant service and offline synchronization |
 
 ### Suggested next milestones
 
-- [ ] Validate the installer and uninstaller in disposable clean Windows environments.
-- [ ] Test the three installation modes and upgrades from supported prior versions.
-- [ ] Publish an installer with a signed, checksum-verified project manifest and official update feed; disclose any lack of Windows Authenticode.
+- [x] Validate the installer and uninstaller in disposable clean Windows environments.
+- [x] Test the three installation modes and upgrades from supported prior versions.
+- [x] Publish an installer with a signed, checksum-verified project manifest and official update feed; disclose any lack of Windows Authenticode.
 - [ ] Expand interactive UI and multi-workstation acceptance tests; document supported scenarios.
 - [ ] Improve demo-data consistency using supported opening-balance/ledger posting and normalize historical warranty states.
-- [ ] Complete Vietnamese/English acceptance testing in real user environments and pass every manual release gate.
+- [ ] Accept bilingual UI in real user environments; expand update tests from later releases.
 
-These are proposed next steps rather than release dates. The source is available now; binary distribution is not yet ready.
+Unchecked milestones are future improvements, not delivery promises. See [v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0) for the installer.
 
 ## Architecture
 
@@ -156,12 +156,18 @@ The application protects inventory consistency with transactional ledger writes,
 ## Technology
 
 - C# / .NET 10 LTS, Windows Presentation Foundation (WPF), XAML, CommunityToolkit.Mvvm
-- Entity Framework Core 8, Microsoft.Data.SqlClient and SQL Server
+- Entity Framework Core 10, Microsoft.Data.SqlClient and SQL Server
 - Material Design UI, LiveChartsCore, ClosedXML, CsvHelper and BCrypt.Net
 - xUnit, Moq, SQLite in-memory tests and SQL Server integration tests
 - Inno Setup for Windows packaging
 
 ## Getting started
+
+### Install the release
+
+- Download `WarePro-Setup.exe` from [v1.3.0](https://github.com/TheGiver262/WareHousePro/releases/tag/v1.3.0). The installer includes the required .NET runtime; the SDK is not required to use it.
+- The release also includes `warepro-update.json` and `warepro-update.json.sig` for pinned-key verification by the updater. Follow the [installation guide (Vietnamese)](docs/user-guides/windows-installation.vi.md) and validate configuration and backups before using live records.
+- The EXE is not Authenticode-signed. The project-signed manifest is not a Windows-trusted code-signing certificate.
 
 ### Prerequisites
 
@@ -244,7 +250,7 @@ Internal C# namespaces remain compatible with the existing application; the fold
 dotnet test WarePro.sln -c Release --no-build --no-restore
 ```
 
-Local verification before localization and automatic-update changes (24 December 2026): **1,202 unique tests passed, 0 failed, 3 deliberately skipped**. This includes 1,168 desktop tests (including SQL Server integration), 25 SQL Server schema tests, and nine SetupHelper lifecycle tests on disposable SQL Server databases. Release build had 0 errors/warnings. Twenty-four UI navigation targets were exercised at four logical sizes, including a simulated 125% DPI layout. Three tests that can mutate an external database were deliberately skipped. Run the [SetupHelper SQL suite](WarePro.SetupHelper.SqlRegressionTests/README.md) separately on a disposable localhost SQL Server instance. Never point test connections at a business database.
+Release v1.3.0 passed G0–G5, covering automated tests, disposable SQL Server, 24 bilingual WPF screens at four logical sizes, installer integrity and actual clean Windows VM scenarios. A real file-lock upgrade failure verified recovery of the database, application files, uninstall registration, configuration and historical sign-in before a successful retry. This does not cover long-running LAN loads, every printer/peripheral, WCAG certification or independent security review. See the [G0–G5 pipeline](installer/release/README.en.md) and [SQL tests](WarePro.SetupHelper.SqlRegressionTests/README.md). Never point tests at business data.
 
 ## Security and data
 
@@ -254,7 +260,13 @@ Restrict SQL access to trusted workstations, use least-privilege accounts, maint
 
 ## Contributing
 
-Bug reports and focused improvements are welcome. Describe reproduction steps and the expected outcome, use synthetic data, and include a regression test where possible. Never attach database backups, customer information or credentials to issues. Security reports should follow [SECURITY.md](SECURITY.md).
+Bug reports and contributions in English or Vietnamese are welcome. Use synthetic data only. Do not post database backups, customer information, passwords or exploitation details in public issues.
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy and private reporting](SECURITY.md)
+- [Accessibility](ACCESSIBILITY.md)
+- [Report a bug or request a feature](https://github.com/TheGiver262/WareHousePro/issues/new/choose)
 
 ## License
 

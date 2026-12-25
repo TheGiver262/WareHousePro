@@ -1,0 +1,51 @@
+name: Báo lỗi / Bug report
+description: Báo lỗi nghiệp vụ, giao diện hoặc cài đặt WarePro.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mô tả bằng tiếng Việt hoặc tiếng Anh.
+        Không đăng dữ liệu thật, thông tin khách hàng, mật khẩu, khóa hoặc chi tiết lỗ hổng bảo mật trong issue công khai. Xem SECURITY.md để báo lỗ hổng riêng tư.
+        Use synthetic examples only. Do not attach real Excel workbooks, SQL backups, customer records, connection strings, or authentication secrets.
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản WarePro / WarePro version
+      description: Số phiên bản hoặc commit nếu tự build.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Môi trường / Environment
+      description: Windows, chế độ cài, SQL Server, ngôn ngữ và DPI nếu liên quan.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện / Steps to reproduce
+      description: Dùng dữ liệu giả lập và ghi rõ màn hình hoặc chứng từ.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả mong muốn / Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Kết quả thực tế / Actual behavior
+      description: Chỉ đính kèm ảnh hoặc log đã tạo bằng dữ liệu giả lập; xóa mọi thông tin riêng tư, mã máy chủ, đường dẫn cá nhân và thông tin xác thực.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Kiểm tra trước khi gửi / Before submission
+      options:
+        - label: Tôi đã tìm issue tương tự và không đưa thông tin nhạy cảm hoặc dữ liệu thật vào báo cáo.
+          required: true
