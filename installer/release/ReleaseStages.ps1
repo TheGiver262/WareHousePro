@@ -1,6 +1,7 @@
 Set-StrictMode -Version Latest
 . "$PSScriptRoot/ManifestSigning.ps1"
 . "$PSScriptRoot/VmQaAutologon.ps1"
+. "$PSScriptRoot/VmSqlReadiness.ps1"
 
 # Query the actual engine. Official Inno 6.7.3 ISCC can report PE FileVersion 0.0.0.0.
 # Reject untrusted executable components before executing ISCC.
@@ -225,6 +226,19 @@ function Assert-WareProVmAutologonEvidence($Proof,[string]$Directory,$Expected,[
   $start=Convert-WareProUtcProofTimestamp $Proof.startedAtUtc 'VM proof start';$finish=Convert-WareProUtcProofTimestamp $Proof.completedAtUtc 'VM proof finish';$armed=Convert-WareProUtcProofTimestamp $receipts.arm.completedAtUtc 'QA armed receipt';$cleared=Convert-WareProUtcProofTimestamp $receipts.clear.completedAtUtc 'QA cleared receipt';if($armed -lt $start -or $cleared -lt $armed -or $cleared -gt $finish){throw 'QA autologon receipts outside this VM run.'}
  }
 }
+function Assert-WareProRebootSqlReadiness($Receipt){
+    $r=$Receipt.rebootSqlReadiness
+    if($null -eq $r -or $r.status -cne 'Passed' -or $r.reason -isnot [string] -or [string]::IsNullOrWhiteSpace($r.reason) -or $r.timeoutSeconds -ne 480 -or ($r.elapsedSeconds -isnot [long] -and $r.elapsedSeconds -isnot [int]) -or $r.elapsedSeconds -lt 0 -or $r.elapsedSeconds -gt 480 -or ($r.attemptCount -isnot [long] -and $r.attemptCount -isnot [int]) -or $r.attemptCount -lt 1 -or @($r.observations).Count -ne $r.attemptCount){throw 'Bounded post-reboot SQL readiness receipt missing or invalid.'}
+    if(($Receipt.installedHelperConnectionExit -isnot [int] -and $Receipt.installedHelperConnectionExit -isnot [long]) -or $Receipt.installedHelperConnectionExit -ne 0){throw 'Exact installed app-only helper connection not proven after SQL readiness.'}
+    $previous=Convert-WareProUtcProofTimestamp $Receipt.priorBootUtc 'Previous VM boot';$boot=Convert-WareProUtcProofTimestamp $Receipt.bootUtc 'Actual reboot';$start=Convert-WareProUtcProofTimestamp $r.startedAtUtc 'SQL readiness start';$finish=Convert-WareProUtcProofTimestamp $r.completedAtUtc 'SQL readiness finish';$receiptFinish=Convert-WareProUtcProofTimestamp $Receipt.completedAtUtc 'Reboot proof finish'
+    if($boot -le $previous -or $start -lt $boot -or $finish -lt $start -or $receiptFinish -lt $finish){throw 'Post-reboot SQL readiness timestamps invalid.'}
+    $last=$null;$lastTime=$start
+    for($i=0;$i -lt $r.attemptCount;$i++){
+        $o=$r.observations[$i];$a=Convert-WareProUtcProofTimestamp $o.startedAtUtc 'SQL readiness observation start';$b=Convert-WareProUtcProofTimestamp $o.completedAtUtc 'SQL readiness observation finish';if($a -lt $lastTime -or $b -lt $a -or $b -gt $finish){throw 'SQL readiness observation timestamp invalid.'};$lastTime=$b
+        if($i -lt $r.attemptCount-1 -and $o.status -cne 'Pending'){throw 'Earlier SQL readiness observation must be pending.'};$last=$o
+    }
+    if(!(Test-WareProExistingDatabaseReady $last) -or !(Test-WareProExistingDatabaseReady $r.final) -or ($last|ConvertTo-Json -Depth 8 -Compress) -cne ($r.final|ConvertTo-Json -Depth 8 -Compress)){throw 'Actual existing SQL service/version/master/ONLINE target/catalog readiness not proven.'}
+}
 function Assert-WareProVmEvidence {
     param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[switch]$AllowDisposableQaAutologon,[Parameter(Mandatory)][string]$EvidenceRoot)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
@@ -313,7 +327,7 @@ function Assert-WareProVmEvidence {
         if($name -in @('Historical','HistoricalClient')){$oldInstalled=$r.installedVersion;if($oldInstalled -notmatch '^\d+\.\d+\.\d+(?:\+[a-fA-F0-9]{40,64})?$' -or [version]($oldInstalled.Split('+')[0]) -ge [version]$Version){throw 'Historical installed version invalid.'}}
         if($name -ceq 'ForceRollback' -and ($r.historicalFingerprintsRestored -isnot [bool] -or !$r.historicalFingerprintsRestored -or $r.historicalCoreSha256 -cnotmatch '^[a-f0-9]{64}$' -or $r.historicalAppSha256 -cnotmatch '^[a-f0-9]{64}$')){throw 'Historical executable fingerprint restoration not proven.'}
         if($name -ceq 'ForceRollback' -and (($r.realRollback -isnot [bool] -or !$r.realRollback) -or $r.installedVersion -cne $oldInstalled)){throw 'Actual rollback to installed historical version not proven.'}
-        if($name -ceq 'RebootProof' -and ($r.rebooted -isnot [bool] -or !$r.rebooted)){throw 'Actual reboot not proven.'}
+        if($name -ceq 'RebootProof'){if($r.rebooted -isnot [bool] -or !$r.rebooted){throw 'Actual reboot not proven.'};Assert-WareProRebootSqlReadiness $r}
         if($name -ceq 'ResumeStandalone' -and ($r.resumedFull -isnot [bool] -or !$r.resumedFull)){throw 'Actual SQL restart resume not proven.'}
     }
     Assert-WareProVmAutologonEvidence $Proof $directory $expectedAutologon $VmId $altGuid $Commit -AllowDisposableQaAutologon:$AllowDisposableQaAutologon

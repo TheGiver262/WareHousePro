@@ -60,6 +60,7 @@ $ctl='C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe'
 if(!(Test-Path -LiteralPath $ctl -PathType Leaf)){throw 'VMware Workstation vmrun is unavailable'}
 $guestScript=Join-Path $PSScriptRoot 'Invoke-WareProVmGuestSmoke.ps1'
 $probeScript=Join-Path $PSScriptRoot 'Invoke-WareProVmConsoleProbe.ps1'
+$sqlReadinessScript=Join-Path $PSScriptRoot 'VmSqlReadiness.ps1';if(!(Test-Path -LiteralPath $sqlReadinessScript -PathType Leaf)){throw 'Tracked SQL reboot readiness helper missing'}
 $consoleHelpers=Join-Path $PSScriptRoot 'VmConsoleWait.ps1'
 if(!(Test-Path -LiteralPath $probeScript -PathType Leaf) -or !(Test-Path -LiteralPath $consoleHelpers -PathType Leaf)){throw 'Tracked QA console probe/helpers missing'}
 . $consoleHelpers
@@ -216,6 +217,7 @@ function StagePayload {
  CopyIn $sqlMedia.FullName "$guestRoot\sql-express.exe"
  CopyIn $guestScript "$guestRoot\runner.ps1"
  CopyIn $probeScript "$guestRoot\console-probe.ps1"
+ CopyIn $sqlReadinessScript "$guestRoot\sql-readiness.ps1"
  if($AllowDisposableQaAutologon){CopyIn $autoScript "$guestRoot\qa-autologon.ps1";CopyIn $lsaSource "$guestRoot\qa-lsa.cs"}
  CopyIn $hostCtx "$guestRoot\context.json"
  if($FirstReleaseBootstrap){CopyIn $historicalArchive "$guestRoot\historical-helper.zip";CopyIn $historicalEvidence "$guestRoot\historical-helper-manifest.json"}

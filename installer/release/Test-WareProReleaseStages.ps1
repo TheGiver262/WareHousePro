@@ -83,3 +83,4 @@ try{
 # Keep the actual G0 receipt contract exercising bounded VMware console readiness.
 & "$PSScriptRoot/Test-WareProVmConsoleWait.ps1"
 & "$PSScriptRoot/Test-WareProQaAutologon.ps1"
+& "$PSScriptRoot/Test-WareProSqlReadiness.ps1"

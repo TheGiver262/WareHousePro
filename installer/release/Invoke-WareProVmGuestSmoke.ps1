@@ -50,6 +50,40 @@ function WaitSqlVersion {
  }
  throw "Actual SQL engine not ready after bounded wait: $reason"
 }
+function Get-QaExistingSqlReadiness([int]$BudgetSeconds){
+ $watch=[Diagnostics.Stopwatch]::StartNew();$obs=[ordered]@{status='Pending';reason='SQL startup not ready';startedAtUtc=[DateTime]::UtcNow.ToString('o');completedAtUtc=$null;phase='service';serviceExists=$false;serviceState='Unknown';startMode='Unknown';sqlProcessCount=0;networkDisconnected=($networkUp -eq 0);sqlVersion=$null;masterReady=$false;targetExists=$null;targetState=$null;targetReady=$false;sqlErrorNumber=$null}
+ function ProbeSeconds { $remaining=[Math]::Floor($BudgetSeconds-$watch.Elapsed.TotalSeconds);if($remaining -lt 2){throw [TimeoutException]::new('Read-only SQL probe attempt budget expired')};return [int][Math]::Min(5,$remaining-1) }
+ $master=$null;$target=$null
+ try{
+  if(!$obs.networkDisconnected){$obs.status='Terminal';$obs.reason='Guest NIC unexpectedly connected';return $obs}
+  $services=@(Get-CimInstance Win32_Service -Filter "Name='MSSQL`$SQLEXPRESS'" -OperationTimeoutSec (ProbeSeconds) -ErrorAction Stop)
+  if($services.Count -ne 1){$obs.status='Terminal';$obs.reason='Expected existing SQL Express service missing or ambiguous';return $obs}
+  $obs.serviceExists=$true;$obs.serviceState=[string]$services[0].State;$obs.startMode=[string]$services[0].StartMode;$obs.sqlProcessCount=@(Get-Process sqlservr -ErrorAction SilentlyContinue).Count
+  if($obs.startMode -cne 'Auto'){$obs.status='Terminal';$obs.reason='Expected existing SQL service is not configured automatic';return $obs}
+  if($obs.serviceState -cne 'Running'){if($obs.serviceState -cin @('Stopped','Start Pending')){$obs.reason='Automatic SQL service has not started yet'}else{$obs.status='Terminal';$obs.reason='Unexpected existing SQL service state'};return $obs}
+  $obs.phase='master';$timeout=ProbeSeconds;$master=New-Object System.Data.SqlClient.SqlConnection("Data Source=.\SQLEXPRESS;Initial Catalog=master;Integrated Security=SSPI;Encrypt=False;Connect Timeout=$timeout;");$master.Open();$obs.masterReady=$true
+  $obs.phase='version';$cmd=$master.CreateCommand();$cmd.CommandTimeout=ProbeSeconds;$cmd.CommandText="SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(40)) + ' ' + CAST(SERVERPROPERTY('Edition') AS nvarchar(100))";$obs.sqlVersion=[string]$cmd.ExecuteScalar()
+  if($obs.sqlVersion -notmatch '^16\.' -or $obs.sqlVersion -notmatch 'Express Edition'){$obs.status='Terminal';$obs.reason='Expected SQL Server 2022 Express version not present';return $obs}
+  $obs.phase='target-state';$cmd.CommandTimeout=ProbeSeconds;$cmd.CommandText="SELECT state_desc FROM sys.databases WHERE name=N'ProductManagementDb'";$value=$cmd.ExecuteScalar();$obs.targetExists=($null -ne $value -and $value -isnot [DBNull])
+  if(!$obs.targetExists){$obs.status='Terminal';$obs.reason='Expected persisted synthetic database missing';return $obs}
+  $obs.targetState=[string]$value
+  if($obs.targetState -ceq 'RECOVERING'){$obs.reason='Existing synthetic database recovering';return $obs}
+  if($obs.targetState -cne 'ONLINE'){$obs.status='Terminal';$obs.reason='Existing synthetic database has unexpected non-ONLINE state';return $obs}
+  $obs.phase='target-query';$timeout=ProbeSeconds;$target=New-Object System.Data.SqlClient.SqlConnection("Data Source=.\SQLEXPRESS;Initial Catalog=ProductManagementDb;Integrated Security=SSPI;Encrypt=False;Connect Timeout=$timeout;");$target.Open();$query=$target.CreateCommand();$query.CommandTimeout=ProbeSeconds;$query.CommandText='SELECT TOP (1) 1 FROM sys.tables';$null=$query.ExecuteScalar();$obs.targetReady=$true;$obs.status='Ready';$obs.reason='Actual SQL service, version, master, ONLINE existing target and target query ready';return $obs
+ }catch{
+  $ex=$_.Exception;$number=$null;$budgetExpired=$false
+  for($i=0;$i -lt 5 -and $null -ne $ex;$i++){if($ex -is [TimeoutException]){$budgetExpired=$true};if($ex -is [System.Data.SqlClient.SqlException]){$number=$ex.Number;break};$ex=$ex.InnerException}
+  $obs.sqlErrorNumber=$number
+  if($budgetExpired -or ($null -ne $number -and $number -in @(-2,233,258,10053,10054,10060,10061,17142))){$obs.status='Pending';$obs.reason='Bounded transient SQL readiness/transport timeout'}
+  else{$obs.status='Terminal';$obs.reason='Read-only SQL readiness probe failed with non-transient error'}
+  return $obs
+ }finally{if($target){$target.Dispose()};if($master){$master.Dispose()};$obs.completedAtUtc=[DateTime]::UtcNow.ToString('o')}
+}
+function Get-QaSqlStartupEventSummary {
+ # Do not put raw event messages or connection details into receipts. Only known SCM SQL-related event metadata.
+ try{$events=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Service Control Manager';StartTime=$os.LastBootUpTime;Id=@(7000,7001,7009,7011,7023,7024,7031,7034,7036)} -MaxEvents 100 -ErrorAction Stop);$rows=@($events|Where-Object {$_.Message -match '(?i)MSSQL\$SQLEXPRESS|SQL Server \(SQLEXPRESS\)'}|Select-Object -First 20|ForEach-Object {[ordered]@{eventId=$_.Id;recordId=$_.RecordId;timeUtc=$_.TimeCreated.ToUniversalTime().ToString('o')}});return [ordered]@{available=$true;events=$rows}}
+ catch{return [ordered]@{available=$false;events=@()}}
+}
 function CheckDb([switch]$CreateMarker){
  $c=OpenDb
  try{
@@ -91,7 +125,9 @@ function AssertRuntime([string]$expected,[switch]$Window){
  if(Test-Path -LiteralPath (Join-Path $base 'warepro.settings.json')){throw 'Configuration incorrectly stored in Program Files'}
  $helper=Join-Path $base 'Setup\WarePro.SetupHelper.exe'
  $helperLog=Join-Path $root ("probe-"+$Step+".log")
- if((InvokeBounded $helper @('test-connection','--config',('"' + $settings + '"'),'--mode','app-only','--log',('"'+$helperLog+'"')) 180) -ne 0){throw 'Installed helper database connection failed'}
+ $helperExit=InvokeBounded $helper @('test-connection','--config',('"' + $settings + '"'),'--mode','app-only','--log',('"'+$helperLog+'"')) 180
+ $proof.installedHelperConnectionExit=$helperExit
+ if($helperExit -ne 0){throw 'Installed helper database connection failed'}
  if($Window){
   $p=Start-Process -FilePath $app -PassThru
   try{$end=[DateTime]::UtcNow.AddSeconds(120);do{Start-Sleep -Seconds 1;$p.Refresh();if($p.HasExited){throw 'App exited during launch'}}while($p.MainWindowHandle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $end);if($p.MainWindowHandle -eq [IntPtr]::Zero){throw 'No actual WPF window after install'};$proof.windowCreated=$true}
@@ -300,6 +336,10 @@ try{
   RebootProof {
    $previousBoot=[DateTime]::Parse([IO.File]::ReadAllText((Join-Path $root 'boot-before.txt'))).ToUniversalTime()
    if($os.LastBootUpTime.ToUniversalTime() -le $previousBoot){throw 'Guest did not actually reboot'}
+   . (Join-Path $root 'sql-readiness.ps1')
+   $proof.priorBootUtc=$previousBoot.ToString('o');$proof.bootUtc=$os.LastBootUpTime.ToUniversalTime().ToString('o')
+   $proof.rebootSqlReadiness=Wait-WareProExistingDatabaseReady -Probe {param($seconds) Get-QaExistingSqlReadiness $seconds}
+   if($proof.rebootSqlReadiness.status -cne 'Passed'){$proof.sqlStartupEvents=Get-QaSqlStartupEventSummary;throw "Existing SQL database not ready after actual reboot: $($proof.rebootSqlReadiness.reason)"}
    AssertRuntime $ctx.version;CheckDb;$proof.rebooted=$true
   }
  }

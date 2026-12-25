@@ -54,12 +54,16 @@ function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames
         $restart=($i+1 -lt $stepNames.Count -and (($name -eq 'FreshStandalone' -and $stepNames[$i+1] -eq 'InteractiveReady') -or ($name -eq 'BootstrapSql' -and $stepNames[$i+1] -eq 'SqlBootstrapAfter')))
         $status=if($restart){'RestartRequired'}else{'Passed'};$sqlExit=if($restart -and $name -eq 'BootstrapSql'){3010}else{0}
         $receipt=[ordered]@{runId=$fixture.runId;commit=$commit;previousInstallerSha256=$oldHash;artifactBytes=123;previousInstallerBytes=99;installerRole=$role;status=$status;step=$guestStep;guest='WAREPRO-QA';guestUuid=$vmId;guestOs='Windows Server 2022';artifactSha256=$hash;databaseIntegrity=$true;installedVersion=$guestVersion;credentialsNotLeaked=$true;bootstrapAuthChallenge=$true;callerSecretFileUnchanged=$true;windowCreated=$true;identityVerified=$true;sqlVersion='16.0.1000.6';sqlService='Running';sqlInstallerExit=$sqlExit;sqlBootstrapRestartRequired=$restart;pendingFullResume=$restart;resumedFull=$true;consoleInteractiveVerified=$true;interactiveUserPresent=$true;priorBootUtc='2026-12-24T01:00:00.0000000Z';bootUtc='2026-12-24T01:01:00.0000000Z';rebooted=$true;realRollback=$true;historicalFingerprintsRestored=$true;historicalAppSha256=('d'*64);historicalCoreSha256=('e'*64)}
+        if($name -ceq 'RebootProof'){
+            $ready=[ordered]@{status='Ready';reason='Synthetic ready';startedAtUtc='2026-12-24T01:02:00.0000000Z';completedAtUtc='2026-12-24T01:02:01.0000000Z';serviceExists=$true;serviceState='Running';startMode='Auto';sqlVersion='16.0.1000.6 Express Edition';masterReady=$true;targetExists=$true;targetState='ONLINE';targetReady=$true;networkDisconnected=$true}
+            $receipt.rebootSqlReadiness=[ordered]@{status='Passed';reason='Synthetic readiness';startedAtUtc='2026-12-24T01:02:00.0000000Z';completedAtUtc='2026-12-24T01:02:02.0000000Z';elapsedSeconds=2;timeoutSeconds=480;attemptCount=1;observations=@($ready);final=$ready};$receipt.completedAtUtc='2026-12-24T01:02:10.0000000Z';$receipt.installedHelperConnectionExit=0
+        }
         if($name -in @('HistoricalPrepare','HistoricalClient')){
             $h=$fixture.historicalEvidence;$receipt.historicalProvisioning=$fixture.historicalProvisioning
             $receipt.historicalHelperManifestSha256=$h.manifestSha256;$receipt.historicalHelperArchiveSha256=$h.archiveSha256;$receipt.historicalCompilerLogSha256=$h.compilerLogSha256;$receipt.historicalSetupHelperSha256=$h.setupHelperSha256;$receipt.historicalSchemaVersion=12;$receipt.historicalAppliedByVersion='1.2.0';$receipt.historicalInstalledHelperTreeVerified=$true;$receipt.historicalInstalledHelperSha256=$h.setupHelperSha256
         }
         $filename='{0:D2}-{1}.json' -f ($i+1),$guestStep;$path=Join-Path $directory $filename
-        $receipt|ConvertTo-Json|Set-Content -LiteralPath $path -Encoding utf8
+        $receipt|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $path -Encoding utf8
         $fixture.steps+=@([pscustomobject]@{step=$name;guestStep=$guestStep;receipt=$filename;sha256=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()})
     }
 }
@@ -142,6 +146,21 @@ if($IsWindows){
     $bad=Copy-Object $vm;$bad.runId=[guid]::NewGuid().ToString('N');$bad.evidenceDirectory='vm-evidence-'+$bad.runId;$junction=Join-Path $vmFixture $bad.evidenceDirectory
     $null=New-Item -ItemType Junction -Path $junction -Target $vmEvidence -ErrorAction Stop
     try{Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'reparse point final VM evidence directory'}finally{Remove-Item -LiteralPath $junction -Force}
+}
+# An actual Windows reboot alone is insufficient: original helper and existing target readiness must both be proven.
+foreach($mutation in 'service-stopped','target-recovering','master-unready','target-query-unready','wrong-version','bad-timeout','wrong-boot','helper-failure','observations-mismatch'){
+ $bad=Copy-Object $vm;$step=@($bad.steps|Where-Object step -ceq 'RebootProof')[0];$file=Join-Path $vmEvidence $step.receipt;$original=[IO.File]::ReadAllText($file)
+ try{$v=$original|ConvertFrom-Json;switch($mutation){
+  'service-stopped'{$v.rebootSqlReadiness.final.serviceState='Stopped'}
+  'target-recovering'{$v.rebootSqlReadiness.final.targetState='RECOVERING'}
+  'master-unready'{$v.rebootSqlReadiness.final.masterReady='true'}
+  'target-query-unready'{$v.rebootSqlReadiness.final.targetReady=$false}
+  'wrong-version'{$v.rebootSqlReadiness.final.sqlVersion='15.0 Express Edition'}
+  'bad-timeout'{$v.rebootSqlReadiness.elapsedSeconds=481}
+  'wrong-boot'{$v.bootUtc=$v.priorBootUtc}
+  'helper-failure'{$v.installedHelperConnectionExit=22}
+  'observations-mismatch'{$v.rebootSqlReadiness.attemptCount=2}
+ };$v|ConvertTo-Json -Depth 10|Set-Content -LiteralPath $file;$step.sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant();Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} "reboot SQL readiness $mutation"}finally{[IO.File]::WriteAllText($file,$original,[Text.UTF8Encoding]::new($false))}
 }
 $resolvedFixture=(Resolve-Path -LiteralPath $vmFixture).Path
 if([IO.Path]::GetFileName($resolvedFixture) -match '^warepro-vm-fixture-[a-f0-9]{32}$' -and $resolvedFixture.StartsWith([IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){Remove-Item -LiteralPath $resolvedFixture -Recurse -Force}
