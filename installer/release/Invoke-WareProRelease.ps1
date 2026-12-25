@@ -28,6 +28,7 @@ param(
     [string]$PreviousBaselineReceiptPath,
     [switch]$ConfirmDisposableVm,
     [switch]$AllowQaMicrosoftSqlDownload,
+    [switch]$AllowDisposableQaAutologon,
     [string]$SqlMediaPath,
     [string]$HistoricalPayloadManifestPath,
     [string]$HistoricalHelperDirectory,
@@ -43,7 +44,7 @@ $runId=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').
 $run=Join-Path ([IO.Path]::GetFullPath($OutputRoot)) $runId
 [IO.Directory]::CreateDirectory($run)|Out-Null
 $receiptPath=Join-Path $run 'receipt.json'
-$receipt=[ordered]@{runId=$runId;mode=$Mode;startedAtUtc=[datetime]::UtcNow.ToString('o');sourceCommit=$null;version=$null;dirty=$null;nugetLocked=$null;nugetAuditEnabled=$null;nugetAudited=$false;complete=$false;published=$false;publishAllowed=$false;stages=[ordered]@{};artifact=$null;manifest=$null;bootstrap=[bool]$FirstReleaseBootstrap;previousBaseline=$null;previousRelease=$null;vmId=$null;manifestSigningRequired=$true;manifestPublicKeySha256=$script:WareProApprovedSpkiDerSha256;manifestSignatureStatus='PendingPublication'}
+$receipt=[ordered]@{runId=$runId;mode=$Mode;startedAtUtc=[datetime]::UtcNow.ToString('o');sourceCommit=$null;version=$null;dirty=$null;nugetLocked=$null;nugetAuditEnabled=$null;nugetAudited=$false;complete=$false;published=$false;publishAllowed=$false;stages=[ordered]@{};artifact=$null;manifest=$null;bootstrap=[bool]$FirstReleaseBootstrap;previousBaseline=$null;previousRelease=$null;vmId=$null;qaAutologonAllowed=[bool]$AllowDisposableQaAutologon;manifestSigningRequired=$true;manifestPublicKeySha256=$script:WareProApprovedSpkiDerSha256;manifestSignatureStatus='PendingPublication'}
 $receipt.toolSha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
 $connectionVariable='WAREPRO_SQLSERVER_TEST_CONNECTION_STRING'
 $mutatingVariable='WAREPRO_RUN_MUTATING_REAL_DATABASE_TESTS'
@@ -353,10 +354,10 @@ $actions.G5={
     $receipt.vmId=([guid]$VmId).ToString()
     $historicalArgs=@{}
     if($FirstReleaseBootstrap){$historicalArgs=@{HistoricalBaselineReceiptPath=$PreviousBaselineReceiptPath;HistoricalPayloadManifestPath=$HistoricalPayloadManifestPath;HistoricalHelperDirectory=$HistoricalHelperDirectory;HistoricalCompilerLogPath=$HistoricalCompilerLogPath}}
-    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowQaMicrosoftSqlDownload:$AllowQaMicrosoftSqlDownload -SqlMediaPath $SqlMediaPath @historicalArgs | Out-Null
+    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowQaMicrosoftSqlDownload:$AllowQaMicrosoftSqlDownload -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -SqlMediaPath $SqlMediaPath @historicalArgs | Out-Null
     $vmEvidence=Join-Path $run 'vm-smoke.json'
     $proof=Get-Content -LiteralPath $vmEvidence -Raw|ConvertFrom-Json
-    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -EvidenceRoot $run
+    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -EvidenceRoot $run
     if((Get-FileHash -LiteralPath $state.installer).Hash.ToLowerInvariant() -cne $hash){throw 'Installer changed during VM rehearsal.'}
     [ordered]@{vmEvidence='vm-smoke.json';sha256=(Get-FileHash -LiteralPath $vmEvidence).Hash.ToLowerInvariant()}
 }

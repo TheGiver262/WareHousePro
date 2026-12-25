@@ -18,6 +18,7 @@ param(
  [switch]$FirstReleaseBootstrap,
  [string]$PreviousBaselineCommit,
  [switch]$AllowQaMicrosoftSqlDownload,
+ [switch]$AllowDisposableQaAutologon,
  [string]$SqlMediaPath,
  [string]$HistoricalBaselineReceiptPath,
  [string]$HistoricalPayloadManifestPath,
@@ -62,6 +63,9 @@ $probeScript=Join-Path $PSScriptRoot 'Invoke-WareProVmConsoleProbe.ps1'
 $consoleHelpers=Join-Path $PSScriptRoot 'VmConsoleWait.ps1'
 if(!(Test-Path -LiteralPath $probeScript -PathType Leaf) -or !(Test-Path -LiteralPath $consoleHelpers -PathType Leaf)){throw 'Tracked QA console probe/helpers missing'}
 . $consoleHelpers
+$autoScript=Join-Path $PSScriptRoot 'Invoke-WareProVmQaAutologon.ps1';$autoHelpers=Join-Path $PSScriptRoot 'VmQaAutologon.ps1';$lsaSource=Join-Path $PSScriptRoot 'WareProQaLsaSecret.cs';$lsaPresence=Join-Path $PSScriptRoot 'WareProQaSecretPresence.cs'
+foreach($f in @($autoScript,$autoHelpers,$lsaSource,$lsaPresence)){if(!(Test-Path -LiteralPath $f -PathType Leaf)){throw 'Tracked QA autologon verification source missing'}}
+. $autoHelpers
 if(!(Test-Path -LiteralPath $guestScript -PathType Leaf)){throw 'Tracked guest QA runner missing'}
 function VerifyFile([string]$p,[string]$expected){$file=Get-Item -LiteralPath $p;if($file.PSIsContainer -or (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant() -cne $expected){throw 'Installer or SQL media digest mismatch'};return $file}
 $candidate=VerifyFile $InstallerPath $ExpectedInstallerSha256
@@ -79,8 +83,8 @@ $proofPath=Join-Path $output 'vm-smoke.json';if(Test-Path -LiteralPath $proofPat
 $runId=[guid]::NewGuid().ToString('N')
 $guestRoot="C:\WarePro-QA-G5-$runId"
 $evidence=Join-Path $output "vm-evidence-$runId";New-Item -ItemType Directory -Path $evidence|Out-Null
-$proof=[ordered]@{runId=$runId;status='Failed';commit=$Commit;version=$Version;artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});guestUuid=$null;actualWindowsGuest=$false;checkpointRestored=$false;bootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;installerAuthenticode=$InstallerAuthenticode;startedAtUtc=[DateTime]::UtcNow.ToString('o');tests=[ordered]@{freshFull=$false;serverRole=$false;standaloneRole=$false;appOnly=$false;reboot=$false;upgradeFromPrevious=$false;forcedUpgradeRollback=$false;uninstall=$false;databaseIntegrity=$false;artifactIntegrityAndVersion=$false;credentialsNotLeaked=$false};additionalChecks=[ordered]@{bootstrapLogin=$null;finalCleanNoResidue=$false};finalCleanVerification=$null;evidenceDirectory=[IO.Path]::GetFileName($evidence);steps=@();error=$null}
-$ctx=[ordered]@{runId=$runId;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;sqlMediaSha256=$mediaHash;sqlMediaBytes=$sqlMedia.Length;version=$Version;previousVersion=$previousVersion;commit=$Commit;legacyRoles=[bool]($previousVersion -eq '1.2.0');firstReleaseBootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;allowOnlineSql=$true}
+$proof=[ordered]@{runId=$runId;status='Failed';commit=$Commit;version=$Version;artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});guestUuid=$null;actualWindowsGuest=$false;checkpointRestored=$false;bootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;installerAuthenticode=$InstallerAuthenticode;startedAtUtc=[DateTime]::UtcNow.ToString('o');tests=[ordered]@{freshFull=$false;serverRole=$false;standaloneRole=$false;appOnly=$false;reboot=$false;upgradeFromPrevious=$false;forcedUpgradeRollback=$false;uninstall=$false;databaseIntegrity=$false;artifactIntegrityAndVersion=$false;credentialsNotLeaked=$false};additionalChecks=[ordered]@{bootstrapLogin=$null;finalCleanNoResidue=$false};finalCleanVerification=$null;qaAutologonAllowed=[bool]$AllowDisposableQaAutologon;autologonChecks=@();evidenceDirectory=[IO.Path]::GetFileName($evidence);steps=@();error=$null}
+$ctx=[ordered]@{runId=$runId;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;sqlMediaSha256=$mediaHash;sqlMediaBytes=$sqlMedia.Length;version=$Version;previousVersion=$previousVersion;commit=$Commit;legacyRoles=[bool]($previousVersion -eq '1.2.0');firstReleaseBootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;allowOnlineSql=$true;allowDisposableQaAutologon=[bool]$AllowDisposableQaAutologon}
 $historicalArchive=$null;$historicalEvidence=$null
 if($FirstReleaseBootstrap){
  if($PreviousBaselineCommit -cne 'a58f07fbc7f71bee9abb3b0e8e97ba2c00a11f8e' -or $previousVersion -cne '1.2.0' -or !$HistoricalBaselineReceiptPath -or !$HistoricalPayloadManifestPath -or !$HistoricalHelperDirectory -or !$HistoricalCompilerLogPath){throw 'First release requires explicit original approved v1.2 baseline provenance and helper payload'}
@@ -110,7 +114,7 @@ if($FirstReleaseBootstrap){
 
 $hostCtx=Join-Path $evidence 'context.json';$ctx|ConvertTo-Json|Set-Content -LiteralPath $hostCtx -Encoding UTF8
 $secret=$VmCredential.GetNetworkCredential().Password
-$checkpoint='WarePro-QA-Clean'
+$checkpoint='WarePro-QA-Clean-NoAutologon'; $proof.checkpointName=$checkpoint
 $authorizedSnapshot=$false
 function Vix([string[]]$a,[switch]$Guest,[int]$TimeoutSeconds=300){
  $si=[Diagnostics.ProcessStartInfo]::new($ctl);$si.UseShellExecute=$false;$si.CreateNoWindow=$true;$si.RedirectStandardOutput=$true;$si.RedirectStandardError=$true
@@ -172,28 +176,33 @@ function RestoreClean([switch]$Visible) {
  AssertRestoredVmConfig
  if(!(Running)){Vix @('start',$vmx,$(if($Visible){'gui'}else{'nogui'}))|Out-Null}
  WaitTools
+ Invoke-QaCleanGuestVerification
  if($Visible){Show-QaConsole}
 }
-function AssertFinalCleanGuest {
+function Invoke-QaCleanGuestVerification {
  AssertRestoredVmConfig
  # This explicit read-only guest command runs only after the second immutable clean restore,
  # so it cannot leave a staged artifact or helper script behind. GUIDs have been validated.
+ $presence=[IO.File]::ReadAllText($lsaPresence)
  $command=@'
-$ErrorActionPreference='Stop';try{
+$ErrorActionPreference='Stop';try{Add-Type -TypeDefinition '__PRESENCE__' -ErrorAction Stop;
  $m=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$u=(Get-CimInstance Win32_ComputerSystemProduct).UUID
  if($env:COMPUTERNAME -cne 'WAREPRO-QA' -or $m.Manufacturer -notmatch 'VMware' -or ($u -ine '__VM_ID__' -and $u -ine '__VM_ALT_ID__') -or $o.Caption -notmatch '^Microsoft Windows (?:Server|1[01])'){exit 71}
  if(@(Get-NetAdapter -Physical -ErrorAction Stop|Where-Object Status -eq 'Up').Count -ne 0){exit 72}
  if(Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'WarePro')){exit 73};if(Test-Path -LiteralPath (Join-Path $env:ProgramData 'WarePro')){exit 74}
  if(@(Get-CimInstance Win32_Service -Filter "Name='MSSQL`$SQLEXPRESS'" -ErrorAction Stop).Count -ne 0){exit 75};if(@(Get-ChildItem -LiteralPath 'C:\' -Directory -Filter 'WarePro-QA-G5-*' -Force).Count -ne 0){exit 76}
- if(Test-Path -LiteralPath 'HKLM:\SOFTWARE\WarePro\Installer'){exit 77};exit 0
+ if(Test-Path -LiteralPath 'HKLM:\SOFTWARE\WarePro\Installer'){exit 77};$r=[Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon');if(!$r){exit 78};try{if($r.GetValueNames() -contains 'DefaultPassword' -or [string]$r.GetValue('AutoAdminLogon','0') -ne '0' -or [string]$r.GetValue('AutoLogonCount',0) -ne '0' -or [WareProQaSecretPresence]::Exists()){exit 78}}finally{$r.Dispose()};exit 0
 }catch{exit 79}
 '@
 
- $command=$command.Replace('__VM_ID__',$ctx.vmId).Replace('__VM_ALT_ID__',$ctx.vmAlternativeId)
+ $command=$command.Replace('__VM_ID__',$ctx.vmId).Replace('__VM_ALT_ID__',$ctx.vmAlternativeId).Replace('__PRESENCE__',$presence)
  # Encoding protects Windows CLI quoting only; there is no execution-policy bypass or secret.
  $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
- Vix @('runProgramInGuest',$vmx,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoProfile','-EncodedCommand',$encoded) -Guest -TimeoutSeconds 120|Out-Null
- $final=[ordered]@{status='Passed';runId=$runId;commit=$Commit;artifactSha256=$ExpectedInstallerSha256;vmId=$ctx.vmId;mechanism='authenticated-read-only-guest-exit-code';identityVerified=$true;nicDisconnected=$true;noWareProApp=$true;noWareProConfig=$true;noSqlExpress=$true;noStagedQaArtifacts=$true;noPendingInstaller=$true;completedAtUtc=[DateTime]::UtcNow.ToString('o')}
+ Vix @('runProgramInGuest',$vmx,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoProfile','-EncodedCommand',$encoded) -Guest -TimeoutSeconds 180|Out-Null
+}
+function AssertFinalCleanGuest {
+ Invoke-QaCleanGuestVerification
+ $final=[ordered]@{status='Passed';runId=$runId;commit=$Commit;artifactSha256=$ExpectedInstallerSha256;vmId=$ctx.vmId;mechanism='authenticated-read-only-guest-exit-code';identityVerified=$true;nicDisconnected=$true;noWareProApp=$true;noWareProConfig=$true;noSqlExpress=$true;noStagedQaArtifacts=$true;noPendingInstaller=$true;noAutologonConfiguration=$true;noAutologonLsaSecret=$true;completedAtUtc=[DateTime]::UtcNow.ToString('o')}
  $name='final-clean-verification.json';$file=Join-Path $evidence $name;$final|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $file -Encoding UTF8
  $proof.finalCleanVerification=[ordered]@{receipt=$name;sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()}
  $proof.additionalChecks.finalCleanNoResidue=$true
@@ -207,6 +216,7 @@ function StagePayload {
  CopyIn $sqlMedia.FullName "$guestRoot\sql-express.exe"
  CopyIn $guestScript "$guestRoot\runner.ps1"
  CopyIn $probeScript "$guestRoot\console-probe.ps1"
+ if($AllowDisposableQaAutologon){CopyIn $autoScript "$guestRoot\qa-autologon.ps1";CopyIn $lsaSource "$guestRoot\qa-lsa.cs"}
  CopyIn $hostCtx "$guestRoot\context.json"
  if($FirstReleaseBootstrap){CopyIn $historicalArchive "$guestRoot\historical-helper.zip";CopyIn $historicalEvidence "$guestRoot\historical-helper-manifest.json"}
 }
@@ -234,36 +244,71 @@ function Invoke-QaConsoleProbe([int]$RunTimeout,[int]$CopyTimeout){
  $p=ConvertFrom-WareProConsoleProbe (Get-Content -LiteralPath $file -Raw) $nonce $runId $Commit $ctx.vmId $ctx.vmAlternativeId
  # Never accept a result from an unsuccessful VIX execution, even if its unique evidence arrived.
  if($null -ne $failed){throw $failed}
- if($p.status -ceq 'Waiting' -and !$script:consoleLoginNoticeSent){$script:consoleLoginNoticeSent=$true;Write-Host "QA-CONSOLE-LOGIN-REQUIRED: actual offline QA guest $VmName is ready but synthetic Administrator is not yet logged in. No host login or security bypass."}
+ if($p.status -ceq 'Waiting' -and !$script:consoleLoginNoticeSent){$script:consoleLoginNoticeSent=$true;if($AllowDisposableQaAutologon){Write-Host "QA-AUTOLOGON-WAITING: exact offline QA guest $VmName; waiting for real one-time console sign-in."}else{Write-Host "QA-CONSOLE-LOGIN-REQUIRED: actual offline QA guest $VmName is ready but synthetic Administrator is not yet logged in. No host login or security bypass."}}
  return $p
 }
-function AwaitInteractiveConsole {
+function Invoke-QaAutologonStep([string]$Step,[string]$Nonce){
+ Vix @('runProgramInGuest',$vmx,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoProfile','-File',"$guestRoot\qa-autologon.ps1",'-Step',$Step,'-ContextPath',"$guestRoot\context.json",'-Nonce',$Nonce) -Guest -TimeoutSeconds 180|Out-Null
+}
+function Start-QaAutologon([string]$Stage){
+ if(!$AllowDisposableQaAutologon -or $Stage -cnotin @('FreshStandalone','ServerSqlBootstrap','HistoricalSqlBootstrap')){throw 'QA autologon is not approved for this reboot'}
+ AssertRestoredVmConfig;$nonce=[guid]::NewGuid().ToString('N');$pub=Join-Path $evidence ("autologon-transport-public-$nonce.json");$cipherPath=Join-Path $evidence ("autologon-transport-cipher-$nonce.bin");$cipher=$null
+ try{
+  Invoke-QaAutologonStep 'Prepare' $nonce;CopyOut "$guestRoot\autologon-transport-$nonce\public.json" $pub
+  $public=Get-Content -LiteralPath $pub -Raw|ConvertFrom-Json;$cipher=Protect-WareProQaAutologonCipher $public $nonce $runId $Commit $ctx.vmId $ctx.vmAlternativeId $VmCredential.Password
+  [IO.File]::WriteAllBytes($cipherPath,$cipher);CopyIn $cipherPath "$guestRoot\autologon-transport-$nonce\cipher.bin"
+  Invoke-QaAutologonStep 'Arm' $nonce;$name="autologon-arm-$nonce.json";$file=Join-Path $evidence $name;CopyOut "$guestRoot\$name" $file
+  $arm=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json;Assert-WareProQaAutologonArm $arm $nonce $runId $Commit $ctx.vmId $ctx.vmAlternativeId
+  return [ordered]@{stage=$Stage;nonce=$nonce;arm=$arm;armReceipt=$name;armSha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant();cleared=$false}
+ }catch{try{Invoke-QaAutologonStep 'Clear' $nonce}catch{};throw}finally{if($cipher){[Array]::Clear($cipher,0,$cipher.Length)};try{foreach($path in @($pub,$cipherPath)){if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -Force}}}catch{try{Invoke-QaAutologonStep 'Clear' $nonce}catch{};throw 'QA autologon transport cleanup failed'}}
+}
+function Clear-QaAutologon($State,$Probe,[switch]$CleanupOnly){
+ if($null -eq $State -or $State.cleared){return}
+ Invoke-QaAutologonStep 'Clear' $State.nonce
+ if($CleanupOnly){return}
+ $name="autologon-clear-$($State.nonce).json";$file=Join-Path $evidence $name;CopyOut "$guestRoot\$name" $file
+ $clear=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json;Assert-WareProQaAutologonClear $clear $State.arm $State.nonce $runId $Commit $ctx.vmId $ctx.vmAlternativeId
+ if(([datetimeoffset]$clear.bootUtc) -ne ([datetimeoffset]$Probe.bootUtc)){throw 'QA console boot changed before autologon cleanup'}
+ $State.cleared=$true;$proof.autologonChecks+=@([ordered]@{stage=$State.stage;nonce=$State.nonce;armReceipt=$State.armReceipt;armSha256=$State.armSha256;clearReceipt=$name;clearSha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()})
+}
+function Wait-QaConsole {
  $script:consoleLoginNoticeSent=$false
- Show-QaConsole
- $probe=Wait-WareProConsoleReadiness -Probe {param($run,$copy) Invoke-QaConsoleProbe $run $copy}
+ if(!$AllowDisposableQaAutologon){Show-QaConsole}
+ return Wait-WareProConsoleReadiness -Probe {param($run,$copy) Invoke-QaConsoleProbe $run $copy}
+}
+function Prove-QaConsole($Probe){
  # The fast probe establishes only a current interactive console. The original exact-artifact
  # verification is still mandatory and separately bounded after login; no cached probe is a gate.
  $ready=GuestStep 'InteractiveReady' -GuestTimeoutSeconds 120 -CopyTimeoutSeconds 60
- if($ready.interactiveUserPresent -isnot [bool] -or !$ready.interactiveUserPresent -or $ready.consoleInteractiveVerified -isnot [bool] -or !$ready.consoleInteractiveVerified -or ([DateTimeOffset]$ready.bootUtc).ToUniversalTime() -ne ([DateTimeOffset]$probe.bootUtc).ToUniversalTime()){throw 'Interactive QA console/boot changed before full artifact verification'}
+ if($ready.interactiveUserPresent -isnot [bool] -or !$ready.interactiveUserPresent -or $ready.consoleInteractiveVerified -isnot [bool] -or !$ready.consoleInteractiveVerified -or ([DateTimeOffset]$ready.bootUtc).ToUniversalTime() -ne ([DateTimeOffset]$Probe.bootUtc).ToUniversalTime()){throw 'Interactive QA console/boot changed before full artifact verification'}
 }
-function ProvisionOfflineSql {
- $sqlProof=GuestStep 'BootstrapSql' -AllowRestart
+function Restart-QaForInteractive([string]$Stage){
+ $state=$null;try{
+  if($AllowDisposableQaAutologon){$state=Start-QaAutologon $Stage}
+  Vix @('reset',$vmx,'soft') -TimeoutSeconds 180|Out-Null;Start-Sleep -Seconds 15;WaitTools
+  $probe=Wait-QaConsole
+  if($null -ne $state){Clear-QaAutologon $state $probe}
+  return $probe
+ }finally{if($null -ne $state -and !$state.cleared){try{Clear-QaAutologon $state $null -CleanupOnly}catch{}}}
+}
+function ProvisionOfflineSql([string]$Stage) {
+ $sqlProof=GuestStep 'BootstrapSql' -AllowRestart;$probe=$null
  if($sqlProof.status -ceq 'RestartRequired'){
   if($sqlProof.sqlInstallerExit -ne 3010 -or $sqlProof.sqlBootstrapRestartRequired -ne $true){throw 'SQL restart request missing actual 3010 proof'}
-  Vix @('reset',$vmx,'soft') -TimeoutSeconds 180|Out-Null;Start-Sleep -Seconds 15;WaitTools
+  $probe=Restart-QaForInteractive $Stage
   $resumed=GuestStep 'SqlBootstrapAfter';if($resumed.rebooted -ne $true -or $resumed.sqlService -cne 'Running' -or $resumed.sqlVersion -notmatch '^16\.') {throw 'Actual offline SQL reboot/ready/version proof missing'}
  }
- AwaitInteractiveConsole
+ if($null -eq $probe){$probe=Wait-QaConsole};Prove-QaConsole $probe
 }
 try{
  $snap=Vix @('listSnapshots',$vmx)
- if(@($snap.Split([char]10)|Where-Object {$_.Trim() -ceq $checkpoint}).Count -ne 1){throw 'Expected unique explicitly approved immutable WarePro-QA-Clean snapshot'}
+ if(@($snap.Split([char]10)|Where-Object {$_.Trim() -ceq $checkpoint}).Count -ne 1){throw 'Expected unique explicitly approved immutable WarePro-QA-Clean-NoAutologon snapshot'}
  $authorizedSnapshot=$true
- RestoreClean -Visible;StagePayload;$identity=GuestStep 'Identity';$proof.actualWindowsGuest=$identity.identityVerified -eq $true;$proof.guestUuid=$identity.guestUuid
+ RestoreClean -Visible:(!$AllowDisposableQaAutologon);StagePayload;$identity=GuestStep 'Identity';$proof.actualWindowsGuest=$identity.identityVerified -eq $true;$proof.guestUuid=$identity.guestUuid
  # Fresh real Full bootstrap from official Microsoft sources, temporary isolated guest NAT only.
  Vix @('connectNamedDevice',$vmx,'ethernet0')|Out-Null
  Start-Sleep -Seconds 15
- try{$standalone=GuestStep 'FreshStandalone' -Interactive -AllowRestart;if($standalone.status -ceq 'RestartRequired'){if($standalone.pendingFullResume -ne $true){throw 'Missing pending resume proof'};Vix @('disconnectNamedDevice',$vmx,'ethernet0')|Out-Null;Vix @('reset',$vmx,'soft') -TimeoutSeconds 180|Out-Null;Start-Sleep -Seconds 15;WaitTools;AwaitInteractiveConsole;Vix @('connectNamedDevice',$vmx,'ethernet0')|Out-Null;Start-Sleep -Seconds 10;$standalone=GuestStep 'ResumeStandalone' -Interactive;if($standalone.resumedFull -ne $true){throw 'Actual Full resume proof missing'}}}finally{Vix @('disconnectNamedDevice',$vmx,'ethernet0')|Out-Null}
+ try{$standalone=GuestStep 'FreshStandalone' -Interactive -AllowRestart;if($standalone.status -ceq 'RestartRequired'){if($standalone.pendingFullResume -ne $true){throw 'Missing pending resume proof'};Vix @('disconnectNamedDevice',$vmx,'ethernet0')|Out-Null;$probe=Restart-QaForInteractive 'FreshStandalone';Prove-QaConsole $probe;Vix @('connectNamedDevice',$vmx,'ethernet0')|Out-Null;Start-Sleep -Seconds 10;$standalone=GuestStep 'ResumeStandalone' -Interactive;if($standalone.resumedFull -ne $true){throw 'Actual Full resume proof missing'}}}finally{Vix @('disconnectNamedDevice',$vmx,'ethernet0')|Out-Null}
  $proof.tests.standaloneRole=$standalone.installerRole -ceq 'standalone' -and $standalone.windowCreated -eq $true
  $uninstalled=GuestStep 'Uninstall';$proof.tests.uninstall=$uninstalled.databaseIntegrity -eq $true
  $client=GuestStep 'Client' -Interactive;$proof.tests.appOnly=$client.installerRole -ceq 'client' -and $client.windowCreated -eq $true
@@ -271,11 +316,11 @@ try{
  Vix @('reset',$vmx,'soft') -TimeoutSeconds 180|Out-Null;Start-Sleep -Seconds 15;WaitTools
  $boot=GuestStep 'RebootProof';$proof.tests.reboot=$boot.rebooted -eq $true
  # Distinct clean server installation with verified offline SQL 2022 fixture.
- RestoreClean -Visible;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
+ RestoreClean -Visible:(!$AllowDisposableQaAutologon);StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql 'ServerSqlBootstrap'
  $server=GuestStep 'FreshServer' -Interactive;$proof.tests.serverRole=$server.installerRole -ceq 'server' -and $server.windowCreated -eq $true
  $proof.tests.freshFull=$proof.tests.standaloneRole -and $proof.tests.serverRole -and $proof.tests.reboot
  # Historical baseline, actual induced installer failure/rollback, then successful upgrade.
- RestoreClean -Visible;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
+ RestoreClean -Visible:(!$AllowDisposableQaAutologon);StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql 'HistoricalSqlBootstrap'
  if($FirstReleaseBootstrap){$oldPrepare=GuestStep 'HistoricalPrepare';if($oldPrepare.historicalSchemaVersion -ne 12 -or $oldPrepare.historicalAppliedByVersion -cne '1.2.0' -or $oldPrepare.databaseIntegrity -ne $true){throw 'Historical exact helper schema proof missing'};$historical=GuestStep 'HistoricalClient' -Interactive;if($historical.historicalInstalledHelperTreeVerified -ne $true -or $historical.historicalInstalledHelperSha256 -cne $ctx.historicalSetupHelperSha256){throw 'Actual historical Client installed helper differs from immutable baseline'}}else{$historical=GuestStep 'Historical' -Interactive}
  $rollback=GuestStep 'ForceRollback' -Interactive;$proof.tests.forcedUpgradeRollback=$rollback.realRollback -eq $true
  $upgraded=GuestStep 'Upgrade' -Interactive;$proof.tests.upgradeFromPrevious=$upgraded.windowCreated -eq $true

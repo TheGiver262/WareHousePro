@@ -1,5 +1,6 @@
 Set-StrictMode -Version Latest
 . "$PSScriptRoot/ManifestSigning.ps1"
+. "$PSScriptRoot/VmQaAutologon.ps1"
 
 # Query the actual engine. Official Inno 6.7.3 ISCC can report PE FileVersion 0.0.0.0.
 # Reject untrusted executable components before executing ISCC.
@@ -186,7 +187,7 @@ function Assert-WareProFinalCleanEvidence($Proof,[string]$Directory,[string]$Com
     if(!(Test-Path -LiteralPath $file -PathType Leaf) -or ((Get-Item -LiteralPath $file).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() -cne $ref.sha256){throw 'Final clean evidence missing, redirected, or digest mismatch.'}
     # Parse the exact known JSON schema without coercing timestamps/booleans or silently accepting duplicate keys.
     $knownStrings=@('status','runId','commit','artifactSha256','vmId','mechanism','completedAtUtc')
-    $knownBooleans=@('identityVerified','nicDisconnected','noWareProApp','noWareProConfig','noSqlExpress','noStagedQaArtifacts','noPendingInstaller')
+    $knownBooleans=@('identityVerified','nicDisconnected','noWareProApp','noWareProConfig','noSqlExpress','noStagedQaArtifacts','noPendingInstaller','noAutologonConfiguration','noAutologonLsaSecret')
     $fields=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal);$doc=$null
     try{
         $doc=[System.Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($file))
@@ -202,12 +203,34 @@ function Assert-WareProFinalCleanEvidence($Proof,[string]$Directory,[string]$Com
     $start=Convert-WareProUtcProofTimestamp $Proof.startedAtUtc 'VM proof start';$finish=Convert-WareProUtcProofTimestamp $Proof.completedAtUtc 'VM proof finish';$actual=Convert-WareProUtcProofTimestamp $fields['completedAtUtc'] 'Final clean receipt completion'
     if($finish -lt $start -or $actual -lt $start -or $actual -gt $finish){throw 'Final clean evidence timestamp outside this VM run.'}
 }
+function Assert-WareProVmAutologonEvidence($Proof,[string]$Directory,$Expected,[string]$VmId,[string]$AltGuid,[string]$Commit,[switch]$AllowDisposableQaAutologon){
+ if($Proof.qaAutologonAllowed -isnot [bool] -or $Proof.qaAutologonAllowed -ne [bool]$AllowDisposableQaAutologon){throw 'QA autologon evidence mode does not match explicit opt-in.'}
+ $records=@($Proof.autologonChecks)
+ if(!$AllowDisposableQaAutologon){if($records.Count -ne 0){throw 'Unapproved QA autologon evidence.'};return}
+ if($records.Count -ne $Expected.Count){throw 'QA autologon evidence count does not match actual reboot requirements.'}
+ $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+ for($i=0;$i -lt $Expected.Count;$i++){
+  $record=$records[$i];$want=$Expected[$i];$keys=@('stage','nonce','armReceipt','armSha256','clearReceipt','clearSha256')
+  if($record -isnot [pscustomobject] -or @($record.PSObject.Properties.Name).Count -ne $keys.Count -or @($record.PSObject.Properties.Name|Where-Object {$_ -cnotin $keys}).Count -or $record.stage -cne $want.stage -or $record.nonce -isnot [string] -or $record.nonce -cnotmatch '^[a-f0-9]{32}$' -or !$seen.Add($record.nonce)){throw 'QA autologon stage/nonce evidence invalid.'}
+  $receipts=@{};foreach($kind in 'arm','clear'){
+   $name="autologon-$kind-$($record.nonce).json";$nameField=$kind+'Receipt';$hashField=$kind+'Sha256';$file=Join-Path $Directory $name
+   if($record.$nameField -cne $name -or $record.$hashField -isnot [string] -or $record.$hashField -cnotmatch '^[a-f0-9]{64}$' -or !(Test-Path -LiteralPath $file -PathType Leaf) -or ((Get-Item -LiteralPath $file).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() -cne $record.$hashField){throw 'QA autologon receipt path or digest invalid.'}
+   # Reject duplicate JSON fields before PowerShell property coercion.
+   $text=[IO.File]::ReadAllText($file);$doc=[System.Text.Json.JsonDocument]::Parse($text);try{$fields=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal);if($doc.RootElement.ValueKind -ne [System.Text.Json.JsonValueKind]::Object){throw 'Invalid QA autologon evidence JSON'};foreach($prop in $doc.RootElement.EnumerateObject()){if(!$fields.Add($prop.Name)){throw 'Duplicate QA autologon evidence field'}}}finally{$doc.Dispose()}
+   $receipts[$kind]=$text|ConvertFrom-Json
+  }
+  Assert-WareProQaAutologonArm $receipts.arm $record.nonce $Proof.runId $Commit $VmId $AltGuid
+  Assert-WareProQaAutologonClear $receipts.clear $receipts.arm $record.nonce $Proof.runId $Commit $VmId $AltGuid
+  if([datetimeoffset]$receipts.clear.bootUtc -ne [datetimeoffset]$want.bootUtc){throw 'QA autologon cleanup does not match full InteractiveReady actual boot.'}
+  $start=Convert-WareProUtcProofTimestamp $Proof.startedAtUtc 'VM proof start';$finish=Convert-WareProUtcProofTimestamp $Proof.completedAtUtc 'VM proof finish';$armed=Convert-WareProUtcProofTimestamp $receipts.arm.completedAtUtc 'QA armed receipt';$cleared=Convert-WareProUtcProofTimestamp $receipts.clear.completedAtUtc 'QA cleared receipt';if($armed -lt $start -or $cleared -lt $armed -or $cleared -gt $finish){throw 'QA autologon receipts outside this VM run.'}
+ }
+}
 function Assert-WareProVmEvidence {
-    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[Parameter(Mandatory)][string]$EvidenceRoot)
+    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[switch]$AllowDisposableQaAutologon,[Parameter(Mandatory)][string]$EvidenceRoot)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
        $Proof.artifactSha256 -cne $Hash -or $Proof.previousInstallerSha256 -cne $PreviousHash -or
        $Proof.vmId -ine $VmId -or $Proof.artifactBytes -ne $ArtifactBytes -or $Proof.previousInstallerBytes -ne $PreviousArtifactBytes -or
-       $Proof.installerAuthenticode -cne $InstallerAuthenticode -or ($Proof.actualWindowsGuest -isnot [bool] -or !$Proof.actualWindowsGuest) -or ($Proof.checkpointRestored -isnot [bool] -or !$Proof.checkpointRestored)){
+       $Proof.checkpointName -cne 'WarePro-QA-Clean-NoAutologon' -or $Proof.installerAuthenticode -cne $InstallerAuthenticode -or ($Proof.actualWindowsGuest -isnot [bool] -or !$Proof.actualWindowsGuest) -or ($Proof.checkpointRestored -isnot [bool] -or !$Proof.checkpointRestored)){
         throw 'VM evidence identity, isolation or rollback checkpoint does not match candidate.'
     }
     if($Proof.bootstrap -isnot [bool] -or $Proof.bootstrap -ne [bool]$FirstReleaseBootstrap){throw 'VM proof bootstrap mode mismatch.'}
@@ -246,8 +269,9 @@ function Assert-WareProVmEvidence {
     $altGuid=$hex.Substring(0,8)+'-'+$hex.Substring(8,4)+'-'+$hex.Substring(12,4)+'-'+$hex.Substring(16,4)+'-'+$hex.Substring(20,12)
     if($Proof.vmAlternativeId -ine $altGuid -or ($Proof.guestUuid -ine $VmId -and $Proof.guestUuid -ine $altGuid)){throw 'VM UUID representation differs.'}
     $oldInstalled=$null
+    $expectedAutologon=[Collections.Generic.List[object]]::new();$offlineBootstrapNumber=0
     for($i=0;$i -lt $expected.Count;$i++){
-        $step=$steps[$i];$name=$expected[$i];$guestStep=if($name -ceq 'RestoredIdentity'){'Identity'}else{$name}
+        $step=$steps[$i];$name=$expected[$i];if($name -ceq 'BootstrapSql'){$offlineBootstrapNumber++};$guestStep=if($name -ceq 'RestoredIdentity'){'Identity'}else{$name}
         $filename='{0:D2}-{1}.json' -f ($i+1),$guestStep
         if($step.step -cne $name -or $step.guestStep -cne $guestStep -or $step.receipt -cne $filename -or $step.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw "VM step mismatch: $name"}
         $path=Join-Path $directory $filename
@@ -261,7 +285,11 @@ function Assert-WareProVmEvidence {
             elseif($r.pendingFullResume -isnot [bool] -or !$r.pendingFullResume){throw 'Missing actual restart pending evidence.'}
             continue
         }
-        if($name -ceq 'InteractiveReady'){if($r.consoleInteractiveVerified -isnot [bool] -or !$r.consoleInteractiveVerified -or $r.interactiveUserPresent -isnot [bool] -or !$r.interactiveUserPresent){throw 'Guest interactive desktop not proven.'};continue}
+        if($name -ceq 'InteractiveReady'){
+            if($r.consoleInteractiveVerified -isnot [bool] -or !$r.consoleInteractiveVerified -or $r.interactiveUserPresent -isnot [bool] -or !$r.interactiveUserPresent){throw 'Guest interactive desktop not proven.'}
+            $bootTime=Convert-WareProUtcProofTimestamp $r.bootUtc 'Actual InteractiveReady boot';$stage=if($i -gt 0 -and $expected[$i-1] -ceq 'FreshStandalone'){'FreshStandalone'}elseif($i -gt 0 -and $expected[$i-1] -ceq 'SqlBootstrapAfter'){if($offlineBootstrapNumber -eq 1){'ServerSqlBootstrap'}elseif($offlineBootstrapNumber -eq 2){'HistoricalSqlBootstrap'}else{throw 'Unexpected offline SQL bootstrap count'}}else{$null}
+            if($stage){$expectedAutologon.Add([pscustomobject]@{stage=$stage;bootUtc=$bootTime})};continue
+        }
         if($name -ceq 'SqlBootstrapAfter'){if($r.rebooted -isnot [bool] -or !$r.rebooted -or $r.sqlService -cne 'Running' -or $r.sqlVersion -notmatch '^16\.' -or [datetimeoffset]$r.bootUtc -le [datetimeoffset]$r.priorBootUtc){throw 'Offline SQL 3010 reboot/ready evidence invalid.'};continue}
         if($name -in @('Identity','RestoredIdentity')){if($r.identityVerified -isnot [bool] -or !$r.identityVerified){throw 'Clean guest identity not proven.'};continue}
         if($name -ceq 'BootstrapSql'){if($r.sqlInstallerExit -ne 0 -or $r.sqlService -cne 'Running' -or $r.sqlVersion -notmatch '^16\.'){throw 'Actual SQL Server 2022 fixture not proven.'};continue}
@@ -288,6 +316,7 @@ function Assert-WareProVmEvidence {
         if($name -ceq 'RebootProof' -and ($r.rebooted -isnot [bool] -or !$r.rebooted)){throw 'Actual reboot not proven.'}
         if($name -ceq 'ResumeStandalone' -and ($r.resumedFull -isnot [bool] -or !$r.resumedFull)){throw 'Actual SQL restart resume not proven.'}
     }
+    Assert-WareProVmAutologonEvidence $Proof $directory $expectedAutologon $VmId $altGuid $Commit -AllowDisposableQaAutologon:$AllowDisposableQaAutologon
 }
 function New-WareProPublicationManifest {
     param($Draft,[datetimeoffset]$PublishedAt)

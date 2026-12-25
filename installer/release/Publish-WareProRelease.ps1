@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9-]+$')][string]$ExpectedGitHubLogin,
     [Parameter(Mandatory)][string]$ConfirmRepository,
     [string]$SignToolPath,
+    [switch]$ApproveQaAutologonEvidence,
     [switch]$ApprovePublish
 )
 Set-StrictMode -Version Latest
@@ -113,7 +114,8 @@ if(!$receipt.bootstrap){
     $null=Assert-WareProManifestArtifact $source (Join-Path $run 'previous-warepro-update.json') (Join-Path $run 'previous-warepro-update.json.sig') $receipt.previousRelease.version $vm.previousInstallerSha256 $previousBytes
 }
 if($receipt.vmId -notmatch '^[a-fA-F0-9-]{36}$'){throw 'Approved VM ID absent in release receipt.'}
-Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit -EvidenceRoot $run
+if($receipt.qaAutologonAllowed -isnot [bool] -or ($receipt.qaAutologonAllowed -and !$ApproveQaAutologonEvidence)){throw 'Publication requires explicit approval of the isolated QA autologon evidence mode.'}
+Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit -AllowDisposableQaAutologon:$receipt.qaAutologonAllowed -EvidenceRoot $run
 $compilerProof=@($receipt.stages.G4.evidence|Where-Object {$_.PSObject.Properties['compilerVersion'] -and $_.PSObject.Properties['probeLog']})
 $compilerLog=Join-Path $run 'inno-compiler-probe.log'
 if($compilerProof.Count -ne 1 -or [version]$compilerProof[0].compilerVersion -lt [version]'6.5.0' -or $compilerProof[0].signature -cne 'Valid' -or
