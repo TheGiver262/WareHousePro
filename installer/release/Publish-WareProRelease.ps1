@@ -152,10 +152,10 @@ Assert-WareProLocalReleaseKey $source
 $manifest=New-WareProPublicationManifest $receipt.manifest ([datetimeoffset]::UtcNow)
 if(!$PSCmdlet.ShouldProcess("$repo release v$version from $head","Create draft, verify its downloaded assets, and publish")){return}
 # Check actual authorized CLI account and public release feed. No token is read, written or displayed.
-$null=Get-Command gh -ErrorAction Stop
+$nativeGh=(Get-Command gh.exe -CommandType Application -ErrorAction Stop).Source
 function Gh {
     param([string[]]$Arguments)
-    $result=& gh @Arguments 2>$null
+    $result=& $nativeGh @Arguments 2>$null
     if($LASTEXITCODE -ne 0){throw "GitHub CLI failed ($($Arguments[0]) $($Arguments[1])). Review account/repo access or draft state."}
     return ($result -join [Environment]::NewLine)
 }
