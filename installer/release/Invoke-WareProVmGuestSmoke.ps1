@@ -26,6 +26,115 @@ $settings=Join-Path $env:ProgramData 'WarePro\Config\warepro.settings.json'
 $setupLog=Join-Path $env:ProgramData 'WarePro\InstallerLogs\setup-helper.log'
 $sql='MSSQL$SQLEXPRESS'
 $markerPath=Join-Path $root 'marker.txt'
+. (Join-Path $root 'payload-tree.ps1')
+$sentinelLeaf="warepro-qa-unmanaged-$runId.txt"
+$sentinel=Join-Path $base $sentinelLeaf
+$credfile=Join-Path $root 'historical-auth.dpapi.xml'
+function Save-HistoricalQaCredential([string]$Secret){
+ if(Test-Path -LiteralPath $credfile){throw 'Unexpected existing historical QA credential.'}
+ $credential=[pscredential]::new('admin',(ConvertTo-SecureString $Secret -AsPlainText -Force))
+ $credential|Export-Clixml -LiteralPath $credfile
+ $acl2=Get-Acl -LiteralPath $credfile;$acl2.SetAccessRuleProtection($true,$false)
+ foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User,[Security.Principal.SecurityIdentifier]::new('S-1-5-18'))){$acl2.SetAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','Allow'))}
+ Set-Acl -LiteralPath $credfile -AclObject $acl2
+}
+function Confirm-HistoricalQaLogin {
+ if(!(Test-Path -LiteralPath $credfile -PathType Leaf)){throw 'Synthetic historical authentication input missing.'}
+ $credential=Import-Clixml -LiteralPath $credfile
+ try{
+  $pw=$credential.GetNetworkCredential().Password
+  VerifyBootstrapAuthentication $pw;AssertCredentialNoLeak $pw
+  if($proof.bootstrapAuthChallenge -ne $true){throw 'Historical installed authentication challenge not proven.'}
+  $proof.historicalBootstrapLogin=$true
+ }finally{$pw=$null;$credential=$null}
+}
+function ConvertTo-QaDigest([byte[]]$Bytes){
+ $s=[Security.Cryptography.SHA256]::Create()
+ try{return [BitConverter]::ToString($s.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant()}finally{$s.Dispose()}
+}
+function Confirm-NoPendingCutover {
+ $dir=Join-Path $env:ProgramData 'WarePro\BinaryCutover'
+ foreach($part in 'journal.json','backup'){
+  if(Test-Path -LiteralPath (Join-Path $dir $part)){throw 'A pending binary recovery journal or backup remains; do not mark release ready.'}
+ }
+ $key='HKLM:\SOFTWARE\WarePro\Installer'
+ if(Test-Path -LiteralPath $key){$pending=(Get-ItemProperty -LiteralPath $key).PSObject.Properties['Pending'];if($pending -and $pending.Value -ne 0){throw 'Incomplete setup/reboot remains pending.'}}
+ $proof.noPendingCutover=$true
+}
+function Get-QaConfigEvidence {
+ return [ordered]@{fileSha256=(FileHash $settings);aclSha256=(ConvertTo-QaDigest ([Text.Encoding]::UTF8.GetBytes((Get-Acl -LiteralPath $settings).Sddl)))}
+}
+function Get-QaArpEvidence([string]$ExpectedVersion,[switch]$Absent){
+ $reg=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64)
+ try{
+  $sub='SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{47F3016C-70E3-4BEE-A4AF-6934F7CB7626}_is1'
+  $key=$reg.OpenSubKey($sub,$false)
+  if($Absent){if($key){$key.Dispose();throw 'WarePro Apps & Features registration remains after uninstall.'};return [ordered]@{present=$false}}
+  if(!$key){throw 'Correct 64-bit WarePro uninstall registration missing.'}
+  try{
+    $version=[string]$key.GetValue('DisplayVersion');$install=[string]$key.GetValue('InstallLocation');$command=[string]$key.GetValue('UninstallString')
+    if($version -cne $ExpectedVersion -or $install.TrimEnd('\') -ine $base.TrimEnd('\') -or $command.Trim('"') -ine (Join-Path $base 'unins000.exe') -or [string]$key.GetValue('Publisher') -cne 'WarePro'){throw 'Apps & Features entry does not target the installed WarePro version.'}
+    $buffer=[IO.MemoryStream]::new();$writer=[IO.BinaryWriter]::new($buffer,[Text.UTF8Encoding]::new($false),$true)
+    try{
+      [string[]]$names=$key.GetValueNames();[Array]::Sort($names,[StringComparer]::Ordinal)
+      foreach($n in $names){
+       $writer.Write($n);$kind=$key.GetValueKind($n);$writer.Write([int]$kind)
+       $v=$key.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+       if($v -is [byte[]]){$writer.Write([int]$v.Length);$writer.Write([byte[]]$v)}
+       elseif($v -is [string[]]){$writer.Write([int]$v.Length);foreach($s in $v){$writer.Write([string]$s)}}
+       elseif($v -is [int]){$writer.Write([int]$v)}elseif($v -is [long]){$writer.Write([long]$v)}
+       elseif($v -is [string]){$writer.Write([string]$v)}else{throw 'Unexpected uninstall registry value kind.'}
+      }
+      $writer.Flush();$fingerprint=ConvertTo-QaDigest $buffer.ToArray()
+    }finally{$writer.Dispose();$buffer.Dispose()}
+    return [ordered]@{present=$true;version=$version;uninstallTargetVerified=$true;valuesSha256=$fingerprint}
+  }finally{$key.Dispose()}
+ }finally{$reg.Dispose()}
+}
+function Get-QaReleaseDatabaseEvidence([string]$Version,[int]$Schema){
+ $c=OpenDb
+ try{
+  $cmd=$c.CreateCommand();$cmd.CommandTimeout=30
+  $cmd.CommandText="SELECT s.Version,s.MinimumClientVersion,s.AppliedByAppVersion,CONVERT(varchar(33),s.UpdatedAt,126),j.Status,j.ExpectedSchema,j.PreparedByVersion,CONVERT(varchar(33),j.PreparedAtUtc,126),CONVERT(varchar(33),j.CompletedAtUtc,126),CONVERT(nvarchar(32),DATABASEPROPERTYEX(DB_NAME(),'Status')),CONVERT(nvarchar(32),DATABASEPROPERTYEX(DB_NAME(),'UserAccess')),CONVERT(nvarchar(32),DATABASEPROPERTYEX(DB_NAME(),'Updateability')) FROM dbo.__WareProSchemaVersion s CROSS JOIN dbo.__WareProUpgradeCutover j WHERE s.Id=1 AND j.Id=1"
+  $r=$cmd.ExecuteReader()
+  try{
+   if(!$r.Read()){throw 'Missing schema or installer journal record.'}
+   $v=[ordered]@{schema=[int]$r[0];minimumClient=[string]$r[1];appliedBy=[string]$r[2];schemaStamp=[string]$r[3];journal=[string]$r[4];journalSchema=[int]$r[5];preparedBy=[string]$r[6];preparedStamp=[string]$r[7];completedStamp=[string]$r[8];dbStatus=[string]$r[9];accessMode=[string]$r[10];updateability=[string]$r[11]}
+   if($r.Read() -or $v.schema -ne $Schema -or $v.journalSchema -ne $Schema -or $v.minimumClient -cne $Version -or $v.appliedBy -cne $Version -or $v.preparedBy -cne $Version -or $v.journal -cne 'Finalized' -or !$v.schemaStamp -or !$v.preparedStamp -or !$v.completedStamp -or $v.dbStatus -cne 'ONLINE' -or $v.accessMode -cne 'MULTI_USER' -or $v.updateability -cne 'READ_WRITE'){throw 'Installed DB metadata, write access or finalized release journal differs from expected release.'}
+   return $v
+  }finally{$r.Dispose()}
+ }finally{$c.Dispose()}
+}
+function Save-HistoricalTreeAnchor {
+ if(Test-Path -LiteralPath $sentinel){throw 'Unexpected preexisting QA sentinel.'}
+ [IO.File]::WriteAllText($sentinel,[guid]::NewGuid().ToString('N'))
+ $tree=Get-WareProFileTree $base
+ $proof.arp=Get-QaArpEvidence $ctx.previousVersion;$proof.config=Get-QaConfigEvidence
+ $proof.databaseRelease=Get-QaReleaseDatabaseEvidence $ctx.previousVersion $ctx.previousSchema
+ $proof.historicalTreeSha256=Get-WareProTreeFingerprint $tree;$proof.historicalTreeCount=$tree.Count
+ $owned=Join-Path $base 'warepro-payload.json'
+ if($ctx.previousVersion -ne '1.2.0'){
+   if(!(Test-Path -LiteralPath $owned -PathType Leaf)){throw 'Missing prior installed product ownership manifest.'}
+   $prior=Get-Content -LiteralPath $owned -Raw|ConvertFrom-Json
+   if($prior.schemaVersion -ne 1 -or $prior.appVersion -cne $ctx.previousVersion){throw 'Invalid prior ownership metadata.'}
+   $priorMap=ConvertFrom-WareProTreeEvidence $prior.files
+   foreach($p in $priorMap.Keys){if(!$tree.ContainsKey($p) -or $tree[$p].bytes -ne $priorMap[$p].bytes -or $tree[$p].sha256 -cne $priorMap[$p].sha256){throw 'Prior QA installer payload differs from pristine ownership manifest.'}}
+   $proof.priorOwnedFiles=@($priorMap.Values)
+ }
+}
+function Confirm-CandidatePayload {
+ $path=Join-Path $base 'warepro-payload.json'
+ if((FileHash $path) -cne $ctx.payloadManifestSha256){throw 'Installed manifest differs from exact G4 compiler input.'}
+ $m=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
+ if($m.schemaVersion -ne 1 -or $m.appVersion -cne $ctx.version){throw 'Installed manifest schema/version mismatch.'}
+ $expected=ConvertFrom-WareProTreeEvidence $m.files
+ $actual=Get-WareProFileTree $base
+ foreach($p in $expected.Keys){
+  if(!$actual.ContainsKey($p) -or $actual[$p].sha256 -cne $expected[$p].sha256 -or $actual[$p].bytes -ne $expected[$p].bytes){throw "Installed candidate input differs from G4: $p"}
+ }
+ $proof.verifiedPayloadManifestSha256=$ctx.payloadManifestSha256;$proof.verifiedPayloadFiles=$expected.Count
+ $proof.treeAfterUpgrade=@($actual.Values)
+}
 function FileHash([string]$path){(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()}
 function AssertArtifact($path,$hash,$bytes){
  if(!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-Item -LiteralPath $path).Length -ne [long]$bytes -or (FileHash $path) -cne $hash){throw 'Guest artifact digest/size mismatch'}
@@ -220,7 +329,7 @@ function ProvisionHistoricalDatabase {
   if((InvokeBounded $helper (@('finalize-database','--app-version','1.2.0','--expected-schema','12')+$common) 300) -ne 0){throw 'Historical exact helper finalize failed'}
   $c=OpenDb;try{$cmd=$c.CreateCommand();$cmd.CommandText="SELECT CAST(Version AS nvarchar(10))+':'+AppliedByAppVersion FROM dbo.__WareProSchemaVersion WHERE Id=1";$schema=[string]$cmd.ExecuteScalar();if($schema -cne '12:1.2.0'){throw 'Historical schema/version mismatch'}}finally{$c.Dispose()}
   CheckDb -CreateMarker;AssertCredentialNoLeak $password
-  $credential=[pscredential]::new('admin',(ConvertTo-SecureString $password -AsPlainText -Force));$credfile=Join-Path $root 'historical-auth.dpapi.xml';$credential|Export-Clixml -LiteralPath $credfile;$acl2=Get-Acl -LiteralPath $credfile;$acl2.SetAccessRuleProtection($true,$false);foreach($sid in @([Security.Principal.WindowsIdentity]::GetCurrent().User,[Security.Principal.SecurityIdentifier]::new('S-1-5-18'))){$acl2.SetAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','Allow'))};Set-Acl -LiteralPath $credfile -AclObject $acl2
+  Save-HistoricalQaCredential $password
   $proof.historicalProvisioning='verified-historical-helper-plus-actual-client';$proof.historicalHelperManifestSha256=$ctx.historicalHelperManifestSha256;$proof.historicalHelperArchiveSha256=$ctx.historicalHelperArchiveSha256;$proof.historicalCompilerLogSha256=$ctx.historicalCompilerLogSha256;$proof.historicalSetupHelperSha256=$hash;$proof.historicalSchemaVersion=12;$proof.historicalAppliedByVersion='1.2.0'
  }finally{if(Test-Path -LiteralPath $secretPath){Remove-Item -LiteralPath $secretPath -Force};$password=$null}
 }
@@ -243,6 +352,7 @@ function RunFull([string]$installer,[bool]$historical,[string]$role,[switch]$All
   if(!$historical -or !$ctx.legacyRoles){$actual=(Get-Content -LiteralPath $settings -Raw|ConvertFrom-Json).deploymentRole;if($actual -ine $role){throw 'Installer actual deployment role differs from requested role'}}
   CheckDb -CreateMarker
   if(!$historical){VerifyBootstrapAuthentication $secret;if($proof.bootstrapAuthChallenge -ne $true){throw 'Actual bootstrap login mandatory password-change challenge not proven'}}
+  if($historical){Save-HistoricalQaCredential $secret;Confirm-HistoricalQaLogin;Save-HistoricalTreeAnchor}
   AssertCredentialNoLeak $secret
  }finally{if(Test-Path -LiteralPath $secretFile){Remove-Item -LiteralPath $secretFile -Force}}
 }
@@ -285,7 +395,7 @@ try{
    AssertRuntime $ctx.previousVersion -Window;if($proof.installedVersion -cne ('1.2.0+'+$ctx.previousBaselineCommit)){throw 'Historical installed PE source commit mismatch'}
    $installedHelperHash=VerifyHistoricalHelperTree (Join-Path $base 'Setup');if($installedHelperHash -cne $ctx.historicalSetupHelperSha256){throw 'Installed historical helper differs from original manifest-proven helper'}
    CheckDb;$proof.historicalProvisioning='verified-historical-helper-plus-actual-client';$proof.historicalInstalledHelperSha256=$installedHelperHash;$proof.historicalInstalledHelperTreeVerified=$true;$proof.installerRole='historical-client'
-   $credfile=Join-Path $root 'historical-auth.dpapi.xml';if(Test-Path -LiteralPath $credfile){try{$historicalCred=Import-Clixml -LiteralPath $credfile;$pw=$historicalCred.GetNetworkCredential().Password;try{VerifyBootstrapAuthentication $pw;$proof.historicalBootstrapLogin=$true}catch{$proof.historicalBootstrapLogin=$false;$proof.historicalBootstrapLoginUnverified=$_.Exception.Message};AssertCredentialNoLeak $pw}finally{$pw=$null;Remove-Item -LiteralPath $credfile -Force}}
+   Confirm-HistoricalQaLogin;Save-HistoricalTreeAnchor
   }
   Historical {AssertFresh -SqlAllowed;RunFull $previous $true 'standalone';$proof.installerRole='historical'}
   CaptureBoot { [IO.File]::WriteAllText((Join-Path $root 'boot-before.txt'),$os.LastBootUpTime.ToUniversalTime().ToString('o'));CheckDb }
@@ -303,33 +413,61 @@ try{
    $locked=Join-Path $base 'WarePro.Core.dll'
    if(!(Test-Path -LiteralPath $locked)){throw 'Cannot create actual controlled file-lock fault'}
    $oldCore=FileHash $locked;$oldApp=FileHash $app
+   $oldAcl=(Get-Acl -LiteralPath $settings).Sddl
+   $oldTree=Get-WareProFileTree $base
+   if(!$oldTree.ContainsKey($sentinelLeaf)){throw 'Historical unmanaged sentinel missing before rollback.'}
    $offset=if(Test-Path -LiteralPath $setupLog){(Get-Content -LiteralPath $setupLog -Raw).Length}else{0}
-   $fh=[IO.File]::Open($locked,'Open','Read','None')
+   $fh=[IO.File]::Open($locked,'Open','Read','Read')
    try{$code=InvokeBounded $candidate @('/VERYSILENT','/SUPPRESSMSGBOXES','/NOCLOSEAPPLICATIONS','/NORESTART','/RESTARTEXITCODE=3010','/TYPE=client','/WAREPROMODE=upgrade',('/LOG="'+$log+'"')) 900}finally{$fh.Dispose()}
    if($code -in @(0,3010)){throw 'Fault injection did not force installer failure'}
    $after=Get-Content -LiteralPath $setupLog -Raw
    if($after.Length -lt $offset){throw 'Setup log rotated unexpectedly'}
    $delta=$after.Substring($offset)
    $prepared=$delta.IndexOf('command=prepare-database exit=0')
-   $rolled=$delta.IndexOf('command=rollback-database exit=0')
+   if($delta.Contains('command=rollback-database exit=')){throw 'Upgrade invoked unbound database rollback.'};$rolled=$delta.IndexOf('command=rollback-database-bound exit=0')
    if($prepared -lt 0 -or $rolled -le $prepared){throw 'Real post-prepare rollback not proven in fresh helper log'}
-   if((FileHash $settings) -cne $before){throw 'Failed upgrade modified settings'}
+   $binaryPrep=$delta.IndexOf('command=prepare-binary-cutover exit=0')
+   $binaryRollback=$delta.IndexOf('command=rollback-binary-cutover exit=0')
+   if($binaryPrep -lt 0 -or $binaryPrep -ge $prepared -or $binaryRollback -le $rolled){throw 'Actual binary + database rollback sequence missing.'}
+   $proof.databaseRollbackCommand='rollback-database-bound';$proof.cutoverExit=[int]$code;$proof.logSequence=@($binaryPrep,$prepared,$rolled,$binaryRollback)
+   if((FileHash $settings) -cne $before -or (Get-Acl -LiteralPath $settings).Sddl -cne $oldAcl){throw 'Failed upgrade modified settings or its ACL.'}
+   Confirm-NoPendingCutover
+   $proof.settingsAclPreserved=$true;$proof.arp=Get-QaArpEvidence $ctx.previousVersion;$proof.config=Get-QaConfigEvidence
+   $proof.databaseRelease=Get-QaReleaseDatabaseEvidence $ctx.previousVersion $ctx.previousSchema
+   $newTree=Get-WareProFileTree $base
+   Assert-WareProFileTreeEqual $oldTree $newTree
+   $proof.treeBefore=@($oldTree.Values);$proof.treeAfter=@($newTree.Values)
    if((FileHash $locked) -cne $oldCore -or (FileHash $app) -cne $oldApp){throw 'Failed upgrade failed to restore exact historical app/Core files'};$proof.historicalCoreSha256=$oldCore;$proof.historicalAppSha256=$oldApp;$proof.historicalFingerprintsRestored=$true
-   AssertRuntime $ctx.previousVersion -Window;CheckDb;$proof.realRollback=$true
+   AssertRuntime $ctx.previousVersion -Window;CheckDb
+   try{Confirm-HistoricalQaLogin}finally{if(Test-Path -LiteralPath $credfile){Remove-Item -LiteralPath $credfile -Force}}
+   $proof.realRollback=$true
   }
   Upgrade {
    AssertRuntime $ctx.previousVersion
-   $before=FileHash $settings
+   $before=FileHash $settings;$offset=(Get-Content -LiteralPath $setupLog -Raw).Length
    $code=InvokeBounded $candidate @('/VERYSILENT','/SUPPRESSMSGBOXES','/CLOSEAPPLICATIONS','/NORESTART','/RESTARTEXITCODE=3010','/TYPE=client','/WAREPROMODE=upgrade',('/LOG="'+$log+'"'))
    if($code -ne 0){throw "Upgrade failed exit $code"}
    if((FileHash $settings) -cne $before){throw 'Upgrade modified settings'}
-   AssertRuntime $ctx.version -Window;CheckDb
+   $newLog=Get-Content -LiteralPath $setupLog -Raw;if($newLog.Length -le $offset){throw 'No fresh positive-cutover log.'}
+   $delta=$newLog.Substring($offset);$last=-1;$positions=@()
+   foreach($command in 'prepare-binary-cutover','prepare-database','verify-binary-cutover','finalize-database','finalize-binary-cutover'){
+    $pos=$delta.IndexOf("command=$command exit=0");if($pos -le $last){throw "Missing or unordered successful cutover phase: $command"};$positions+=$pos;$last=$pos
+   }
+   $proof.logSequence=$positions;Confirm-NoPendingCutover
+   AssertRuntime $ctx.version -Window;CheckDb;Confirm-CandidatePayload
+   $proof.arp=Get-QaArpEvidence $ctx.version;$proof.config=Get-QaConfigEvidence
+   $proof.databaseRelease=Get-QaReleaseDatabaseEvidence $ctx.version $ctx.candidateSchema
+   if(!(Test-Path -LiteralPath $sentinel -PathType Leaf)){throw 'Upgrade removed unmanaged data.'};$proof.unmanagedSentinelSha256=FileHash $sentinel
   }
   Uninstall {
    $uninstaller=Join-Path $base 'unins000.exe';if(!(Test-Path -LiteralPath $uninstaller)){throw 'Actual uninstaller absent'}
-   $before=FileHash $settings
+   $before=Get-QaConfigEvidence;$hadSentinel=Test-Path -LiteralPath $sentinel -PathType Leaf
+   $null=Get-QaArpEvidence $ctx.version
    $code=InvokeBounded $uninstaller @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/RESTARTEXITCODE=3010',('/LOG="'+$log+'"'))
-   if($code -ne 0 -or (Test-Path -LiteralPath $app) -or (FileHash $settings) -cne $before){throw 'Uninstall failed or deleted protected configuration'}
+   $proof.config=Get-QaConfigEvidence;$proof.arp=Get-QaArpEvidence $ctx.version -Absent
+   if($code -ne 0 -or (Test-Path -LiteralPath $app) -or $proof.config.fileSha256 -cne $before.fileSha256 -or $proof.config.aclSha256 -cne $before.aclSha256){throw 'Uninstall failed or changed protected configuration/ACL.'}
+   if($hadSentinel){$proof.unmanagedSentinelSha256=FileHash $sentinel}
+   $proof.databaseRelease=Get-QaReleaseDatabaseEvidence $ctx.version $ctx.candidateSchema
    if((Get-Service -Name $sql).Status -ne 'Running'){throw 'Uninstall removed shared SQL service'}
    CheckDb
   }

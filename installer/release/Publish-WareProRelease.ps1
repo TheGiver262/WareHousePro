@@ -109,13 +109,16 @@ if($receipt.bootstrap){
     & git -C $source merge-base --is-ancestor $baselineCommit $head *> $null
     if($LASTEXITCODE -ne 0){throw 'Bootstrap source is not ancestor.'}
 }
+$qaPriorSchema=12
 if(!$receipt.bootstrap){
     $previousBytes=$receipt.previousRelease.bytes
-    $null=Assert-WareProManifestArtifact $source (Join-Path $run 'previous-warepro-update.json') (Join-Path $run 'previous-warepro-update.json.sig') $receipt.previousRelease.version $vm.previousInstallerSha256 $previousBytes
+    $priorSigned=Assert-WareProManifestArtifact $source (Join-Path $run 'previous-warepro-update.json') (Join-Path $run 'previous-warepro-update.json.sig') $receipt.previousRelease.version $vm.previousInstallerSha256 $previousBytes
+    $qaPriorSchema=[int]$priorSigned.maximumSchemaVersion
 }
 if($receipt.vmId -notmatch '^[a-fA-F0-9-]{36}$'){throw 'Approved VM ID absent in release receipt.'}
 if($receipt.qaAutologonAllowed -isnot [bool] -or ($receipt.qaAutologonAllowed -and !$ApproveQaAutologonEvidence)){throw 'Publication requires explicit approval of the isolated QA autologon evidence mode.'}
-Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit -AllowDisposableQaAutologon:$receipt.qaAutologonAllowed -EvidenceRoot $run
+Assert-WareProG4PayloadBinding $receipt.artifact $run $version
+Assert-WareProVmEvidence $vm $head $version $hash $vm.previousInstallerSha256 $receipt.vmId $size $previousBytes $receipt.artifact.authenticode -PreviousSchema $qaPriorSchema -FirstReleaseBootstrap:$receipt.bootstrap -PreviousBaselineCommit $baselineCommit -AllowDisposableQaAutologon:$receipt.qaAutologonAllowed -EvidenceRoot $run
 $compilerProof=@($receipt.stages.G4.evidence|Where-Object {$_.PSObject.Properties['compilerVersion'] -and $_.PSObject.Properties['probeLog']})
 $compilerLog=Join-Path $run 'inno-compiler-probe.log'
 if($compilerProof.Count -ne 1 -or [version]$compilerProof[0].compilerVersion -lt [version]'6.5.0' -or $compilerProof[0].signature -cne 'Valid' -or

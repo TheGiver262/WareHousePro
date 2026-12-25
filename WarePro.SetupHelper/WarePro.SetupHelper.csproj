@@ -21,4 +21,5 @@
     <PackageReference Include="BCrypt.Net-Next" Version="4.1.0" />
   </ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="WarePro.SetupHelper.SqlRegressionTests" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Resources\legacy-1.2.0-payload.json" LogicalName="WarePro.SetupHelper.Resources.Legacy120Payload.json" /></ItemGroup>
 </Project>

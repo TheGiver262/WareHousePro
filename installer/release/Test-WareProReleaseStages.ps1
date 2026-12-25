@@ -84,3 +84,4 @@ try{
 & "$PSScriptRoot/Test-WareProVmConsoleWait.ps1"
 & "$PSScriptRoot/Test-WareProQaAutologon.ps1"
 & "$PSScriptRoot/Test-WareProSqlReadiness.ps1"
+& "$PSScriptRoot/Test-WareProPayloadManifest.ps1"

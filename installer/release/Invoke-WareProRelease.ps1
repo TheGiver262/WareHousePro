@@ -264,9 +264,14 @@ $actions.G4={
     if($appPin -cne $thumb){throw 'Published application Authenticode pin does not match approved configuration.'}
     $spki=Assert-WareProCompiledPublicKey $source $appAssembly
     [ordered]@{payload='WarePro.dll';publisherPin=$appPin;manifestPublicKeySha256=$spki;sha256=(Get-FileHash -LiteralPath $appAssembly).Hash.ToLowerInvariant()}
-    LocalCommand $iscc @("/O$run","/DMyAppVersion=$($receipt.version)","/DPublishDir=$($state.publishApp)","/DSetupHelperDir=$($state.publishHelper)",(Join-Path $source 'installer/WarePro.iss')) 'g4-compile'
+    $inputManifest=Join-Path $run 'warepro-payload.json'
+    $manifestArgs=@{AppDirectory=$state.publishApp;HelperDirectory=$state.publishHelper;AppVersion=$receipt.version}
+    $manifestProof=& "$PSScriptRoot/New-WareProPayloadManifest.ps1" @manifestArgs -OutputFile $inputManifest
+    LocalCommand $iscc @("/O$run","/DPayloadManifest=$inputManifest","/DMyAppVersion=$($receipt.version)","/DPublishDir=$($state.publishApp)","/DSetupHelperDir=$($state.publishHelper)",(Join-Path $source 'installer/WarePro.iss')) 'g4-compile'
     $state.installer=Join-Path $run 'WarePro-Setup.exe'
     if(!(Test-Path -LiteralPath $state.installer)){throw 'Installer output absent.'}
+    $readback=& "$PSScriptRoot/New-WareProPayloadManifest.ps1" @manifestArgs -OutputFile (Join-Path $run 'warepro-payload-after-compile.json')
+    if($readback.sha256 -cne $manifestProof.sha256 -or (Get-FileHash -LiteralPath $inputManifest).Hash.ToLowerInvariant() -cne $manifestProof.sha256){throw 'Inno payload inputs changed during compilation.'}
     $actual=[version](Get-Item -LiteralPath $state.installer).VersionInfo.ProductVersion
     if($actual.ToString(3) -ne $receipt.version -or $actual.Revision -gt 0){throw 'Installer version does not match source.'}
     if($authenticode){
@@ -280,7 +285,7 @@ $actions.G4={
         Move-Item -LiteralPath $state.installer -Destination $devPath
         $state.installer=$devPath
     }
-    $receipt.artifact=[ordered]@{file=([IO.Path]::GetFileName($state.installer));version=$receipt.version;bytes=(Get-Item $state.installer).Length;sha256=(Get-FileHash $state.installer).Hash.ToLowerInvariant();signed=[bool]$authenticode;authenticode=$(if($authenticode){'Valid'}else{'NotSigned'});publisherThumbprint='';timestampThumbprint='';devOnly=($Mode -eq 'Qa')}
+    $receipt.artifact=[ordered]@{payloadManifestSha256=$manifestProof.sha256;payloadFileCount=$manifestProof.files;file=([IO.Path]::GetFileName($state.installer));version=$receipt.version;bytes=(Get-Item $state.installer).Length;sha256=(Get-FileHash $state.installer).Hash.ToLowerInvariant();signed=[bool]$authenticode;authenticode=$(if($authenticode){'Valid'}else{'NotSigned'});publisherThumbprint='';timestampThumbprint='';devOnly=($Mode -eq 'Qa')}
     if($authenticode){$receipt.artifact.publisherThumbprint=$sig.SignerCertificate.Thumbprint; $receipt.artifact.timestampThumbprint=$sig.TimeStamperCertificate.Thumbprint}
     if($Mode -eq 'ReleasePrep'){
         if(!$ReleaseNotesFile -or !(Test-Path -LiteralPath $ReleaseNotesFile)){Stop-WareProBlocked 'Approved release notes required to draft the manifest.'}
@@ -351,13 +356,15 @@ $actions.G5={
     if(Test-Path -LiteralPath (Join-Path $run 'vm-smoke.json')){throw 'Refusing stale VM proof.'}
     # Credentials are PSCredential in this process; the isolated VMware VIX guest runner uses its synthetic QA account transiently in vmrun arguments. Never serialize credentials to receipts or use real accounts.
     $oldSize=(Get-Item -LiteralPath $oldInstaller).Length
+    Assert-WareProG4PayloadBinding $receipt.artifact $run $receipt.version
     $receipt.vmId=([guid]$VmId).ToString()
     $historicalArgs=@{}
+    $qaPriorSchema=if($FirstReleaseBootstrap){12}else{[int]$oldManifest.maximumSchemaVersion}
     if($FirstReleaseBootstrap){$historicalArgs=@{HistoricalBaselineReceiptPath=$PreviousBaselineReceiptPath;HistoricalPayloadManifestPath=$HistoricalPayloadManifestPath;HistoricalHelperDirectory=$HistoricalHelperDirectory;HistoricalCompilerLogPath=$HistoricalCompilerLogPath}}
-    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowQaMicrosoftSqlDownload:$AllowQaMicrosoftSqlDownload -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -SqlMediaPath $SqlMediaPath @historicalArgs | Out-Null
+    & $runner -VmName $VmName -VmPath $VmPath -VmId ([guid]$VmId) -VmCredential $VmCredential -InstallerPath $state.installer -PreviousInstallerPath $oldInstaller -ExpectedInstallerSha256 $hash -ExpectedPayloadManifestSha256 $receipt.artifact.payloadManifestSha256 -PreviousSchema $qaPriorSchema -CandidateSchema $receipt.manifest.maximumSchemaVersion -ExpectedPreviousInstallerSha256 $oldHash -InstallerAuthenticode $receipt.artifact.authenticode -OutputDirectory $run -Commit $receipt.sourceCommit -Version $receipt.version -ConfirmDisposableVm -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowQaMicrosoftSqlDownload:$AllowQaMicrosoftSqlDownload -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -SqlMediaPath $SqlMediaPath @historicalArgs | Out-Null
     $vmEvidence=Join-Path $run 'vm-smoke.json'
     $proof=Get-Content -LiteralPath $vmEvidence -Raw|ConvertFrom-Json
-    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -EvidenceRoot $run
+    Assert-WareProVmEvidence $proof $receipt.sourceCommit $receipt.version $hash $oldHash $VmId $size $oldSize $receipt.artifact.authenticode -PreviousSchema $qaPriorSchema -FirstReleaseBootstrap:$FirstReleaseBootstrap -PreviousBaselineCommit $PreviousBaselineCommit -AllowDisposableQaAutologon:$AllowDisposableQaAutologon -EvidenceRoot $run
     if((Get-FileHash -LiteralPath $state.installer).Hash.ToLowerInvariant() -cne $hash){throw 'Installer changed during VM rehearsal.'}
     [ordered]@{vmEvidence='vm-smoke.json';sha256=(Get-FileHash -LiteralPath $vmEvidence).Hash.ToLowerInvariant()}
 }

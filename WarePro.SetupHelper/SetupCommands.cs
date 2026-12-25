@@ -76,6 +76,12 @@ public interface ISetupProbe
         Task.FromResult(new SetupProbeResult(SetupExitCode.MigrationFailed, "Database finalize is not available."));
     Task<SetupProbeResult> RollbackDatabaseAsync(string configPath, Version appVersion, int expectedSchema, CancellationToken cancellationToken) =>
         Task.FromResult(new SetupProbeResult(SetupExitCode.MigrationFailed, "Database rollback is not available."));
+    Task<SetupProbeResult> RollbackDatabaseForBinaryAsync(string configPath, Version appVersion, int expectedSchema, CancellationToken cancellationToken) =>
+        Task.FromResult(new SetupProbeResult(SetupExitCode.ValidationFailed, "Matching database rollback cannot be proven."));
+    Task<SetupProbeResult> AssertDatabaseFinalizedForBinaryAsync(string configPath, Version appVersion, int expectedSchema, CancellationToken cancellationToken) =>
+        Task.FromResult(new SetupProbeResult(SetupExitCode.ValidationFailed, "Matching database finalization cannot be proven."));
+    Task<BinaryDatabaseState> ReadBinaryDatabaseStateAsync(string configPath, CancellationToken cancellationToken) =>
+        Task.FromException<BinaryDatabaseState>(new InvalidOperationException("Binary database identity probe unavailable."));
 }
 
 public interface ISetupConfigWriter
@@ -136,8 +142,67 @@ public sealed class SetupCommands
             "backup-database" => await BackupDatabaseAsync(arguments, cancellationToken),
             "upgrade-database" or "prepare-database" or "finalize-database" or "rollback-database" =>
                 await DatabaseCutoverAsync(arguments, cancellationToken),
+            "check-binary-cutover" or "prepare-binary-cutover" or "verify-binary-cutover" or "rollback-database-bound" or "rollback-binary-cutover" or "finalize-binary-cutover" =>
+                await BinaryCutoverAsync(arguments, cancellationToken),
             _ => Invalid("Unknown command.")
         };
+    }
+
+    private async Task<SetupExecutionResult> BinaryCutoverAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
+    {
+        if (!TryParseOptions(arguments, ["--install-root", "--manifest", "--app-version", "--expected-schema", "--log"], out var options, out var error) ||
+            !Required(options, "--install-root", out var root) || !Required(options, "--app-version", out var appVersionText) ||
+            !Version.TryParse(appVersionText, out var appVersion) || !Required(options, "--expected-schema", out var schemaText) ||
+            !int.TryParse(schemaText, out var schema) || schema < 1)
+            return Invalid(error ?? "Binary cutover requires install root, app version and schema.");
+        try
+        {
+            var binary = BinaryCutover.ForInstalledApplication(root, appVersion.ToString(3));
+            switch (arguments[0].ToLowerInvariant())
+            {
+                case "check-binary-cutover":
+                    binary.CheckNoPendingRecovery();
+                    break;
+                case "prepare-binary-cutover":
+                    if (!Required(options, "--manifest", out var manifest)) return Invalid("Embedded payload manifest is required.");
+                    var configHash = binary.CaptureConfigHash();
+                    var prior = await _probe.ReadBinaryDatabaseStateAsync(_defaultConfigPath(), cancellationToken);
+                    binary.Prepare(manifest, prior, configHash);
+                    break;
+                case "verify-binary-cutover":
+                    binary.VerifyInstalled();
+                    break;
+                case "rollback-database-bound":
+                case "rollback-binary-cutover":
+                    var rolledBack = await binary.BoundDatabaseOperationAsync(arguments[0].ToLowerInvariant(), async previous =>
+                    {
+                        var current = await _probe.ReadBinaryDatabaseStateAsync(_defaultConfigPath(), cancellationToken);
+                        if (!previous.SameTarget(current)) return new SetupProbeResult(SetupExitCode.ValidationFailed, "Binary recovery target database does not match captured identity.");
+                        var result = await _probe.RollbackDatabaseForBinaryAsync(_defaultConfigPath(), appVersion, schema, cancellationToken);
+                        if (result.ExitCode != SetupExitCode.Success) return result;
+                        var restored = await _probe.ReadBinaryDatabaseStateAsync(_defaultConfigPath(), cancellationToken);
+                        if (!previous.SamePrior(restored)) return new SetupProbeResult(SetupExitCode.ValidationFailed, "Database rollback did not restore exact prior metadata and writable access.");
+                        return result;
+                    });
+                    if (rolledBack.ExitCode != SetupExitCode.Success) return FromProbe(rolledBack);
+                    break;
+                case "finalize-binary-cutover":
+                    var finalized = await binary.BoundDatabaseOperationAsync("finalize-binary-cutover", async previous =>
+                    {
+                        var actual = await _probe.ReadBinaryDatabaseStateAsync(_defaultConfigPath(), cancellationToken);
+                        if (!previous.SameTarget(actual) || !actual.Ready || actual.Schema != schema || actual.MinimumClientVersion != appVersion.ToString(3) || actual.AppliedByAppVersion != appVersion.ToString(3))
+                            return new SetupProbeResult(SetupExitCode.ValidationFailed, "Database finalization does not match exact target and release metadata.");
+                        return await _probe.AssertDatabaseFinalizedForBinaryAsync(_defaultConfigPath(), appVersion, schema, cancellationToken);
+                    });
+                    if (finalized.ExitCode != SetupExitCode.Success) return FromProbe(finalized);
+                    break;
+            }
+            return Result(SetupExitCode.Success, "Binary cutover command completed.");
+        }
+        catch (Exception ex)
+        {
+            return Result(SetupExitCode.ValidationFailed, "Binary cutover failed. Preserve protected recovery data; do not restore old binaries unless matching database rollback is proven.", detail: ex.Message);
+        }
     }
 
     // hàm này chỉ lấy option phụ như --log; validation đầy đủ vẫn nằm trong TryParseOptions.
@@ -699,6 +764,19 @@ public sealed class SqlSetupProbe : ISetupProbe
             connectionString => DatabaseUpgradeRunner.RollbackAsync(
                 connectionString, appVersion, expectedSchema, cancellationToken));
 
+    public Task<SetupProbeResult> RollbackDatabaseForBinaryAsync(string configPath, Version appVersion, int expectedSchema, CancellationToken cancellationToken) =>
+        RunCutoverAsync(configPath, connectionString => DatabaseUpgradeRunner.RollbackAsync(connectionString, appVersion, expectedSchema, cancellationToken, requireNotFinalized: true));
+
+    public Task<SetupProbeResult> AssertDatabaseFinalizedForBinaryAsync(string configPath, Version appVersion, int expectedSchema, CancellationToken cancellationToken) =>
+        RunCutoverAsync(configPath, connectionString => DatabaseUpgradeRunner.AssertFinalizedForBinaryAsync(connectionString, appVersion, expectedSchema, cancellationToken));
+
+    public async Task<BinaryDatabaseState> ReadBinaryDatabaseStateAsync(string configPath, CancellationToken cancellationToken)
+    {
+        var settings = new WareProSettingsStore(configPath).Load() ?? throw new InvalidOperationException("Configuration is invalid.");
+        var connectionString = new ConnectionStringFactory(new SqlCredentialStore(), () => null, () => settings).Resolve(settings);
+        return await DatabaseUpgradeRunner.ReadBinaryDatabaseStateAsync(connectionString, cancellationToken);
+    }
+
     private static async Task<SetupProbeResult> RunCutoverAsync(
         string configPath,
         Func<string, Task> operation)
@@ -1122,7 +1200,8 @@ internal static class DatabaseUpgradeRunner
         string connectionString,
         Version appVersion,
         int expectedSchema,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool requireNotFinalized = false)
     {
         ValidateRelease(appVersion, expectedSchema);
         string? backupPath = null;
@@ -1130,6 +1209,8 @@ internal static class DatabaseUpgradeRunner
         try
         {
             await using var target = await OpenExistingConnectionAsync(connectionString, cancellationToken);
+            if (target is null && requireNotFinalized)
+                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Existing database missing; binary rollback cannot be proven safe.");
             if (target is null)
                 return;
             await SetMaintenanceContextAsync(target, cancellationToken);
@@ -1137,6 +1218,16 @@ internal static class DatabaseUpgradeRunner
             // Only an unfinished, matching journal owns a rollback. An earlier successful release
             // can still contain a backup path or a CreatedDatabase flag; neither is permission to act.
             var receipt = await ReadCutoverAsync(target, cancellationToken);
+            if (requireNotFinalized && receipt is { Status: "Finalized" } && receipt.PreparedByVersion == appVersion.ToString(3) && receipt.ExpectedSchema == expectedSchema)
+                throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Matching database cutover already finalized; old binaries must not be restored.");
+            if (requireNotFinalized && (receipt is null || receipt.Status == "Finalized"))
+            {
+                // No matching pending journal: prove the currently accessible DB still has older client metadata.
+                var minimum = Convert.ToString(await ExecuteScalarAsync(target, "SELECT MinimumClientVersion FROM dbo.__WareProSchemaVersion WHERE Id=1;", cancellationToken));
+                var applied = Convert.ToString(await ExecuteScalarAsync(target, "SELECT AppliedByAppVersion FROM dbo.__WareProSchemaVersion WHERE Id=1;", cancellationToken));
+                if (!Version.TryParse(minimum, out var minVersion) || !Version.TryParse(applied, out var appliedVersion) || minVersion >= appVersion || appliedVersion >= appVersion)
+                    throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Database metadata does not prove an older compatible release; binary rollback blocked.");
+            }
             if (receipt is null || receipt.Status == "Finalized")
                 return;
             if (receipt.Status is not ("Preparing" or "Prepared") ||
@@ -1151,6 +1242,7 @@ internal static class DatabaseUpgradeRunner
         }
         catch (SqlException ex) when (ex.Number == 4060)
         {
+            if (requireNotFinalized) throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Existing database unavailable; binary rollback cannot be proven safe.", ex);
             // A previous rollback may already have removed an installer-created database.
             return;
         }
@@ -1161,6 +1253,38 @@ internal static class DatabaseUpgradeRunner
             await DropDatabaseAsync(connectionString, cancellationToken);
         else
             await SetDatabaseAccessAsync(connectionString, restricted: false, cancellationToken);
+    }
+
+    public static async Task AssertFinalizedForBinaryAsync(string connectionString, Version appVersion, int expectedSchema, CancellationToken cancellationToken)
+    {
+        ValidateRelease(appVersion, expectedSchema);
+        await using var target = await OpenExistingConnectionAsync(connectionString, cancellationToken);
+        if (target is null) throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Existing database missing; binary commit blocked.");
+        var receipt = await ReadCutoverAsync(target, cancellationToken);
+        if (receipt is null || receipt.Status != "Finalized" || receipt.PreparedByVersion != appVersion.ToString(3) || receipt.ExpectedSchema != expectedSchema ||
+            !string.Equals(Convert.ToString(await ExecuteScalarAsync(target, "SELECT CONVERT(nvarchar(32), DATABASEPROPERTYEX(DB_NAME(), 'UserAccess'));", cancellationToken)), "MULTI_USER", StringComparison.OrdinalIgnoreCase))
+            throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Matching finalized accessible database not proven; retain binary backup.");
+        await ValidateAsync(target, expectedSchema, cancellationToken);
+    }
+
+    public static async Task<BinaryDatabaseState> ReadBinaryDatabaseStateAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        await using var target = await OpenExistingConnectionAsync(connectionString, cancellationToken);
+        if (target is null) throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Existing WarePro database missing.");
+        await using var cmd = target.CreateCommand();
+        cmd.CommandText = """
+            SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME(), s.Version,
+                   s.MinimumClientVersion, s.AppliedByAppVersion, d.state_desc, d.user_access_desc, d.is_read_only
+            FROM dbo.__WareProSchemaVersion AS s CROSS JOIN sys.databases AS d
+            WHERE d.database_id = DB_ID() AND s.Id = 1 AND EXISTS
+                (SELECT 1 FROM dbo.__WareProDatabaseIdentity WHERE Id=1
+                 AND ProductId='F65EAB95-A3F8-4D8D-9AF5-4839FCA38E21' AND ProductName=N'WarePro');
+            """;
+        await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Owned WarePro database metadata missing.");
+        var state = new BinaryDatabaseState(reader.GetString(0), reader.GetString(1), reader.GetInt32(2), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetBoolean(7));
+        if (await reader.ReadAsync(cancellationToken) || !Version.TryParse(state.MinimumClientVersion, out _) || !Version.TryParse(state.AppliedByAppVersion, out _)) throw new DatabaseUpgradeException(SetupExitCode.ValidationFailed, "Invalid WarePro database identity metadata.");
+        return state;
     }
     private enum DatabaseClassification
     {

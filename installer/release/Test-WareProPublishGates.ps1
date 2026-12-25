@@ -47,6 +47,30 @@ function Write-SyntheticFinalClean($fixture,[string]$directory){
 }
 function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames){
     $fixture.steps=@()
+    $marker="warepro-qa-unmanaged-$($fixture.runId).txt"
+    $hist=[Collections.Generic.SortedDictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach($path in 'WarePro.exe','WarePro.dll','WarePro.Core.dll','coreclr.dll','hostfxr.dll','hostpolicy.dll','Setup/WarePro.SetupHelper.exe','unins000.exe','unins000.dat',$marker){
+        $sha=switch($path){'WarePro.exe'{'d'*64};'WarePro.Core.dll'{'e'*64};default{'7'*64}}
+        $bytes=12
+        if($fixture.bootstrap -and $path -ceq 'Setup/WarePro.SetupHelper.exe'){$sha=$fixture.historicalEvidence.setupHelperSha256;$bytes=(Get-Item -LiteralPath $fakeHelper).Length}
+        $hist.Add($path,[ordered]@{path=$path;bytes=$bytes;sha256=$sha})
+    }
+    $legacy=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../WarePro.SetupHelper/Resources/legacy-1.2.0-payload.json') -Raw|ConvertFrom-Json
+    $hist['WarePro.exe'].sha256=$legacy.appSha256
+    $represented=if($fixture.bootstrap){$legacy.files}else{@($legacy.files|Where-Object {$hist.ContainsKey($_.path) -or $_.path -in 'Microsoft.VisualBasic.Forms.dll','Accessibility.dll','Azure.Core.dll'})}
+    foreach($entry in $represented){$hist[$entry.path]=[ordered]@{path=$entry.path;bytes=$entry.bytes;sha256=$entry.sha256}}
+    if($fixture.bootstrap){$hist['Setup/WarePro.SetupHelper.exe'].sha256=$fixture.historicalEvidence.setupHelperSha256;$hist['Setup/WarePro.SetupHelper.exe'].bytes=(Get-Item -LiteralPath $fakeHelper).Length}
+    else{$hist['Microsoft.VisualBasic.Forms.dll'].sha256='0'*64} # User-modified obsolete file is preserved in ordinary upgrades.
+    $inputPath=Join-Path $vmFixture 'warepro-payload.json'
+    if(!(Test-Path -LiteralPath $inputPath)){
+        [ordered]@{schemaVersion=1;appVersion='1.2.1';files=@($hist['Setup/WarePro.SetupHelper.exe'],$hist['WarePro.Core.dll'],$hist['WarePro.exe'])}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $inputPath
+    }
+    $g4=Get-WareProG4PayloadEvidence $vmFixture '1.2.1'
+    $installed=[Collections.Generic.SortedDictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach($p in $hist.Keys){$installed.Add($p,$hist[$p])}
+    foreach($entry in $represented){if($entry.sha256 -ceq $hist[$entry.path].sha256){[void]$installed.Remove($entry.path)}}
+    foreach($p in $g4.tree.Keys){$installed[$p]=$g4.tree[$p]}
+    $installed.Add('warepro-payload.json',[ordered]@{path='warepro-payload.json';sha256=$g4.sha256;bytes=(Get-Item -LiteralPath $inputPath).Length})
     for($i=0;$i -lt $stepNames.Count;$i++){
         $name=$stepNames[$i];$guestStep=if($name -eq 'RestoredIdentity'){'Identity'}else{$name}
         $guestVersion=if($name -in @('Historical','HistoricalClient','ForceRollback')){'1.2.0+'+$commit}else{'1.2.1+'+$commit}
@@ -54,6 +78,19 @@ function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames
         $restart=($i+1 -lt $stepNames.Count -and (($name -eq 'FreshStandalone' -and $stepNames[$i+1] -eq 'InteractiveReady') -or ($name -eq 'BootstrapSql' -and $stepNames[$i+1] -eq 'SqlBootstrapAfter')))
         $status=if($restart){'RestartRequired'}else{'Passed'};$sqlExit=if($restart -and $name -eq 'BootstrapSql'){3010}else{0}
         $receipt=[ordered]@{runId=$fixture.runId;commit=$commit;previousInstallerSha256=$oldHash;artifactBytes=123;previousInstallerBytes=99;installerRole=$role;status=$status;step=$guestStep;guest='WAREPRO-QA';guestUuid=$vmId;guestOs='Windows Server 2022';artifactSha256=$hash;databaseIntegrity=$true;installedVersion=$guestVersion;credentialsNotLeaked=$true;bootstrapAuthChallenge=$true;callerSecretFileUnchanged=$true;windowCreated=$true;identityVerified=$true;sqlVersion='16.0.1000.6';sqlService='Running';sqlInstallerExit=$sqlExit;sqlBootstrapRestartRequired=$restart;pendingFullResume=$restart;resumedFull=$true;consoleInteractiveVerified=$true;interactiveUserPresent=$true;priorBootUtc='2026-12-24T01:00:00.0000000Z';bootUtc='2026-12-24T01:01:00.0000000Z';rebooted=$true;realRollback=$true;historicalFingerprintsRestored=$true;historicalAppSha256=('d'*64);historicalCoreSha256=('e'*64)}
+        if($name -in 'Historical','HistoricalClient','ForceRollback','Upgrade','Uninstall'){
+            $product=$guestVersion.Split('+')[0]
+            $receipt.databaseRelease=[ordered]@{schema=12;minimumClient=$product;appliedBy=$product;schemaStamp='2026-12-24T01:00:01';journal='Finalized';journalSchema=12;preparedBy=$product;preparedStamp='2026-12-24T01:00:00';completedStamp='2026-12-24T01:00:02';dbStatus='ONLINE';accessMode='MULTI_USER';updateability='READ_WRITE'}
+            $receipt.arp=if($name -eq 'Uninstall'){@{present=$false}}else{@{present=$true;version=$product;uninstallTargetVerified=$true;valuesSha256=('5'*64)}}
+            $receipt.config=@{fileSha256=('7'*64);aclSha256=('6'*64)}
+            if($name -eq 'Uninstall' -and $i -gt 0 -and $stepNames[$i-1] -eq 'Upgrade'){$receipt.unmanagedSentinelSha256=$hist[$marker].sha256}
+        }
+        if($name -in 'Historical','HistoricalClient'){$receipt.historicalBootstrapLogin=$true;$receipt.historicalTreeSha256=Get-WareProTreeFingerprint $hist;$receipt.historicalTreeCount=$hist.Count}
+        if($name -ceq 'ForceRollback'){
+            $receipt.noPendingCutover=$true;$receipt.historicalCoreSha256=$hist['WarePro.Core.dll'].sha256;$receipt.historicalAppSha256=$legacy.appSha256;$receipt.historicalBootstrapLogin=$true;$receipt.settingsAclPreserved=$true;$receipt.installedHelperConnectionExit=0
+            $receipt.databaseRollbackCommand='rollback-database-bound';$receipt.treeBefore=@($hist.Values);$receipt.treeAfter=@($hist.Values);$receipt.cutoverExit=7;$receipt.logSequence=@(2,4,6,8)
+        }
+        if($name -ceq 'Upgrade'){$receipt.logSequence=@(2,4,6,8,10);$receipt.noPendingCutover=$true;$receipt.verifiedPayloadManifestSha256=$g4.sha256;$receipt.verifiedPayloadFiles=$g4.files;$receipt.unmanagedSentinelSha256=$hist[$marker].sha256;$receipt.treeAfterUpgrade=@($installed.Values)}
         if($name -ceq 'RebootProof'){
             $ready=[ordered]@{status='Ready';reason='Synthetic ready';startedAtUtc='2026-12-24T01:02:00.0000000Z';completedAtUtc='2026-12-24T01:02:01.0000000Z';serviceExists=$true;serviceState='Running';startMode='Auto';sqlVersion='16.0.1000.6 Express Edition';masterReady=$true;targetExists=$true;targetState='ONLINE';targetReady=$true;networkDisconnected=$true}
             $receipt.rebootSqlReadiness=[ordered]@{status='Passed';reason='Synthetic readiness';startedAtUtc='2026-12-24T01:02:00.0000000Z';completedAtUtc='2026-12-24T01:02:02.0000000Z';elapsedSeconds=2;timeoutSeconds=480;attemptCount=1;observations=@($ready);final=$ready};$receipt.completedAtUtc='2026-12-24T01:02:10.0000000Z';$receipt.installedHelperConnectionExit=0
@@ -71,6 +108,53 @@ $stepNames=@('Identity','FreshStandalone','Uninstall','Client','CaptureBoot','Re
 Write-SyntheticVmSteps $vm $vmEvidence $stepNames
 Write-SyntheticFinalClean $vm $vmEvidence
 Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture
+foreach($mutation in 'missingRuntime','extraFile','changedBytes','changedRuntime','bothTreesTampered','oldAuthSkipped','fakeAcl','badOrder','successExit','strippedUninstaller','duplicateRow','invalidHash','duplicateField','missingSlot','fakeUpgradeManifest','shortUpgrade','changedUnmanaged','leftoverRuntime','changedOwned','removedModifiedObsolete','droppedHistoricalAnchor','wrongPriorSchema','dbStillMigrated','wrongMinClient','staleJournal','readOnly','restricted','wrongArp','pendingBinary','successNotFinalized','successWrongArp','uninstallLeftArp','uninstallRemovedSentinel','uninstallAclChanged','unboundRollback'){
+    $bad=Copy-Object $vm
+    $target=if($mutation -in 'fakeUpgradeManifest','shortUpgrade','changedUnmanaged','leftoverRuntime','changedOwned','removedModifiedObsolete','successNotFinalized','successWrongArp'){'Upgrade'}elseif($mutation -like 'uninstall*'){'Uninstall'}elseif($mutation -eq 'droppedHistoricalAnchor'){'Historical'}else{'ForceRollback'}
+    $ref=@($bad.steps|Where-Object step -ceq $target)[-1];$file=Join-Path $vmEvidence $ref.receipt;$original=[IO.File]::ReadAllBytes($file)
+    try{
+        $v=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json
+        switch($mutation){
+            'missingRuntime'{$v.treeAfter=@($v.treeAfter|Where-Object path -cne 'coreclr.dll')}
+            'extraFile'{$v.treeAfter+=@([pscustomobject]@{path='zzzz.dll';bytes=1;sha256='1'*64})}
+            'changedBytes'{$v.treeAfter[0].bytes++}
+            'changedRuntime'{($v.treeAfter|Where-Object path -ceq 'hostfxr.dll').sha256='1'*64}
+            'bothTreesTampered'{$v.treeBefore[0].sha256='1'*64;$v.treeAfter[0].sha256='1'*64}
+            'oldAuthSkipped'{$v.historicalBootstrapLogin=$false}
+            'fakeAcl'{$v.settingsAclPreserved='true'}
+            'badOrder'{$v.logSequence=@(0,3,1,4)}
+            'successExit'{$v.cutoverExit=3010}
+            'strippedUninstaller'{$v.treeAfter=@($v.treeAfter|Where-Object path -cne 'unins000.dat')}
+            'duplicateRow'{$v.treeBefore+=@($v.treeBefore[-1])}
+            'invalidHash'{$v.treeAfter[0].sha256=('E'*64)}
+            'missingSlot'{$v.PSObject.Properties.Remove('treeBefore')}
+            'fakeUpgradeManifest'{$v.verifiedPayloadManifestSha256='1'*64}
+            'shortUpgrade'{$v.verifiedPayloadFiles=1}
+            'changedUnmanaged'{$v.unmanagedSentinelSha256='1'*64}
+            'leftoverRuntime'{$extra=(Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../WarePro.SetupHelper/Resources/legacy-1.2.0-payload.json') -Raw|ConvertFrom-Json).files[1];$set=ConvertFrom-WareProTreeEvidence $v.treeAfterUpgrade;$set.Add($extra.path,$extra);$v.treeAfterUpgrade=@($set.Values)}
+            'changedOwned'{($v.treeAfterUpgrade|Where-Object path -ceq 'WarePro.exe').sha256='4'*64}
+            'removedModifiedObsolete'{$drop='Microsoft.VisualBasic.Forms.dll';$v.treeAfterUpgrade=@($v.treeAfterUpgrade|Where-Object path -cne $drop)}
+            'droppedHistoricalAnchor'{$v.historicalTreeSha256='2'*64}
+            'wrongPriorSchema'{$v.databaseRelease.schema=13}
+            'dbStillMigrated'{$v.databaseRelease.appliedBy='1.2.1'}
+            'wrongMinClient'{$v.databaseRelease.minimumClient='1.2.1'}
+            'staleJournal'{$v.databaseRelease.completedStamp='2026-12-24T01:09:59'}
+            'readOnly'{$v.databaseRelease.updateability='READ_ONLY'}
+            'restricted'{$v.databaseRelease.accessMode='RESTRICTED_USER'}
+            'wrongArp'{$v.arp.valuesSha256='a'*64}
+            'unboundRollback'{$v.databaseRollbackCommand='rollback-database'}; 'pendingBinary'{$v.noPendingCutover=$false}
+            'successNotFinalized'{$v.databaseRelease.journal='Prepared'}
+            'successWrongArp'{$v.arp.version='1.2.0'}
+            'uninstallLeftArp'{$v.arp.present=$true}
+            'uninstallRemovedSentinel'{$v.PSObject.Properties.Remove('unmanagedSentinelSha256')}
+            'uninstallAclChanged'{$v.config.aclSha256='d'*64}
+        }
+        $json=$v|ConvertTo-Json -Depth 10
+        if($mutation -eq 'duplicateField'){$json=$json -replace '"cutoverExit"\s*:\s*7','"cutoverExit":7,"cutoverExit":7'}
+        [IO.File]::WriteAllText($file,$json);$ref.sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
+        Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} "rollback/cutover $mutation"
+    }finally{[IO.File]::WriteAllBytes($file,$original)}
+}
 $bad=Copy-Object $vm;$bad.tests.forcedUpgradeRollback=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'rollback absent'
 $bad=Copy-Object $vm;$bad.checkpointRestored=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'checkpoint not restored'
 $bad=Copy-Object $vm;$bad.checkpointName='WarePro-QA-Clean';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'insecure historical snapshot name rejected'
@@ -84,11 +168,13 @@ $bootEvidence=Join-Path $vmFixture $boot.evidenceDirectory;$null=[IO.Directory]:
 $fixturePayload=Join-Path $vmFixture 'synthetic-helper-input';$null=[IO.Directory]::CreateDirectory($fixturePayload)
 $fakeHelper=Join-Path $fixturePayload 'WarePro.SetupHelper.exe';[IO.File]::WriteAllText($fakeHelper,'Synthetic data, never executable')
 $fakeHash=(Get-FileHash -LiteralPath $fakeHelper).Hash.ToLowerInvariant();$fakeSize=(Get-Item -LiteralPath $fakeHelper).Length
-$compiler=Join-Path $bootEvidence 'historical-compile-unsigned.log';'Synthetic compile log for gate unit test only'|Set-Content -LiteralPath $compiler
+$compiler=Join-Path $bootEvidence 'historical-compile-unsigned.log';$assetProfile=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../WarePro.SetupHelper/Resources/legacy-1.2.0-payload.json') -Raw|ConvertFrom-Json
+$fixtureApp=@($assetProfile.files|Where-Object {!$_.path.StartsWith('Setup/',[StringComparison]::Ordinal)}|ForEach-Object {[ordered]@{file=$_.path;bytes=$_.bytes;sha256=$_.sha256;compilerLogInput=$true}})
+$fixtureApp|ForEach-Object {'   Compressing: C:\Synthetic\app\'+$_.file.Replace('/','\')}|Set-Content -LiteralPath $compiler
 $compilerHash=(Get-FileHash -LiteralPath $compiler).Hash.ToLowerInvariant();$baseline|Add-Member -NotePropertyName evidence -NotePropertyValue @([pscustomobject]@{file='compile-unsigned.log';sha256=$compilerHash})
 $baselinePath=Join-Path $vmFixture 'bootstrap-baseline-receipt.json';$baseline|ConvertTo-Json -Depth 9|Set-Content -LiteralPath $baselinePath
 Copy-Item -LiteralPath $baselinePath -Destination (Join-Path $bootEvidence 'historical-baseline-receipt.json')
-$fakeManifest=Join-Path $bootEvidence 'historical-helper-manifest.json';[ordered]@{helper=@{count=1;bytes=$fakeSize;missingCompilerInput=@();files=@(@{file='WarePro.SetupHelper.exe';bytes=$fakeSize;sha256=$fakeHash;compilerLogInput=$true})}}|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $fakeManifest
+$fakeManifest=Join-Path $bootEvidence 'historical-helper-manifest.json';[ordered]@{app=@{count=$fixtureApp.Count;bytes=[long](($fixtureApp|ForEach-Object {$_.bytes}|Measure-Object -Sum).Sum);missingCompilerInput=@();files=$fixtureApp};helper=@{count=1;bytes=$fakeSize;missingCompilerInput=@();files=@(@{file='WarePro.SetupHelper.exe';bytes=$fakeSize;sha256=$fakeHash;compilerLogInput=$true})}}|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $fakeManifest
 $fakeZip=Join-Path $bootEvidence 'historical-helper.zip';[IO.Compression.ZipFile]::CreateFromDirectory($fixturePayload,$fakeZip)
 $boot|Add-Member -NotePropertyName historicalProvisioning -NotePropertyValue 'verified-historical-helper-plus-actual-client'
 $boot|Add-Member -NotePropertyName historicalEvidence -NotePropertyValue ([pscustomobject]@{receiptSha256=(Get-FileHash $baselinePath).Hash.ToLowerInvariant();manifestSha256=(Get-FileHash $fakeManifest).Hash.ToLowerInvariant();compilerLogSha256=$compilerHash;archiveSha256=(Get-FileHash $fakeZip).Hash.ToLowerInvariant();archiveBytes=(Get-Item $fakeZip).Length;helperFileCount=1;helperBytes=$fakeSize;setupHelperSha256=$fakeHash})
@@ -96,6 +182,19 @@ $bootNames=@('Identity','FreshStandalone','InteractiveReady','ResumeStandalone',
 Write-SyntheticVmSteps $boot $bootEvidence $bootNames
 Write-SyntheticFinalClean $boot $bootEvidence
 Assert-WareProVmEvidence $boot $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit
+# Validate immutable historical provenance independently of the large positive bootstrap lifecycle fixture.
+$originalCompilerManifest=Get-Content -LiteralPath $fakeManifest -Raw|ConvertFrom-Json
+Assert-WareProHistoricalCompilerApp $originalCompilerManifest $compiler
+foreach($mutation in 'wrongOriginalPE','replacedOriginalRuntime','droppedOriginalApp','wrongCompilerPath'){
+    $bad=Copy-Object $originalCompilerManifest
+    switch($mutation){
+        'wrongOriginalPE'{($bad.app.files|Where-Object file -ceq 'WarePro.exe').sha256='1'*64}
+        'replacedOriginalRuntime'{($bad.app.files|Where-Object file -ceq 'coreclr.dll').sha256='4'*64}
+        'droppedOriginalApp'{$bad.app.files=@($bad.app.files|Select-Object -Skip 1);$bad.app.count=$bad.app.files.Count}
+        'wrongCompilerPath'{$bad.app.files[0].file='invented-original.dll'}
+    }
+    Reject {Assert-WareProHistoricalCompilerApp $bad $compiler} "immutable original source $mutation"
+}
 # Synthetic auto-mode proof must cover each actual SQL 3010 reboot and bind cleanup to full InteractiveReady boot.
 $auto=Copy-Object $boot;$auto.qaAutologonAllowed=$true;$auto.autologonChecks=@()
 foreach($stage in 'FreshStandalone','ServerSqlBootstrap','HistoricalSqlBootstrap'){

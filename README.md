@@ -206,9 +206,16 @@ Khi triển khai qua mạng, sử dụng chứng chỉ SQL Server hợp lệ đ�
 Các lệnh sau tạo bộ cài phát triển, **không** tạo bản phát hành chính thức đã được nghiệm thu và ký manifest.
 
 ~~~powershell
-dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
-dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-x64 --self-contained true -o artifacts/setup-helper
-ISCC.exe installer/WarePro.iss
+$build = Join-Path (Get-Location) ('artifacts/local-' + [guid]::NewGuid().ToString('N'))
+$app = Join-Path $build 'app'; $helper = Join-Path $build 'helper'; $manifest = Join-Path $build 'warepro-payload.json'
+$version = '1.3.0'
+dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $app
+if ($LASTEXITCODE) { throw 'Desktop publish failed' }
+dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $helper
+if ($LASTEXITCODE) { throw 'SetupHelper publish failed' }
+& ./installer/release/New-WareProPayloadManifest.ps1 -AppDirectory $app -HelperDirectory $helper -AppVersion $version -OutputFile $manifest
+ISCC.exe "/DMyAppVersion=$version" "/DPublishDir=$app" "/DSetupHelperDir=$helper" "/DPayloadManifest=$manifest" "/O$build" installer/WarePro.iss
+if ($LASTEXITCODE) { throw 'Installer compile failed' }
 ~~~
 
 Xem [Hướng dẫn cài đặt Windows](docs/user-guides/windows-installation.vi.md) để biết các vai trò cài đặt được hỗ trợ. Không bỏ qua kiểm tra chữ ký trong trình cập nhật. Dành cho người bảo trì: [quy trình kiểm thử và chuẩn bị phát hành thủ công G0–G5](installer/release/README.vi.md). Pipeline không tự phát hành sản phẩm; chỉ phát hành sau khi đầy đủ chữ ký, kiểm thử VM và phê duyệt.

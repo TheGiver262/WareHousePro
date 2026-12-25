@@ -14,6 +14,9 @@
 #ifndef SetupHelperDir
   #define SetupHelperDir "..\artifacts\setup-helper"
 #endif
+#ifndef PayloadManifest
+  #define PayloadManifest "..\artifacts\warepro-payload.json"
+#endif
 
 #define MyAppName "WarePro"
 #define MyAppPublisher "WarePro"
@@ -42,6 +45,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
 AppMutex=WarePro.MainWindow
+SetupMutex=Global\WarePro.InstallationTransaction
 UsePreviousAppDir=yes
 UsePreviousGroup=yes
 SetupLogging=yes
@@ -161,6 +165,16 @@ vi.WpRestartConfigError=không lưu được cấu hình trước khi khởi đ�
 en.WpRestartConfigError=Could not save configuration before restart (code %d).
 vi.WpFinalizeError=không hoàn tất được database (mã %d); đã thử khôi phục database.
 en.WpFinalizeError=Could not finalize the database (code %d); a database recovery attempt was made.
+vi.WpBinaryPrepareError=Không thể sao lưu bộ tệp ứng dụng cũ (mã %d). Dừng nâng cấp trước khi thay đổi dữ liệu.
+en.WpBinaryPrepareError=Could not safely back up the previous application files (code %d). Upgrade stopped before database changes.
+vi.WpBinaryVerifyError=Tệp ứng dụng mới không khớp gói phát hành (mã %d). Đang thực hiện khôi phục.
+en.WpBinaryVerifyError=Installed application files do not match the release payload (code %d). Recovery will be attempted.
+vi.WpBinaryRecoveryError=Khôi phục ứng dụng chưa hoàn tất (mã %d). Giữ nguyên thư mục bảo vệ ProgramData\WarePro\BinaryCutover; cần quản trị viên kiểm tra trạng thái dữ liệu.
+en.WpBinaryRecoveryError=Application recovery is incomplete (code %d). Retain the protected ProgramData\WarePro\BinaryCutover folder and have an administrator verify database state.
+vi.WpBinaryCommitError=Dữ liệu đã hoàn tất nâng cấp nhưng bộ sao lưu ứng dụng còn được giữ (mã %d). Không khôi phục tệp ứng dụng cũ; cần quản trị viên kiểm tra.
+en.WpBinaryCommitError=Database upgrade is finalized but the application recovery backup remains (code %d). Do not restore old application files; administrator review is required.
+vi.WpBinaryRecoveryCompleted=Khôi phục được kiểm tra thành công. Đóng bộ cài này; nếu cần, chạy lại nâng cấp bình thường. Không cài thêm tệp trong chế độ khôi phục.
+en.WpBinaryRecoveryCompleted=Recovery verified successfully. Close this installer; if needed, rerun a normal upgrade. Recovery mode does not install additional files.
 vi.WpRemoveLocalData=Xóa cấu hình và bộ nhớ đệm cục bộ (vẫn giữ cơ sở dữ liệu và thông tin xác thực)
 en.WpRemoveLocalData=Remove local configuration and cache (keep the database and credentials)
 vi.WpSqlDownloadProgress=Đang tải SQL Server Express: %d%%
@@ -197,6 +211,8 @@ Name: "desktopicon"; Description: "{cm:WpDesktopIcon}"; GroupDescription: "{cm:W
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SetupHelperDir}\*"; DestDir: "{app}\Setup"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SetupHelperDir}\*"; Flags: dontcopy recursesubdirs createallsubdirs
+Source: "{#PayloadManifest}"; DestDir: "{app}"; DestName: "warepro-payload.json"; Flags: ignoreversion
+Source: "{#PayloadManifest}"; DestName: "warepro-payload.json"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\WarePro"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
@@ -232,6 +248,11 @@ var
   DatabasePrepared: Boolean;
   DatabaseCutoverStarted: Boolean;
   DatabaseFinalized: Boolean;
+  BinaryPrepared: Boolean;
+  BinaryCommitted: Boolean;
+  DatabaseRollbackSafe: Boolean;
+  BinaryRecoveryCommand: String;
+  UninstallMutexHandle: THandle;
   HelperExecutable: String;
   OwnBootstrapStage: Boolean;
 
@@ -358,10 +379,16 @@ procedure InitializeWizard;
 var
   Authentication: String;
   ResumeLanPort: String;
+  RequestedMode: String;
 begin
   ResumeFullMode := ReadPendingFullInstall;
+  RequestedMode := ParameterOrDefault('WAREPROMODE', '');
+  if CompareText(RequestedMode, 'rollback-binary-recovery') = 0 then
+    BinaryRecoveryCommand := 'rollback-binary-cutover'
+  else if CompareText(RequestedMode, 'finalize-binary-recovery') = 0 then
+    BinaryRecoveryCommand := 'finalize-binary-cutover';
   UpgradeMode := (not ResumeFullMode) and
-    ((CompareText(ParameterOrDefault('WAREPROMODE', ''), 'upgrade') = 0) or
+    ((BinaryRecoveryCommand <> '') or (CompareText(RequestedMode, 'upgrade') = 0) or
     PreviousInstallExists);
 
   ConnectionPage := CreateInputQueryPage(
@@ -652,6 +679,19 @@ end;
 
 function RollbackDatabaseCutover(var ExitCode: Integer): Boolean; forward;
 
+function RunBinaryCutover(const Command: String; var ExitCode: Integer): Boolean;
+var
+  Arguments: String;
+begin
+  { Never execute the replaced/partially rolled-back installed runtime. }
+  HelperExecutable := ExpandConstant('{tmp}\WarePro.SetupHelper.exe');
+  Arguments := Command + ' --install-root ' + AddQuotes(ExpandConstant('{app}')) +
+    ' --app-version {#MyAppVersion} --expected-schema {#MySchemaRelease}';
+  if CompareText(Command, 'prepare-binary-cutover') = 0 then
+    Arguments := Arguments + ' --manifest ' + AddQuotes(ExpandConstant('{tmp}\warepro-payload.json'));
+  Result := RunSetupHelper(Arguments, ExitCode) and (ExitCode = 0);
+end;
+
 procedure PrepareDatabaseCutover;
 var
   StagingConfig: String;
@@ -701,6 +741,7 @@ begin
 
   // đặt cờ trước prepare để nhánh lỗi và DeinitializeSetup biết cần thử rollback.
   DatabaseCutoverStarted := True;
+  DatabaseRollbackSafe := False;
   try
     try
       if not RunSetupHelper(Arguments, ExitCode) or (ExitCode <> 0) then
@@ -712,8 +753,8 @@ begin
     if not UpgradeMode then
       BootstrapPage.Values[0] := '';
   except
-    RollbackDatabaseCutover(RollbackCode);
-    DatabaseCutoverStarted := False;
+    DatabaseRollbackSafe := RollbackDatabaseCutover(RollbackCode);
+    DatabaseCutoverStarted := not DatabaseRollbackSafe;
     RaiseException(Format(CustomMessage('WpDatabaseRecoveryAttempted'), [RollbackCode]));
   end;
 end;
@@ -729,6 +770,11 @@ end;
 
 function RollbackDatabaseCutover(var ExitCode: Integer): Boolean;
 begin
+  if BinaryPrepared then
+  begin
+    Result := RunBinaryCutover('rollback-database-bound', ExitCode);
+    Exit;
+  end;
   Result := RunSetupHelper(
     'rollback-database --config ' +
       AddQuotes(ExpandConstant('{commonappdata}\WarePro\Config\warepro.settings.json')) +
@@ -772,14 +818,41 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExitCode: Integer;
 begin
   Result := '';
   ExtractTemporaryFiles('*');
   HelperExecutable := ExpandConstant('{tmp}\WarePro.SetupHelper.exe');
 
+  if BinaryRecoveryCommand <> '' then
+  begin
+    { Explicit admin recovery only. Never continue to [Files] after recovery. }
+    NeedsRestart := False;
+    if RunBinaryCutover(BinaryRecoveryCommand, ExitCode) then
+      Result := CustomMessage('WpBinaryRecoveryCompleted')
+    else
+      Result := Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]);
+    Exit;
+  end;
+
+  { Prevent a fresh/resume path from bypassing a protected unfinished binary transaction. }
+  if not RunBinaryCutover('check-binary-cutover', ExitCode) then
+  begin
+    Result := Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]);
+    Exit;
+  end;
+
   if UpgradeMode then
   begin
     NeedsRestart := False;
+    DatabaseRollbackSafe := True;
+    if not RunBinaryCutover('prepare-binary-cutover', ExitCode) then
+    begin
+      Result := Format(CustomMessage('WpBinaryPrepareError'), [ExitCode]);
+      Exit;
+    end;
+    BinaryPrepared := True;
     PrepareDatabaseCutover;
   end
   else if ShouldProvisionDatabase then
@@ -819,7 +892,7 @@ var
 begin
   if CurStep = ssPostInstall then
   begin
-    HelperExecutable := ExpandConstant('{app}\Setup\WarePro.SetupHelper.exe');
+    HelperExecutable := ExpandConstant('{tmp}\WarePro.SetupHelper.exe');
     if SqlRestartRequired then
     begin
       SaveConfigurationForRestart;
@@ -827,13 +900,23 @@ begin
     end
     else if DatabasePrepared then
     begin
+      if BinaryPrepared and not RunBinaryCutover('verify-binary-cutover', ExitCode) then
+        RaiseException(Format(CustomMessage('WpBinaryVerifyError'), [ExitCode]));
       if not FinalizeDatabaseCutover(ExitCode) then
       begin
-        RollbackDatabaseCutover(RollbackCode);
+        DatabaseRollbackSafe := RollbackDatabaseCutover(RollbackCode);
+        DatabaseCutoverStarted := not DatabaseRollbackSafe;
         RaiseException(Format(CustomMessage('WpFinalizeError'), [ExitCode]));
       end;
       DatabaseFinalized := True;
       DatabaseCutoverStarted := False;
+      if BinaryPrepared then
+      begin
+        { Once DB commits, even a failed cleanup must never restore old binaries. }
+        if not RunBinaryCutover('finalize-binary-cutover', ExitCode) then
+          RaiseException(Format(CustomMessage('WpBinaryCommitError'), [ExitCode]));
+        BinaryCommitted := True;
+      end;
       ConfigureLanEndpoint;
       ClearPendingFullInstall;
       InstallReady := True;
@@ -851,11 +934,25 @@ begin
   CleanupBootstrapStage;
   if (DatabasePrepared or DatabaseCutoverStarted) and not DatabaseFinalized then
   begin
-    if FileExists(ExpandConstant('{app}\Setup\WarePro.SetupHelper.exe')) then
-      HelperExecutable := ExpandConstant('{app}\Setup\WarePro.SetupHelper.exe')
+    HelperExecutable := ExpandConstant('{tmp}\WarePro.SetupHelper.exe');
+    DatabaseRollbackSafe := RollbackDatabaseCutover(ExitCode);
+  end;
+  if BinaryPrepared and not BinaryCommitted and not DatabaseFinalized then
+  begin
+    if DatabaseRollbackSafe then
+    begin
+      { Helper independently checks DB rollback, including a matching finalized receipt. }
+      if not RunBinaryCutover('rollback-binary-cutover', ExitCode) then
+      begin
+        Log(Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]));
+        SuppressibleMsgBox(Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]), mbError, MB_OK, IDOK);
+      end;
+    end
     else
-      HelperExecutable := ExpandConstant('{tmp}\WarePro.SetupHelper.exe');
-    RollbackDatabaseCutover(ExitCode);
+    begin
+      Log(Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]));
+      SuppressibleMsgBox(Format(CustomMessage('WpBinaryRecoveryError'), [ExitCode]), mbError, MB_OK, IDOK);
+    end;
   end;
 end;
 function NeedRestart: Boolean;
@@ -868,9 +965,78 @@ begin
   Result := InstallReady and not SqlRestartRequired;
 end;
 
-function InitializeUninstall: Boolean;
+function CreateWareProInstallMutex(Attributes: Cardinal; InitialOwner: Boolean; Name: String): THandle;
+  external 'CreateMutexW@kernel32.dll stdcall';
+function WareProMutexLastError: Cardinal;
+  external 'GetLastError@kernel32.dll stdcall';
+function CloseWareProInstallMutex(Handle: THandle): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall';
+function WareProGetFileAttributes(Name: String): Cardinal;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+
+function BinaryRecoveryPendingForUninstall: Boolean;
+var
+  RecoveryPath: String;
+  Attributes: Cardinal;
+  ErrorCode: Cardinal;
+  FindRec: TFindRec;
 begin
-  Result := True;
+  Result := True; { default fail closed for unreadable/unexpected recovery state }
+  RecoveryPath := ExpandConstant('{commonappdata}\WarePro\BinaryCutover');
+  Attributes := WareProGetFileAttributes(RecoveryPath);
+  if Attributes = $FFFFFFFF then
+  begin
+    ErrorCode := WareProMutexLastError;
+    Result := (ErrorCode <> 2) and (ErrorCode <> 3);
+    Exit;
+  end;
+  if ((Attributes and $10) = 0) or ((Attributes and $400) <> 0) then Exit;
+  if not FindFirst(RecoveryPath + '\*', FindRec) then Exit;
+  try
+    Result := False;
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        if (CompareText(FindRec.Name, 'transaction.lock') <> 0) or
+          ((FindRec.Attributes and ($10 or $400)) <> 0) then
+        begin
+          Result := True;
+          Exit;
+        end;
+      end;
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
+function InitializeUninstall: Boolean;
+var
+  ErrorCode: Cardinal;
+begin
+  { Claim the same named mutex atomically, then hold it through uninstall. }
+  UninstallMutexHandle := CreateWareProInstallMutex(0, False, 'Global\WarePro.InstallationTransaction');
+  ErrorCode := WareProMutexLastError;
+  Result := (UninstallMutexHandle <> 0) and (ErrorCode <> 183);
+  if Result and BinaryRecoveryPendingForUninstall then
+  begin
+    Result := False;
+    SuppressibleMsgBox(Format(CustomMessage('WpBinaryRecoveryError'), [28]), mbError, MB_OK, IDOK);
+  end;
+  if (not Result) and (UninstallMutexHandle <> 0) then
+  begin
+    CloseWareProInstallMutex(UninstallMutexHandle);
+    UninstallMutexHandle := 0;
+  end;
+end;
+
+procedure DeinitializeUninstall;
+begin
+  if UninstallMutexHandle <> 0 then
+  begin
+    CloseWareProInstallMutex(UninstallMutexHandle);
+    UninstallMutexHandle := 0;
+  end;
 end;
 
 procedure InitializeUninstallProgressForm;

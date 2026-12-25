@@ -17,6 +17,7 @@ public sealed class MaintenanceLifecycleTests
     [InlineData("rollback-after-finalized")]
     [InlineData("backup-missing")]
     [InlineData("finalize-missing")]
+    [InlineData("binary-finalized-guard")]
     public async Task Commands_respect_database_lifecycle(string scenario)
     {
         var raw = Environment.GetEnvironmentVariable("WAREPRO_SQLSERVER_TEST_CONNECTION_STRING");
@@ -72,7 +73,7 @@ public sealed class MaintenanceLifecycleTests
                 await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString,version,12,default);
                 Assert.Equal(DBNull.Value,await Query(master.ConnectionString,$"SELECT DB_ID(N'{dbName}')"));
             }
-            else if (scenario is "fresh" or "valid-backup" or "upgrade-restore-twice" or "finalized-unlock-retry")
+            else if (scenario is "fresh" or "valid-backup" or "upgrade-restore-twice" or "finalized-unlock-retry" or "binary-finalized-guard")
             {
                 if (scenario == "fresh")
                 {
@@ -88,6 +89,33 @@ public sealed class MaintenanceLifecycleTests
                 Assert.Equal("Finalized", await Query(target.ConnectionString,"SELECT Status FROM dbo.__WareProUpgradeCutover WHERE Id=1;"));
                 Assert.Equal(1,await Query(target.ConnectionString,"SELECT COUNT(*) FROM dbo.AppUser;"));
                 Assert.Equal(1, await Query(target.ConnectionString, $"SELECT APPLOCK_TEST('public','WAREPRO:SCHEMAMAINTENANCE:{dbName.ToUpperInvariant()}','Shared','Session')"));
+                if (scenario == "binary-finalized-guard")
+                {
+                    var admin = new SqlConnectionStringBuilder(target.ConnectionString) { Pooling = false };
+                    var next = new Version(1,3,0);
+                    await Query(admin.ConnectionString,"CREATE TABLE dbo.QA_SyntheticRecord(id int); INSERT INTO dbo.QA_SyntheticRecord VALUES (7);");
+                    var priorState = await DatabaseUpgradeRunner.ReadBinaryDatabaseStateAsync(target.ConnectionString, default);
+                    Assert.True(priorState.Ready); Assert.Equal(12, priorState.Schema); Assert.Equal("1.2.0", priorState.AppliedByAppVersion);
+                    await DatabaseUpgradeRunner.AssertFinalizedForBinaryAsync(target.ConnectionString, version, 12, default);
+                    await Assert.ThrowsAsync<DatabaseUpgradeException>(() => DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString, version, 12, default, requireNotFinalized: true));
+                    await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString, next, 12, default, requireNotFinalized: true);
+                    await DatabaseUpgradeRunner.PrepareAsync(target.ConnectionString, next, 12, null, default);
+                    await Assert.ThrowsAsync<DatabaseUpgradeException>(() => DatabaseUpgradeRunner.AssertFinalizedForBinaryAsync(target.ConnectionString, next, 12, default));
+                    await Query(admin.ConnectionString,"UPDATE dbo.QA_SyntheticRecord SET id=8;");
+                    await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString, next, 12, default, requireNotFinalized: true);
+                    await DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString, next, 12, default, requireNotFinalized: true);
+                    Assert.Equal(7, await Query(admin.ConnectionString,"SELECT id FROM dbo.QA_SyntheticRecord;"));
+                    Assert.Equal("1.2.0", await Query(admin.ConnectionString,"SELECT AppliedByAppVersion FROM dbo.__WareProSchemaVersion WHERE Id=1;"));
+                    Assert.True(priorState.SamePrior(await DatabaseUpgradeRunner.ReadBinaryDatabaseStateAsync(target.ConnectionString, default)));
+                    await DatabaseUpgradeRunner.PrepareAsync(target.ConnectionString, next, 12, null, default);
+                    await DatabaseUpgradeRunner.FinalizeAsync(target.ConnectionString, next, 12, default);
+                    await DatabaseUpgradeRunner.AssertFinalizedForBinaryAsync(target.ConnectionString, next, 12, default);
+                    await Assert.ThrowsAsync<DatabaseUpgradeException>(() => DatabaseUpgradeRunner.RollbackAsync(target.ConnectionString, next, 12, default, requireNotFinalized: true));
+                    Assert.Equal(7, await Query(admin.ConnectionString,"SELECT id FROM dbo.QA_SyntheticRecord;"));
+                    Assert.Equal("1.3.0", await Query(admin.ConnectionString,"SELECT AppliedByAppVersion FROM dbo.__WareProSchemaVersion WHERE Id=1;"));
+                    var finalState = await DatabaseUpgradeRunner.ReadBinaryDatabaseStateAsync(target.ConnectionString, default);
+                    Assert.True(priorState.SameTarget(finalState)); Assert.True(finalState.Ready); Assert.Equal("1.3.0", finalState.MinimumClientVersion);
+                }
                 if (scenario == "finalized-unlock-retry")
                 {
                     var admin = new SqlConnectionStringBuilder(target.ConnectionString) { Pooling=false };

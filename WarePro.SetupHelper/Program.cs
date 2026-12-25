@@ -32,6 +32,12 @@ public static class Program
                     "prepare-database" => "prepare-database",
                     "finalize-database" => "finalize-database",
                     "rollback-database" => "rollback-database",
+                    "prepare-binary-cutover" => "prepare-binary-cutover",
+                    "check-binary-cutover" => "check-binary-cutover",
+                    "rollback-database-bound" => "rollback-database-bound",
+                    "verify-binary-cutover" => "verify-binary-cutover",
+                    "rollback-binary-cutover" => "rollback-binary-cutover",
+                    "finalize-binary-cutover" => "finalize-binary-cutover",
                     _ => "unknown"
                 };
                 var absoluteLogPath = Path.GetFullPath(logPath);

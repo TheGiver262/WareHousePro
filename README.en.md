@@ -206,9 +206,16 @@ Use a valid trusted SQL Server certificate and `TrustServerCertificate=False` fo
 These commands build a development installer; they do **not** create a validated release with a project-signed manifest.
 
 ```powershell
-dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
-dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-x64 --self-contained true -o artifacts/setup-helper
-ISCC.exe installer/WarePro.iss
+$build = Join-Path (Get-Location) ('artifacts/local-' + [guid]::NewGuid().ToString('N'))
+$app = Join-Path $build 'app'; $helper = Join-Path $build 'helper'; $manifest = Join-Path $build 'warepro-payload.json'
+$version = '1.3.0'
+dotnet publish WarePro.Desktop/WarePro.Desktop.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $app
+if ($LASTEXITCODE) { throw 'Desktop publish failed' }
+dotnet publish WarePro.SetupHelper/WarePro.SetupHelper.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $helper
+if ($LASTEXITCODE) { throw 'SetupHelper publish failed' }
+& ./installer/release/New-WareProPayloadManifest.ps1 -AppDirectory $app -HelperDirectory $helper -AppVersion $version -OutputFile $manifest
+ISCC.exe "/DMyAppVersion=$version" "/DPublishDir=$app" "/DSetupHelperDir=$helper" "/DPayloadManifest=$manifest" "/O$build" installer/WarePro.iss
+if ($LASTEXITCODE) { throw 'Installer compile failed' }
 ```
 
 Read the [Windows installation guide (Vietnamese)](docs/user-guides/windows-installation.vi.md) for the supported setup roles. Do not bypass the signature checks in the update client. Maintainers: see the [manual G0–G5 release preparation and verification pipeline](installer/release/README.en.md). The pipeline never publishes automatically; signing, isolated Windows VM verification and explicit release approval remain required.

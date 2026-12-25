@@ -9,6 +9,9 @@ param(
  [Parameter(Mandatory)][string]$InstallerPath,
  [Parameter(Mandatory)][string]$PreviousInstallerPath,
  [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ExpectedInstallerSha256,
+ [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ExpectedPayloadManifestSha256,
+ [Parameter(Mandatory)][ValidateRange(1,65535)][int]$PreviousSchema,
+ [Parameter(Mandatory)][ValidateRange(1,65535)][int]$CandidateSchema,
  [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ExpectedPreviousInstallerSha256,
  [Parameter(Mandatory)][ValidateSet('NotSigned','Valid')][string]$InstallerAuthenticode,
  [Parameter(Mandatory)][string]$OutputDirectory,
@@ -85,7 +88,7 @@ $runId=[guid]::NewGuid().ToString('N')
 $guestRoot="C:\WarePro-QA-G5-$runId"
 $evidence=Join-Path $output "vm-evidence-$runId";New-Item -ItemType Directory -Path $evidence|Out-Null
 $proof=[ordered]@{runId=$runId;status='Failed';commit=$Commit;version=$Version;artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});guestUuid=$null;actualWindowsGuest=$false;checkpointRestored=$false;bootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;installerAuthenticode=$InstallerAuthenticode;startedAtUtc=[DateTime]::UtcNow.ToString('o');tests=[ordered]@{freshFull=$false;serverRole=$false;standaloneRole=$false;appOnly=$false;reboot=$false;upgradeFromPrevious=$false;forcedUpgradeRollback=$false;uninstall=$false;databaseIntegrity=$false;artifactIntegrityAndVersion=$false;credentialsNotLeaked=$false};additionalChecks=[ordered]@{bootstrapLogin=$null;finalCleanNoResidue=$false};finalCleanVerification=$null;qaAutologonAllowed=[bool]$AllowDisposableQaAutologon;autologonChecks=@();evidenceDirectory=[IO.Path]::GetFileName($evidence);steps=@();error=$null}
-$ctx=[ordered]@{runId=$runId;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;sqlMediaSha256=$mediaHash;sqlMediaBytes=$sqlMedia.Length;version=$Version;previousVersion=$previousVersion;commit=$Commit;legacyRoles=[bool]($previousVersion -eq '1.2.0');firstReleaseBootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;allowOnlineSql=$true;allowDisposableQaAutologon=[bool]$AllowDisposableQaAutologon}
+$ctx=[ordered]@{previousSchema=$PreviousSchema;candidateSchema=$CandidateSchema;payloadManifestSha256=$ExpectedPayloadManifestSha256;runId=$runId;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;sqlMediaSha256=$mediaHash;sqlMediaBytes=$sqlMedia.Length;version=$Version;previousVersion=$previousVersion;commit=$Commit;legacyRoles=[bool]($previousVersion -eq '1.2.0');firstReleaseBootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;allowOnlineSql=$true;allowDisposableQaAutologon=[bool]$AllowDisposableQaAutologon}
 $historicalArchive=$null;$historicalEvidence=$null
 if($FirstReleaseBootstrap){
  if($PreviousBaselineCommit -cne 'a58f07fbc7f71bee9abb3b0e8e97ba2c00a11f8e' -or $previousVersion -cne '1.2.0' -or !$HistoricalBaselineReceiptPath -or !$HistoricalPayloadManifestPath -or !$HistoricalHelperDirectory -or !$HistoricalCompilerLogPath){throw 'First release requires explicit original approved v1.2 baseline provenance and helper payload'}
@@ -218,6 +221,7 @@ function StagePayload {
  CopyIn $guestScript "$guestRoot\runner.ps1"
  CopyIn $probeScript "$guestRoot\console-probe.ps1"
  CopyIn $sqlReadinessScript "$guestRoot\sql-readiness.ps1"
+ CopyIn (Join-Path $PSScriptRoot 'WareProPayloadTree.ps1') "$guestRoot\payload-tree.ps1"
  if($AllowDisposableQaAutologon){CopyIn $autoScript "$guestRoot\qa-autologon.ps1";CopyIn $lsaSource "$guestRoot\qa-lsa.cs"}
  CopyIn $hostCtx "$guestRoot\context.json"
  if($FirstReleaseBootstrap){CopyIn $historicalArchive "$guestRoot\historical-helper.zip";CopyIn $historicalEvidence "$guestRoot\historical-helper-manifest.json"}

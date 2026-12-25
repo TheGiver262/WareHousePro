@@ -2,6 +2,8 @@ Set-StrictMode -Version Latest
 . "$PSScriptRoot/ManifestSigning.ps1"
 . "$PSScriptRoot/VmQaAutologon.ps1"
 . "$PSScriptRoot/VmSqlReadiness.ps1"
+. "$PSScriptRoot/WareProPayloadTree.ps1"
+. "$PSScriptRoot/RollbackEvidence.ps1"
 
 # Query the actual engine. Official Inno 6.7.3 ISCC can report PE FileVersion 0.0.0.0.
 # Reject untrusted executable components before executing ISCC.
@@ -240,7 +242,7 @@ function Assert-WareProRebootSqlReadiness($Receipt){
     if(!(Test-WareProExistingDatabaseReady $last) -or !(Test-WareProExistingDatabaseReady $r.final) -or ($last|ConvertTo-Json -Depth 8 -Compress) -cne ($r.final|ConvertTo-Json -Depth 8 -Compress)){throw 'Actual existing SQL service/version/master/ONLINE target/catalog readiness not proven.'}
 }
 function Assert-WareProVmEvidence {
-    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[switch]$AllowDisposableQaAutologon,[Parameter(Mandatory)][string]$EvidenceRoot)
+    param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[switch]$AllowDisposableQaAutologon,[Parameter(Mandatory)][string]$EvidenceRoot,[ValidateRange(1,65535)][int]$PreviousSchema=12)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
        $Proof.artifactSha256 -cne $Hash -or $Proof.previousInstallerSha256 -cne $PreviousHash -or
        $Proof.vmId -ine $VmId -or $Proof.artifactBytes -ne $ArtifactBytes -or $Proof.previousInstallerBytes -ne $PreviousArtifactBytes -or
@@ -282,7 +284,15 @@ function Assert-WareProVmEvidence {
     $hex=[Convert]::ToHexString($actualGuid.ToByteArray()).ToLowerInvariant()
     $altGuid=$hex.Substring(0,8)+'-'+$hex.Substring(8,4)+'-'+$hex.Substring(12,4)+'-'+$hex.Substring(16,4)+'-'+$hex.Substring(20,12)
     if($Proof.vmAlternativeId -ine $altGuid -or ($Proof.guestUuid -ine $VmId -and $Proof.guestUuid -ine $altGuid)){throw 'VM UUID representation differs.'}
-    $oldInstalled=$null
+    $candidateSchema=[int](Get-Content -LiteralPath (Join-Path $PSScriptRoot '../release-policy.json') -Raw|ConvertFrom-Json).maximumSchemaVersion
+    $verifiedUpgrade=$null
+    $oldInstalled=$null;$treeAnchor=$null;$unknownHash=$null;$legacyTree=$null
+    $g4Input=Get-WareProG4PayloadEvidence $EvidenceRoot $Version
+    if($historicalProof){
+        $legacyFile=Join-Path $directory 'historical-helper-manifest.json';Assert-WareProStrictEvidenceJson $legacyFile
+        $legacyTree=Get-Content -LiteralPath $legacyFile -Raw|ConvertFrom-Json
+        Assert-WareProHistoricalCompilerApp $legacyTree (Join-Path $directory 'historical-compile-unsigned.log')
+    }
     $expectedAutologon=[Collections.Generic.List[object]]::new();$offlineBootstrapNumber=0
     for($i=0;$i -lt $expected.Count;$i++){
         $step=$steps[$i];$name=$expected[$i];if($name -ceq 'BootstrapSql'){$offlineBootstrapNumber++};$guestStep=if($name -ceq 'RestoredIdentity'){'Identity'}else{$name}
@@ -290,6 +300,7 @@ function Assert-WareProVmEvidence {
         if($step.step -cne $name -or $step.guestStep -cne $guestStep -or $step.receipt -cne $filename -or $step.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw "VM step mismatch: $name"}
         $path=Join-Path $directory $filename
         if(!(Test-Path -LiteralPath $path -PathType Leaf) -or ((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $step.sha256){throw "VM step digest mismatch: $name"}
+        if($name -in @('Historical','HistoricalClient','ForceRollback','Upgrade','Uninstall')){Assert-WareProStrictEvidenceJson $path}
         $r=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
         $status=if(($hasResume -and $name -ceq 'FreshStandalone') -or ($name -ceq 'BootstrapSql' -and $i+1 -lt $expected.Count -and $expected[$i+1] -ceq 'SqlBootstrapAfter')){'RestartRequired'}else{'Passed'}
         if($r.step -cne $guestStep -or $r.status -cne $status -or $r.runId -cne $Proof.runId -or $r.commit -cne $Commit -or $r.previousInstallerSha256 -cne $PreviousHash -or $r.artifactBytes -ne $ArtifactBytes -or $r.previousInstallerBytes -ne $PreviousArtifactBytes -or $r.artifactSha256 -cne $Hash -or $r.guest -cne 'WAREPRO-QA' -or ($r.guestUuid -ine $VmId -and $r.guestUuid -ine $altGuid) -or $r.guestOs -notmatch 'Windows Server|Windows 1[01]'){throw "VM guest identity or result differs: $name"}
@@ -325,6 +336,28 @@ function Assert-WareProVmEvidence {
         if($expectedRole -and $r.installerRole -cne $expectedRole){throw "Installed role mismatch: $name"}
         if($name -in @('FreshStandalone','ResumeStandalone','FreshServer','Client','Historical','HistoricalClient','ForceRollback','Upgrade') -and ($r.windowCreated -isnot [bool] -or !$r.windowCreated)){throw "Actual WPF launch not proven: $name"}
         if($name -in @('Historical','HistoricalClient')){$oldInstalled=$r.installedVersion;if($oldInstalled -notmatch '^\d+\.\d+\.\d+(?:\+[a-fA-F0-9]{40,64})?$' -or [version]($oldInstalled.Split('+')[0]) -ge [version]$Version){throw 'Historical installed version invalid.'}}
+        if($name -in @('Historical','HistoricalClient','ForceRollback','Upgrade','Uninstall')){
+            $expectedDbVersion=if($name -in 'Upgrade','Uninstall'){$Version}else{$oldInstalled.Split('+')[0]}
+            $schema=if($name -in 'Upgrade','Uninstall'){$candidateSchema}else{$PreviousSchema}
+            Assert-WareProReleaseDbState $r.databaseRelease $expectedDbVersion $schema
+            Assert-WareProArpConfigState $r $expectedDbVersion ($name -ceq 'Uninstall')
+        }
+        if($name -ceq 'Upgrade'){
+            Assert-WareProOrderedPhasePositions $r.logSequence 5
+            if($r.noPendingCutover -isnot [bool] -or !$r.noPendingCutover -or $r.config.fileSha256 -cne $treeAnchor.config.fileSha256 -or $r.config.aclSha256 -cne $treeAnchor.config.aclSha256){throw 'Upgrade left pending state or changed preserved configuration/ACL.'}
+            $verifiedUpgrade=$r
+        }
+        if($name -ceq 'Uninstall' -and $verifiedUpgrade){
+            if($r.unmanagedSentinelSha256 -cne $unknownHash -or $r.config.fileSha256 -cne $verifiedUpgrade.config.fileSha256 -or $r.config.aclSha256 -cne $verifiedUpgrade.config.aclSha256){throw 'Uninstall removed unmanaged data or altered configuration/ACL.'}
+            Assert-WareProPreservedDbState $verifiedUpgrade.databaseRelease $r.databaseRelease
+        }
+        if($name -in @('Historical','HistoricalClient')){
+            if($r.historicalBootstrapLogin -isnot [bool] -or !$r.historicalBootstrapLogin -or $r.bootstrapAuthChallenge -isnot [bool] -or !$r.bootstrapAuthChallenge -or $r.historicalTreeSha256 -cnotmatch '^[a-f0-9]{64}$' -or ($r.historicalTreeCount -isnot [int] -and $r.historicalTreeCount -isnot [long]) -or $r.historicalTreeCount -lt 1){throw 'Historical WPF auth and independent tree anchor required.'}
+            $treeAnchor=$r
+        }
+        if($name -ceq 'ForceRollback'){$rollbackEvidence=Assert-WareProHistoricalRollback $r $treeAnchor $Proof.runId $legacyTree;$unknownHash=$rollbackEvidence.sentinelSha256}
+        if($name -ceq 'Upgrade' -and ($r.verifiedPayloadManifestSha256 -cne $g4Input.sha256 -or ($r.verifiedPayloadFiles -isnot [int] -and $r.verifiedPayloadFiles -isnot [long]) -or $r.verifiedPayloadFiles -ne $g4Input.files -or $r.unmanagedSentinelSha256 -cne $unknownHash)){throw 'Installed G4 payload/unmanaged file not verified across upgrade.'}
+        if($name -ceq 'Upgrade'){Assert-WareProUpgradedTree $r $treeAnchor $rollbackEvidence $g4Input $Proof.runId ([bool]$FirstReleaseBootstrap)}
         if($name -ceq 'ForceRollback' -and ($r.historicalFingerprintsRestored -isnot [bool] -or !$r.historicalFingerprintsRestored -or $r.historicalCoreSha256 -cnotmatch '^[a-f0-9]{64}$' -or $r.historicalAppSha256 -cnotmatch '^[a-f0-9]{64}$')){throw 'Historical executable fingerprint restoration not proven.'}
         if($name -ceq 'ForceRollback' -and (($r.realRollback -isnot [bool] -or !$r.realRollback) -or $r.installedVersion -cne $oldInstalled)){throw 'Actual rollback to installed historical version not proven.'}
         if($name -ceq 'RebootProof'){if($r.rebooted -isnot [bool] -or !$r.rebooted){throw 'Actual reboot not proven.'};Assert-WareProRebootSqlReadiness $r}
