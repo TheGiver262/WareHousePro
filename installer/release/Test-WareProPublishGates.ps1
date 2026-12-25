@@ -28,7 +28,7 @@ Reject {Assert-WareProPublishReceipt $r $commit '1.2.1' $pin ('0'*64) 123} 'mism
 $tests=[ordered]@{}; foreach($name in 'freshFull','serverRole','standaloneRole','reboot','appOnly','upgradeFromPrevious','forcedUpgradeRollback','uninstall','databaseIntegrity','artifactIntegrityAndVersion','credentialsNotLeaked'){$tests[$name]=$true}
 $vmId=[guid]::NewGuid().ToString()
 $oldHash='c'*64
-$vm=[pscustomobject]@{status='Passed';commit=$commit;version='1.2.1';artifactSha256=$hash;previousInstallerSha256=$oldHash;vmId=$vmId;artifactBytes=123;previousInstallerBytes=99;installerAuthenticode='NotSigned';actualWindowsGuest=$true;checkpointRestored=$true;bootstrap=$false;previousBaselineCommit='' ;tests=[pscustomobject]$tests;additionalChecks=[pscustomobject]@{bootstrapLogin=$true}}
+$vm=[pscustomobject]@{status='Passed';commit=$commit;version='1.2.1';artifactSha256=$hash;previousInstallerSha256=$oldHash;vmId=$vmId;artifactBytes=123;previousInstallerBytes=99;installerAuthenticode='NotSigned';actualWindowsGuest=$true;checkpointRestored=$true;bootstrap=$false;previousBaselineCommit='' ;tests=[pscustomobject]$tests;additionalChecks=[pscustomobject]@{bootstrapLogin=$true;finalCleanNoResidue=$true};finalCleanVerification=$null;startedAtUtc='2026-12-24T01:00:00.0000000Z';completedAtUtc='2026-12-24T01:10:00.0000000Z'}
 # Synthetic validation-only receipts are isolated from the release output directory.
 $vmFixture=Join-Path $env:TEMP ('warepro-vm-fixture-'+[guid]::NewGuid().ToString('N'))
 $vm|Add-Member -NotePropertyName runId -NotePropertyValue ([guid]::NewGuid().ToString('N'))
@@ -40,6 +40,11 @@ $vm|Add-Member -NotePropertyName guestUuid -NotePropertyValue $vmId
 $vm|Add-Member -NotePropertyName steps -NotePropertyValue @()
 $vmEvidence=Join-Path $vmFixture $vm.evidenceDirectory
 $null=[IO.Directory]::CreateDirectory($vmEvidence)
+function Write-SyntheticFinalClean($fixture,[string]$directory){
+    $final=[ordered]@{status='Passed';runId=$fixture.runId;commit=$commit;artifactSha256=$hash;vmId=$vmId;mechanism='authenticated-read-only-guest-exit-code';identityVerified=$true;nicDisconnected=$true;noWareProApp=$true;noWareProConfig=$true;noSqlExpress=$true;noStagedQaArtifacts=$true;noPendingInstaller=$true;completedAtUtc='2026-12-24T01:09:59.0000000Z'}
+    $name='final-clean-verification.json';$path=Join-Path $directory $name;$final|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $path -Encoding utf8
+    $fixture.finalCleanVerification=[pscustomobject]@{receipt=$name;sha256=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()}
+}
 function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames){
     $fixture.steps=@()
     for($i=0;$i -lt $stepNames.Count;$i++){
@@ -60,6 +65,7 @@ function Write-SyntheticVmSteps($fixture,[string]$directory,[string[]]$stepNames
 }
 $stepNames=@('Identity','FreshStandalone','Uninstall','Client','CaptureBoot','RebootProof','Identity','BootstrapSql','InteractiveReady','FreshServer','Identity','BootstrapSql','InteractiveReady','Historical','ForceRollback','Upgrade','Uninstall','RestoredIdentity')
 Write-SyntheticVmSteps $vm $vmEvidence $stepNames
+Write-SyntheticFinalClean $vm $vmEvidence
 Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture
 $bad=Copy-Object $vm;$bad.tests.forcedUpgradeRollback=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'rollback absent'
 $bad=Copy-Object $vm;$bad.checkpointRestored=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'checkpoint not restored'
@@ -83,6 +89,7 @@ $boot|Add-Member -NotePropertyName historicalProvisioning -NotePropertyValue 've
 $boot|Add-Member -NotePropertyName historicalEvidence -NotePropertyValue ([pscustomobject]@{receiptSha256=(Get-FileHash $baselinePath).Hash.ToLowerInvariant();manifestSha256=(Get-FileHash $fakeManifest).Hash.ToLowerInvariant();compilerLogSha256=$compilerHash;archiveSha256=(Get-FileHash $fakeZip).Hash.ToLowerInvariant();archiveBytes=(Get-Item $fakeZip).Length;helperFileCount=1;helperBytes=$fakeSize;setupHelperSha256=$fakeHash})
 $bootNames=@('Identity','FreshStandalone','InteractiveReady','ResumeStandalone','Uninstall','Client','CaptureBoot','RebootProof','Identity','BootstrapSql','SqlBootstrapAfter','InteractiveReady','FreshServer','Identity','BootstrapSql','SqlBootstrapAfter','InteractiveReady','HistoricalPrepare','HistoricalClient','ForceRollback','Upgrade','Uninstall','RestoredIdentity')
 Write-SyntheticVmSteps $boot $bootEvidence $bootNames
+Write-SyntheticFinalClean $boot $bootEvidence
 Assert-WareProVmEvidence $boot $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit
 $bad=Copy-Object $boot;$bad.historicalEvidence.archiveSha256='0'*64;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit} 'historical archive digest mismatch'
 Reject {Assert-WareProVmEvidence $vm $commit '1.2.1' $hash  $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture -FirstReleaseBootstrap -PreviousBaselineCommit $commit} 'standard proof cannot count as bootstrap'
@@ -100,6 +107,23 @@ $bad=Copy-Object $vm;$bad.additionalChecks.bootstrapLogin=$false;Reject {Assert-
 $bad=Copy-Object $vm;$bad.steps[3].sha256='0'*64;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'tampered guest step hash'
 $bad=Copy-Object $vm;$bad.steps[1].step='Historical';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'VM step sequence mismatch'
 $bad=Copy-Object $vm;$bad.evidenceDirectory='..';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'VM evidence path escape'
+$bad=Copy-Object $vm;$bad.additionalChecks.finalCleanNoResidue=$false;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'final clean no-residue gate absent'
+$bad=Copy-Object $vm;$bad.additionalChecks.finalCleanNoResidue='true';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'final clean flag nonboolean'
+$bad=Copy-Object $vm;$bad.finalCleanVerification.receipt='../final-clean-verification.json';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'final clean evidence path escape'
+$bad=Copy-Object $vm;$bad.finalCleanVerification.sha256='0'*64;Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'final clean digest mismatch'
+$bad=Copy-Object $vm;$bad.finalCleanVerification|Add-Member -NotePropertyName extra -NotePropertyValue 'unexpected';Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'unknown final clean evidence reference'
+$finalPath=Join-Path $vmEvidence 'final-clean-verification.json';$originalFinal=[IO.File]::ReadAllText($finalPath)
+foreach($case in @(@('runId','0'*32),@('commit','0'*40),@('artifactSha256','0'*64),@('vmId',[guid]::NewGuid().ToString()),@('mechanism','simulation'),@('status','Pending'),@('nicDisconnected',$false),@('noStagedQaArtifacts','true'),@('completedAtUtc','not-a-time'),@('completedAtUtc','2026-12-24T00:59:00.0000000Z'),@('completedAtUtc','2026-12-24T01:11:00.0000000Z'),@('completedAtUtc','2026-12-24T01:09:59.0000000+07:00'))){
+    try{$bad=Copy-Object $vm;$v=$originalFinal|ConvertFrom-Json;$v.($case[0])=$case[1];$v|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $finalPath;$bad.finalCleanVerification.sha256=(Get-FileHash -LiteralPath $finalPath).Hash.ToLowerInvariant();Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} "altered final clean $($case[0])"}finally{[IO.File]::WriteAllText($finalPath,$originalFinal,[Text.UTF8Encoding]::new($false))}
+}
+foreach($mutation in 'unknown','duplicate','missing'){
+    try{$bad=Copy-Object $vm;$v=$originalFinal|ConvertFrom-Json;switch($mutation){'unknown'{$v|Add-Member -NotePropertyName unexpected -NotePropertyValue $true;$json=$v|ConvertTo-Json -Depth 6};'duplicate'{$json=$originalFinal -replace '"identityVerified"\s*:\s*true','"identityVerified": true, "identityVerified": true'};'missing'{$v.PSObject.Properties.Remove('noSqlExpress');$json=$v|ConvertTo-Json -Depth 6}};$json|Set-Content -LiteralPath $finalPath;$bad.finalCleanVerification.sha256=(Get-FileHash -LiteralPath $finalPath).Hash.ToLowerInvariant();Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} "$mutation final clean field"}finally{[IO.File]::WriteAllText($finalPath,$originalFinal,[Text.UTF8Encoding]::new($false))}
+}
+if($IsWindows){
+    $bad=Copy-Object $vm;$bad.runId=[guid]::NewGuid().ToString('N');$bad.evidenceDirectory='vm-evidence-'+$bad.runId;$junction=Join-Path $vmFixture $bad.evidenceDirectory
+    $null=New-Item -ItemType Junction -Path $junction -Target $vmEvidence -ErrorAction Stop
+    try{Reject {Assert-WareProVmEvidence $bad $commit '1.2.1' $hash $oldHash $vmId 123 99 NotSigned -EvidenceRoot $vmFixture} 'reparse point final VM evidence directory'}finally{Remove-Item -LiteralPath $junction -Force}
+}
 $resolvedFixture=(Resolve-Path -LiteralPath $vmFixture).Path
 if([IO.Path]::GetFileName($resolvedFixture) -match '^warepro-vm-fixture-[a-f0-9]{32}$' -and $resolvedFixture.StartsWith([IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){Remove-Item -LiteralPath $resolvedFixture -Recurse -Force}
 $optional=Copy-Object $r;$optional.artifact.signed=$true;$optional.artifact.authenticode='Valid';$optional.artifact.publisherThumbprint='C'*40;$optional.artifact.timestampThumbprint='D'*40

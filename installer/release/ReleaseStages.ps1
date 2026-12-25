@@ -169,6 +169,39 @@ function Assert-WareProHistoricalFixtureEvidence {
     }finally{$zip.Dispose()}
     return $h
 }
+function Convert-WareProUtcProofTimestamp($Value,[string]$Label) {
+    if($Value -is [datetime]){if($Value.Kind -ne [DateTimeKind]::Utc){throw "$Label must be UTC."};return [datetimeoffset]$Value}
+    if($Value -is [datetimeoffset]){if($Value.Offset -ne [timespan]::Zero){throw "$Label must be UTC."};return $Value}
+    $stamp=[datetimeoffset]::MinValue
+    if($Value -isnot [string] -or ![datetimeoffset]::TryParseExact($Value,'o',[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::None,[ref]$stamp) -or $stamp.Offset -ne [timespan]::Zero){throw "$Label must be an exact UTC proof timestamp."}
+    return $stamp
+}
+function Assert-WareProFinalCleanEvidence($Proof,[string]$Directory,[string]$Commit,[string]$Hash,[string]$VmId) {
+    if($Proof.additionalChecks.finalCleanNoResidue -isnot [bool] -or !$Proof.additionalChecks.finalCleanNoResidue){throw 'Actual final clean/no-residue check missing.'}
+    $ref=$Proof.finalCleanVerification;$name='final-clean-verification.json'
+    if($null -eq $ref -or $ref -isnot [pscustomobject] -or @($ref.PSObject.Properties).Count -ne 2 -or @($ref.PSObject.Properties.Name) -cnotcontains 'receipt' -or @($ref.PSObject.Properties.Name) -cnotcontains 'sha256' -or $ref.receipt -isnot [string] -or $ref.receipt -cne $name -or $ref.sha256 -isnot [string] -or $ref.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw 'Final clean evidence reference invalid.'}
+    $root=(Resolve-Path -LiteralPath $Directory).Path
+    if((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Final clean evidence directory must not be a reparse point.'}
+    $file=Join-Path $root $name
+    if(!(Test-Path -LiteralPath $file -PathType Leaf) -or ((Get-Item -LiteralPath $file).Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() -cne $ref.sha256){throw 'Final clean evidence missing, redirected, or digest mismatch.'}
+    # Parse the exact known JSON schema without coercing timestamps/booleans or silently accepting duplicate keys.
+    $knownStrings=@('status','runId','commit','artifactSha256','vmId','mechanism','completedAtUtc')
+    $knownBooleans=@('identityVerified','nicDisconnected','noWareProApp','noWareProConfig','noSqlExpress','noStagedQaArtifacts','noPendingInstaller')
+    $fields=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal);$doc=$null
+    try{
+        $doc=[System.Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($file))
+        if($doc.RootElement.ValueKind -ne [System.Text.Json.JsonValueKind]::Object){throw 'Expected final clean object.'}
+        foreach($p in $doc.RootElement.EnumerateObject()){
+            if($fields.ContainsKey($p.Name)){throw 'Duplicate final clean field.'}
+            if($p.Name -cin $knownStrings){if($p.Value.ValueKind -ne [System.Text.Json.JsonValueKind]::String){throw 'Final clean string type invalid.'};$fields.Add($p.Name,$p.Value.GetString())}
+            elseif($p.Name -cin $knownBooleans){if($p.Value.ValueKind -ne [System.Text.Json.JsonValueKind]::True){throw 'Final clean typed true proof required.'};$fields.Add($p.Name,$true)}
+            else{throw 'Unknown final clean evidence field.'}
+        }
+    }finally{if($doc){$doc.Dispose()}}
+    if($fields.Count -ne ($knownStrings.Count+$knownBooleans.Count) -or $fields['status'] -cne 'Passed' -or $fields['runId'] -cne $Proof.runId -or $fields['commit'] -cne $Commit -or $fields['artifactSha256'] -cne $Hash -or $fields['vmId'] -ine $VmId -or $fields['mechanism'] -cne 'authenticated-read-only-guest-exit-code'){throw 'Final clean guest receipt identity differs.'}
+    $start=Convert-WareProUtcProofTimestamp $Proof.startedAtUtc 'VM proof start';$finish=Convert-WareProUtcProofTimestamp $Proof.completedAtUtc 'VM proof finish';$actual=Convert-WareProUtcProofTimestamp $fields['completedAtUtc'] 'Final clean receipt completion'
+    if($finish -lt $start -or $actual -lt $start -or $actual -gt $finish){throw 'Final clean evidence timestamp outside this VM run.'}
+}
 function Assert-WareProVmEvidence {
     param($Proof,[string]$Commit,[string]$Version,[string]$Hash,[string]$PreviousHash,[string]$VmId,[long]$ArtifactBytes,[long]$PreviousArtifactBytes,[string]$InstallerAuthenticode,[switch]$FirstReleaseBootstrap,[string]$PreviousBaselineCommit,[Parameter(Mandatory)][string]$EvidenceRoot)
     if($Proof.status -cne 'Passed' -or $Proof.commit -cne $Commit -or $Proof.version -cne $Version -or
@@ -185,9 +218,12 @@ function Assert-WareProVmEvidence {
     if($Proof.additionalChecks.bootstrapLogin -isnot [bool] -or !$Proof.additionalChecks.bootstrapLogin){throw 'Actual bootstrap authentication challenge not proven.'}
     # Every claimed lifecycle step is backed by a distinct hash-bound guest receipt.
     if($Proof.runId -cnotmatch '^[a-f0-9]{32}$' -or $Proof.evidenceDirectory -cne ('vm-evidence-'+$Proof.runId)){throw 'Missing safe VM evidence directory.'}
-    $directory=Join-Path (Resolve-Path -LiteralPath $EvidenceRoot).Path $Proof.evidenceDirectory
+    $evidenceRootPath=(Resolve-Path -LiteralPath $EvidenceRoot).Path
+    if((Get-Item -LiteralPath $evidenceRootPath).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'VM evidence root must not be a reparse point.'}
+    $directory=Join-Path $evidenceRootPath $Proof.evidenceDirectory
     if(!(Test-Path -LiteralPath $directory -PathType Container)){throw 'VM evidence directory missing.'}
     if((Get-Item -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'VM evidence directory must not be a reparse point.'}
+    Assert-WareProFinalCleanEvidence $Proof $directory $Commit $Hash $VmId
     $historicalProof=$null
     if($FirstReleaseBootstrap){$historicalProof=Assert-WareProHistoricalFixtureEvidence $Proof $directory $EvidenceRoot $PreviousBaselineCommit $PreviousHash $PreviousArtifactBytes}
     $steps=@($Proof.steps)

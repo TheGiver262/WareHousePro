@@ -58,6 +58,10 @@ if($VmId -ne $guid -and $VmId.ToString() -ine $alternate){throw 'VM BIOS UUID mi
 $ctl='C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe'
 if(!(Test-Path -LiteralPath $ctl -PathType Leaf)){throw 'VMware Workstation vmrun is unavailable'}
 $guestScript=Join-Path $PSScriptRoot 'Invoke-WareProVmGuestSmoke.ps1'
+$probeScript=Join-Path $PSScriptRoot 'Invoke-WareProVmConsoleProbe.ps1'
+$consoleHelpers=Join-Path $PSScriptRoot 'VmConsoleWait.ps1'
+if(!(Test-Path -LiteralPath $probeScript -PathType Leaf) -or !(Test-Path -LiteralPath $consoleHelpers -PathType Leaf)){throw 'Tracked QA console probe/helpers missing'}
+. $consoleHelpers
 if(!(Test-Path -LiteralPath $guestScript -PathType Leaf)){throw 'Tracked guest QA runner missing'}
 function VerifyFile([string]$p,[string]$expected){$file=Get-Item -LiteralPath $p;if($file.PSIsContainer -or (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant() -cne $expected){throw 'Installer or SQL media digest mismatch'};return $file}
 $candidate=VerifyFile $InstallerPath $ExpectedInstallerSha256
@@ -75,7 +79,7 @@ $proofPath=Join-Path $output 'vm-smoke.json';if(Test-Path -LiteralPath $proofPat
 $runId=[guid]::NewGuid().ToString('N')
 $guestRoot="C:\WarePro-QA-G5-$runId"
 $evidence=Join-Path $output "vm-evidence-$runId";New-Item -ItemType Directory -Path $evidence|Out-Null
-$proof=[ordered]@{runId=$runId;status='Failed';commit=$Commit;version=$Version;artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});guestUuid=$null;actualWindowsGuest=$false;checkpointRestored=$false;bootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;installerAuthenticode=$InstallerAuthenticode;startedAtUtc=[DateTime]::UtcNow.ToString('o');tests=[ordered]@{freshFull=$false;serverRole=$false;standaloneRole=$false;appOnly=$false;reboot=$false;upgradeFromPrevious=$false;forcedUpgradeRollback=$false;uninstall=$false;databaseIntegrity=$false;artifactIntegrityAndVersion=$false;credentialsNotLeaked=$false};additionalChecks=[ordered]@{bootstrapLogin=$null};evidenceDirectory=[IO.Path]::GetFileName($evidence);steps=@();error=$null}
+$proof=[ordered]@{runId=$runId;status='Failed';commit=$Commit;version=$Version;artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});guestUuid=$null;actualWindowsGuest=$false;checkpointRestored=$false;bootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;installerAuthenticode=$InstallerAuthenticode;startedAtUtc=[DateTime]::UtcNow.ToString('o');tests=[ordered]@{freshFull=$false;serverRole=$false;standaloneRole=$false;appOnly=$false;reboot=$false;upgradeFromPrevious=$false;forcedUpgradeRollback=$false;uninstall=$false;databaseIntegrity=$false;artifactIntegrityAndVersion=$false;credentialsNotLeaked=$false};additionalChecks=[ordered]@{bootstrapLogin=$null;finalCleanNoResidue=$false};finalCleanVerification=$null;evidenceDirectory=[IO.Path]::GetFileName($evidence);steps=@();error=$null}
 $ctx=[ordered]@{runId=$runId;vmId=$VmId.ToString();vmAlternativeId=$(if($VmId -eq $guid){$alternate}else{$guid.ToString()});artifactSha256=$ExpectedInstallerSha256;artifactBytes=$candidate.Length;previousInstallerSha256=$ExpectedPreviousInstallerSha256;previousInstallerBytes=$previous.Length;sqlMediaSha256=$mediaHash;sqlMediaBytes=$sqlMedia.Length;version=$Version;previousVersion=$previousVersion;commit=$Commit;legacyRoles=[bool]($previousVersion -eq '1.2.0');firstReleaseBootstrap=[bool]$FirstReleaseBootstrap;previousBaselineCommit=$PreviousBaselineCommit;allowOnlineSql=$true}
 $historicalArchive=$null;$historicalEvidence=$null
 if($FirstReleaseBootstrap){
@@ -114,13 +118,28 @@ function Vix([string[]]$a,[switch]$Guest,[int]$TimeoutSeconds=300){
  if($Guest){foreach($arg in @('-gu','Administrator','-gp',$secret)){[void]$si.ArgumentList.Add($arg)}}
  foreach($arg in $a){[void]$si.ArgumentList.Add($arg)}
  $p=[Diagnostics.Process]::Start($si)
- try{$out=$p.StandardOutput.ReadToEndAsync();$err=$p.StandardError.ReadToEndAsync();if(!$p.WaitForExit($TimeoutSeconds*1000)){try{$p.Kill($true)}catch{};throw "VMware operation timed out: $($a[0])"};$result=$out.GetAwaiter().GetResult();$e=$err.GetAwaiter().GetResult();if($p.ExitCode){throw "VMware operation failed: $($a[0]) exit=$($p.ExitCode)"};return $result}
+ try{$out=$p.StandardOutput.ReadToEndAsync();$err=$p.StandardError.ReadToEndAsync();if(!$p.WaitForExit($TimeoutSeconds*1000)){try{$p.Kill($true)}catch{};throw "VMware operation timed out: $($a[0])"};$result=$out.GetAwaiter().GetResult();$e=$err.GetAwaiter().GetResult();if($p.ExitCode){if($Guest -and $a[0] -in @('runProgramInGuest','copyFileFromGuestToHost') -and ($result+"`n"+$e) -match '(?i)VMware Tools (?:are|is) not running|guest operations agent (?:could not|cannot) be contacted|unable to (?:connect to|contact) the guest|guest OS is not responding|guest cmd cannot be sent because the connection to the guest was closed'){throw "VMware transient guest transport: $($a[0])"};throw "VMware operation failed: $($a[0]) exit=$($p.ExitCode)"};return $result}
  finally{$p.Dispose()}
 }
 function WaitTools {
- $deadline=[DateTime]::UtcNow.AddMinutes(8)
- while([DateTime]::UtcNow -lt $deadline){try{if((Vix @('checkToolsState',$vmx) -TimeoutSeconds 25).Trim() -eq 'running'){return}}catch{};Start-Sleep -Seconds 5}
- throw 'VMware Tools did not become ready'
+ $watch=[Diagnostics.Stopwatch]::StartNew();$budget=480
+ while($true){
+  $remaining=[Math]::Floor($budget-$watch.Elapsed.TotalSeconds);if($remaining -lt 5){break}
+  try{
+   $state=(Vix @('checkToolsState',$vmx) -TimeoutSeconds ([int][Math]::Min(25,$remaining-2))).Trim()
+   if((Test-WareProToolsReady $state) -and $watch.Elapsed.TotalSeconds -lt $budget){return}
+   $remaining=[Math]::Floor($budget-$watch.Elapsed.TotalSeconds)
+   if($state -ceq 'installed' -and $remaining -ge 5){
+    # Some actual VMware guest restores report 'installed' despite successful guest operations.
+    # Capture the list privately; do not disclose process arguments or treat the state alone as ready.
+    $authenticated=Vix @('listProcessesInGuest',$vmx) -Guest -TimeoutSeconds ([int][Math]::Min(45,$remaining-2))
+    if(Test-WareProToolsReady $state $authenticated){$authenticated=$null;if($watch.Elapsed.TotalSeconds -lt $budget){return}}
+    $authenticated=$null
+   }
+  }catch{}
+  $remaining=[Math]::Floor($budget-$watch.Elapsed.TotalSeconds);if($remaining -lt 5){break};Start-Sleep -Seconds ([int][Math]::Min(5,$remaining-2))
+ }
+ throw 'VMware Tools did not become ready or authenticated guest operations could not be verified'
 }
 function Running {((Vix @('list')).Split([char]10)|ForEach-Object {$_.Trim()}) -contains $vmx}
 function AssertRestoredVmConfig {
@@ -129,13 +148,55 @@ function AssertRestoredVmConfig {
  foreach($key in $current.Keys){if($key -match '^ethernet([1-9]\d*)\.present$|^sharedFolder\d+\.present$' -and $current[$key] -ieq 'TRUE'){throw 'Snapshot restored unexpected NIC/share'}}
  AssertDeviceIsolation $current
 }
-function RestoreClean {
+function Show-QaConsole {
+ if(!(Running)){throw 'Cannot open console for a stopped QA VM'}
+ AssertRestoredVmConfig
+ $gui=Join-Path (Split-Path -Parent $ctl) 'vmware.exe'
+ if(!(Test-Path -LiteralPath $gui -PathType Leaf)){throw 'VMware Workstation GUI missing; QA console unavailable'}
+ # Open only the exact already-running approved VM. No auto-login or input injection.
+ Start-Process -FilePath $gui -ArgumentList ('"'+$vmx+'"') -WindowStyle Normal
+ $visible=$false;$session=(Get-Process -Id $PID).SessionId;$watch=[Diagnostics.Stopwatch]::StartNew()
+ do {
+  foreach($window in @(Get-Process vmware -ErrorAction SilentlyContinue|Where-Object SessionId -eq $session)){
+   $window.Refresh();if($window.MainWindowHandle -ne 0 -and $window.MainWindowTitle -cmatch ('^'+[regex]::Escape($VmName)+'(?: - |$)')){$visible=$true;break}
+  }
+  if(!$visible){Start-Sleep -Milliseconds 500}
+ }while(!$visible -and $watch.Elapsed.TotalSeconds -lt 12)
+ if($visible){Write-Host "QA-CONSOLE-VISIBLE: $VmName; manual synthetic Administrator login if prompted."}
+ else{Write-Warning "QA-CONSOLE-VISIBILITY-NOT-VERIFIED: open only the exact already-running $VmName VMware console manually if not visible."}
+}
+function RestoreClean([switch]$Visible) {
  if(!$authorizedSnapshot){throw 'Snapshot not verified'}
  if(Running){Vix @('stop',$vmx,'hard')|Out-Null}
  Vix @('revertToSnapshot',$vmx,$checkpoint)|Out-Null
  AssertRestoredVmConfig
- if(!(Running)){Vix @('start',$vmx,'nogui')|Out-Null}
+ if(!(Running)){Vix @('start',$vmx,$(if($Visible){'gui'}else{'nogui'}))|Out-Null}
  WaitTools
+ if($Visible){Show-QaConsole}
+}
+function AssertFinalCleanGuest {
+ AssertRestoredVmConfig
+ # This explicit read-only guest command runs only after the second immutable clean restore,
+ # so it cannot leave a staged artifact or helper script behind. GUIDs have been validated.
+ $command=@'
+$ErrorActionPreference='Stop';try{
+ $m=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$u=(Get-CimInstance Win32_ComputerSystemProduct).UUID
+ if($env:COMPUTERNAME -cne 'WAREPRO-QA' -or $m.Manufacturer -notmatch 'VMware' -or ($u -ine '__VM_ID__' -and $u -ine '__VM_ALT_ID__') -or $o.Caption -notmatch '^Microsoft Windows (?:Server|1[01])'){exit 71}
+ if(@(Get-NetAdapter -Physical -ErrorAction Stop|Where-Object Status -eq 'Up').Count -ne 0){exit 72}
+ if(Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'WarePro')){exit 73};if(Test-Path -LiteralPath (Join-Path $env:ProgramData 'WarePro')){exit 74}
+ if(@(Get-CimInstance Win32_Service -Filter "Name='MSSQL`$SQLEXPRESS'" -ErrorAction Stop).Count -ne 0){exit 75};if(@(Get-ChildItem -LiteralPath 'C:\' -Directory -Filter 'WarePro-QA-G5-*' -Force).Count -ne 0){exit 76}
+ if(Test-Path -LiteralPath 'HKLM:\SOFTWARE\WarePro\Installer'){exit 77};exit 0
+}catch{exit 79}
+'@
+
+ $command=$command.Replace('__VM_ID__',$ctx.vmId).Replace('__VM_ALT_ID__',$ctx.vmAlternativeId)
+ # Encoding protects Windows CLI quoting only; there is no execution-policy bypass or secret.
+ $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
+ Vix @('runProgramInGuest',$vmx,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoProfile','-EncodedCommand',$encoded) -Guest -TimeoutSeconds 120|Out-Null
+ $final=[ordered]@{status='Passed';runId=$runId;commit=$Commit;artifactSha256=$ExpectedInstallerSha256;vmId=$ctx.vmId;mechanism='authenticated-read-only-guest-exit-code';identityVerified=$true;nicDisconnected=$true;noWareProApp=$true;noWareProConfig=$true;noSqlExpress=$true;noStagedQaArtifacts=$true;noPendingInstaller=$true;completedAtUtc=[DateTime]::UtcNow.ToString('o')}
+ $name='final-clean-verification.json';$file=Join-Path $evidence $name;$final|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $file -Encoding UTF8
+ $proof.finalCleanVerification=[ordered]@{receipt=$name;sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()}
+ $proof.additionalChecks.finalCleanNoResidue=$true
 }
 function CopyIn($source,$dest){Vix @('copyFileFromHostToGuest',$vmx,$source,$dest) -Guest -TimeoutSeconds 600|Out-Null}
 function CopyOut($source,$dest,[int]$TimeoutSeconds=180){Vix @('copyFileFromGuestToHost',$vmx,$source,$dest) -Guest -TimeoutSeconds $TimeoutSeconds|Out-Null}
@@ -145,6 +206,7 @@ function StagePayload {
  CopyIn $previous.FullName "$guestRoot\previous.exe"
  CopyIn $sqlMedia.FullName "$guestRoot\sql-express.exe"
  CopyIn $guestScript "$guestRoot\runner.ps1"
+ CopyIn $probeScript "$guestRoot\console-probe.ps1"
  CopyIn $hostCtx "$guestRoot\context.json"
  if($FirstReleaseBootstrap){CopyIn $historicalArchive "$guestRoot\historical-helper.zip";CopyIn $historicalEvidence "$guestRoot\historical-helper-manifest.json"}
 }
@@ -163,15 +225,26 @@ function GuestStep([string]$step,[switch]$Interactive,[switch]$AllowRestart,[str
  $proof.steps+=@([ordered]@{step=$(if($EvidenceLabel){$EvidenceLabel}else{$step});guestStep=$step;receipt=[IO.Path]::GetFileName($file);sha256=(Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()})
  return $r
 }
+function Invoke-QaConsoleProbe([int]$RunTimeout,[int]$CopyTimeout){
+ $nonce=[guid]::NewGuid().ToString('N');$name="console-probe-$nonce.json";$file=Join-Path $evidence $name
+ if(Test-Path -LiteralPath $file){throw 'Duplicate QA console probe nonce'}
+ $failed=$null
+ try{Vix @('runProgramInGuest',$vmx,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoProfile','-File',"$guestRoot\console-probe.ps1",'-ContextPath',"$guestRoot\context.json",'-Nonce',$nonce) -Guest -TimeoutSeconds $RunTimeout|Out-Null}catch{$failed=$_}
+ try{CopyOut "$guestRoot\$name" $file -TimeoutSeconds $CopyTimeout}catch{if($null -ne $failed){throw $failed};throw}
+ $p=ConvertFrom-WareProConsoleProbe (Get-Content -LiteralPath $file -Raw) $nonce $runId $Commit $ctx.vmId $ctx.vmAlternativeId
+ # Never accept a result from an unsuccessful VIX execution, even if its unique evidence arrived.
+ if($null -ne $failed){throw $failed}
+ if($p.status -ceq 'Waiting' -and !$script:consoleLoginNoticeSent){$script:consoleLoginNoticeSent=$true;Write-Host "QA-CONSOLE-LOGIN-REQUIRED: actual offline QA guest $VmName is ready but synthetic Administrator is not yet logged in. No host login or security bypass."}
+ return $p
+}
 function AwaitInteractiveConsole {
- $deadline=[DateTime]::UtcNow.AddMinutes(10)
- while(([DateTime]::UtcNow.AddSeconds(40)) -lt $deadline){
-  try{$null=GuestStep 'InteractiveReady' -GuestTimeoutSeconds 25 -CopyTimeoutSeconds 10;return}catch{
-   if($_.Exception.Message -notmatch 'Guest console Administrator must log in interactively'){throw}
-   $remaining=($deadline-[DateTime]::UtcNow).TotalSeconds;if($remaining -le 40){break};Start-Sleep -Seconds ([int][Math]::Min(15,[Math]::Floor($remaining-40)))
-  }
- }
- throw 'Dedicated QA console remained logged out after 10 minutes; manual synthetic Administrator login required (no autologon or security bypass)'
+ $script:consoleLoginNoticeSent=$false
+ Show-QaConsole
+ $probe=Wait-WareProConsoleReadiness -Probe {param($run,$copy) Invoke-QaConsoleProbe $run $copy}
+ # The fast probe establishes only a current interactive console. The original exact-artifact
+ # verification is still mandatory and separately bounded after login; no cached probe is a gate.
+ $ready=GuestStep 'InteractiveReady' -GuestTimeoutSeconds 120 -CopyTimeoutSeconds 60
+ if($ready.interactiveUserPresent -isnot [bool] -or !$ready.interactiveUserPresent -or $ready.consoleInteractiveVerified -isnot [bool] -or !$ready.consoleInteractiveVerified -or ([DateTimeOffset]$ready.bootUtc).ToUniversalTime() -ne ([DateTimeOffset]$probe.bootUtc).ToUniversalTime()){throw 'Interactive QA console/boot changed before full artifact verification'}
 }
 function ProvisionOfflineSql {
  $sqlProof=GuestStep 'BootstrapSql' -AllowRestart
@@ -186,7 +259,7 @@ try{
  $snap=Vix @('listSnapshots',$vmx)
  if(@($snap.Split([char]10)|Where-Object {$_.Trim() -ceq $checkpoint}).Count -ne 1){throw 'Expected unique explicitly approved immutable WarePro-QA-Clean snapshot'}
  $authorizedSnapshot=$true
- RestoreClean;StagePayload;$identity=GuestStep 'Identity';$proof.actualWindowsGuest=$identity.identityVerified -eq $true;$proof.guestUuid=$identity.guestUuid
+ RestoreClean -Visible;StagePayload;$identity=GuestStep 'Identity';$proof.actualWindowsGuest=$identity.identityVerified -eq $true;$proof.guestUuid=$identity.guestUuid
  # Fresh real Full bootstrap from official Microsoft sources, temporary isolated guest NAT only.
  Vix @('connectNamedDevice',$vmx,'ethernet0')|Out-Null
  Start-Sleep -Seconds 15
@@ -198,11 +271,11 @@ try{
  Vix @('reset',$vmx,'soft') -TimeoutSeconds 180|Out-Null;Start-Sleep -Seconds 15;WaitTools
  $boot=GuestStep 'RebootProof';$proof.tests.reboot=$boot.rebooted -eq $true
  # Distinct clean server installation with verified offline SQL 2022 fixture.
- RestoreClean;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
+ RestoreClean -Visible;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
  $server=GuestStep 'FreshServer' -Interactive;$proof.tests.serverRole=$server.installerRole -ceq 'server' -and $server.windowCreated -eq $true
  $proof.tests.freshFull=$proof.tests.standaloneRole -and $proof.tests.serverRole -and $proof.tests.reboot
  # Historical baseline, actual induced installer failure/rollback, then successful upgrade.
- RestoreClean;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
+ RestoreClean -Visible;StagePayload;$null=GuestStep 'Identity';ProvisionOfflineSql
  if($FirstReleaseBootstrap){$oldPrepare=GuestStep 'HistoricalPrepare';if($oldPrepare.historicalSchemaVersion -ne 12 -or $oldPrepare.historicalAppliedByVersion -cne '1.2.0' -or $oldPrepare.databaseIntegrity -ne $true){throw 'Historical exact helper schema proof missing'};$historical=GuestStep 'HistoricalClient' -Interactive;if($historical.historicalInstalledHelperTreeVerified -ne $true -or $historical.historicalInstalledHelperSha256 -cne $ctx.historicalSetupHelperSha256){throw 'Actual historical Client installed helper differs from immutable baseline'}}else{$historical=GuestStep 'Historical' -Interactive}
  $rollback=GuestStep 'ForceRollback' -Interactive;$proof.tests.forcedUpgradeRollback=$rollback.realRollback -eq $true
  $upgraded=GuestStep 'Upgrade' -Interactive;$proof.tests.upgradeFromPrevious=$upgraded.windowCreated -eq $true
@@ -220,6 +293,7 @@ finally{
    if(Running){try{Vix @('disconnectNamedDevice',$vmx,'ethernet0')|Out-Null}catch{}}
    RestoreClean;StagePayload;$restored=GuestStep 'Identity' -EvidenceLabel RestoredIdentity;if(!$restored.identityVerified){throw 'Clean VM identity not verified'}
    RestoreClean
+   AssertFinalCleanGuest
    $proof.checkpointRestored=$true
   }catch{$proof.status='Failed';$proof.error=([string]$proof.error+' | snapshot restore: '+$_.Exception.Message).Trim(' ','|')}
  }
